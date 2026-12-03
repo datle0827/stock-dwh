@@ -36,11 +36,9 @@ import {
   Sparkles,
   Percent,
   GitCompare,
-  Network,
   X,
   Sliders,
   Settings2,
-  Plus,
   Flame,
   Target,
   RefreshCw
@@ -82,14 +80,6 @@ interface MacroAssetMeta {
   unit: string;
   description: string;
   suggested_tickers: string[];
-}
-
-interface SectorPeerMeta {
-  code: string;
-  name: string;
-  leader: string;
-  tickers: string[];
-  description: string;
 }
 
 interface EconomicCycleMeta {
@@ -343,8 +333,8 @@ function renderConsensusCell(c: any) {
 }
 
 export default function QuantPage() {
-  // ─── 4 MAIN PILLAR TABS ────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<'backtest' | 'matrix' | 'macro' | 'contagion'>('backtest');
+  // ─── 3 MAIN PILLAR TABS ────────────────────────────────────────────────────
+  const [activeTab, setActiveTab] = useState<'backtest' | 'matrix' | 'macro'>('backtest');
   const [showEngineerModal, setShowEngineerModal] = useState(false);
   const [showAdvancedMetrics, setShowAdvancedMetrics] = useState(false);
   const [showRiskExitsOnChart, setShowRiskExitsOnChart] = useState(false);
@@ -352,7 +342,6 @@ export default function QuantPage() {
   // Metadata
   const [metaLoading, setMetaLoading] = useState(true);
   const [macroAssets, setMacroAssets] = useState<MacroAssetMeta[]>([]);
-  const [sectorPeers, setSectorPeers] = useState<SectorPeerMeta[]>([]);
   const [economicCycles, setEconomicCycles] = useState<EconomicCycleMeta[]>([]);
   const [tickers, setTickers] = useState<TickerMeta[]>([]);
 
@@ -437,79 +426,6 @@ export default function QuantPage() {
   const [macroSearchQuery, setMacroSearchQuery] = useState<string>('');
   const [showMacroDropdown, setShowMacroDropdown] = useState<boolean>(false);
 
-  // ─── PILLAR IV.2: SECTOR PEER CORRELATION & CONTAGION ──────────────────────
-  const [selectedSector, setSelectedSector] = useState('THEP');
-  const [isCustomContagion, setIsCustomContagion] = useState(false);
-  const [customLeader, setCustomLeader] = useState('HPG');
-  const [leaderSearchQuery, setLeaderSearchQuery] = useState('');
-  const [showLeaderDropdown, setShowLeaderDropdown] = useState(false);
-  const [customPeers, setCustomPeers] = useState<string[]>(['HPG', 'HSG', 'NKG']);
-  const [peerSearchQuery, setPeerSearchQuery] = useState('');
-  const [showPeerDropdown, setShowPeerDropdown] = useState(false);
-  const [contagionTimeframe, setContagionTimeframe] = useState<'6m' | '1y' | '3y' | '5y' | 'all'>('3y');
-  const [peerCustomWindow, setPeerCustomWindow] = useState<{ startDate?: string; endDate?: string } | null>(null);
-  const peerBrushDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [peerLoading, setPeerLoading] = useState(false);
-  const [peerData, setPeerData] = useState<any>(null);
-  const [focusTickers, setFocusTickers] = useState<string[]>([]);
-
-  // Bảng phân tích bước đi đồng thuận và độ nhạy bám sóng Leader
-  const peerConsensusAnalysis = useMemo(() => {
-    if (!peerData?.normalizedSeries || peerData.normalizedSeries.length === 0 || !peerData?.tickers) return [];
-    const series = peerData.normalizedSeries;
-    const first = series[0];
-    const last = series[series.length - 1];
-
-    return peerData.tickers.map((t: string) => {
-      const startVal = Number(first[t]) || 100;
-      const endVal = Number(last[t]) || 100;
-      const returnPct = Number((((endVal - startVal) / startVal) * 100).toFixed(1));
-      const isLeader = t === peerData.leader;
-
-      let corrWithLeader = isLeader ? 1 : 0.5;
-      if (Array.isArray(peerData.correlationMatrix)) {
-        const leaderRow = peerData.correlationMatrix.find((r: any) => r.ticker === peerData.leader);
-        if (leaderRow && leaderRow[t] !== undefined && leaderRow[t] !== null) {
-          corrWithLeader = Number(leaderRow[t]);
-        }
-      } else if (peerData.correlationMatrix && peerData.correlationMatrix[peerData.leader]) {
-        corrWithLeader = peerData.correlationMatrix[peerData.leader][t] ?? (isLeader ? 1 : 0.5);
-      }
-      const rNum = Number(Number(corrWithLeader).toFixed(2));
-      const coMovePct = Math.min(100, Math.max(0, Math.round(Math.abs(rNum) * 100)));
-
-      let statusBadge = 'Đồng pha rất cao';
-      let statusColor = 'text-emerald-700 bg-emerald-50 border-emerald-200';
-      let advice = `Bám sát ${coMovePct}% nhịp biến động của ${peerData.leader}, xác suất cao bứt phá theo khi Leader nổ vol.`;
-
-      if (isLeader) {
-        statusBadge = 'Đầu Tàu Dẫn Sóng (Leader)';
-        statusColor = 'text-blue-800 bg-blue-100 border-blue-300 font-black';
-        advice = `Mã dẫn dắt dòng tiền toàn ngành. Khi ${t} tăng mạnh, hiệu ứng lan tỏa sẽ kéo các mã cùng ngành chạy theo sau 0–1 phiên.`;
-      } else if (rNum < 0.4) {
-        statusBadge = 'Phân hóa độc lập';
-        statusColor = 'text-slate-700 bg-slate-100 border-slate-300';
-        advice = `Tương quan thấp với ${peerData.leader}. Vận động theo câu chuyện riêng, ít ăn theo sóng ngành.`;
-      } else if (rNum < 0.7) {
-        statusBadge = 'Đồng pha trung bình';
-        statusColor = 'text-amber-800 bg-amber-50 border-amber-200';
-        advice = `Thường có độ trễ 1–2 phiên sau khi ${peerData.leader} bứt phá. Phù hợp mua đón đầu khi Leader đã xác nhận sóng.`;
-      }
-
-      return {
-        ticker: t,
-        returnPct,
-        endVal: Number(endVal.toFixed(1)),
-        isLeader,
-        corrWithLeader: rNum,
-        coMovePct,
-        statusBadge,
-        statusColor,
-        advice
-      };
-    }).sort((a: any, b: any) => (b.isLeader ? 1 : 0) - (a.isLeader ? 1 : 0) || b.corrWithLeader - a.corrWithLeader);
-  }, [peerData]);
-
   // ── INITIAL FETCH METADATA ────────────────────────────────────────────────
   useEffect(() => {
     async function loadMeta() {
@@ -519,7 +435,6 @@ export default function QuantPage() {
         if (d && !d.error) {
           setMacroAssets(d.macroAssets || []);
           setTickers(d.tickers || []);
-          setSectorPeers(d.sectorPeers || []);
           setEconomicCycles(d.economicCycles || []);
         }
       } catch (err) {
@@ -656,24 +571,6 @@ export default function QuantPage() {
       .filter((t) => t.ticker.toLowerCase().includes(q) || (t.name && t.name.toLowerCase().includes(q)))
       .slice(0, 8);
   }, [tickers, macroSearchQuery]);
-
-  // Tab 4: Autocomplete suggestions for leader search
-  const leaderFilteredSuggestions = useMemo(() => {
-    if (!leaderSearchQuery.trim()) return [];
-    const q = leaderSearchQuery.toLowerCase().trim();
-    return tickers
-      .filter((t) => t.ticker.toLowerCase().includes(q) || (t.name && t.name.toLowerCase().includes(q)))
-      .slice(0, 8);
-  }, [tickers, leaderSearchQuery]);
-
-  // Tab 4: Autocomplete suggestions for peer search
-  const peerFilteredSuggestions = useMemo(() => {
-    if (!peerSearchQuery.trim()) return [];
-    const q = peerSearchQuery.toLowerCase().trim();
-    return tickers
-      .filter((t) => t.ticker.toLowerCase().includes(q) || (t.name && t.name.toLowerCase().includes(q)))
-      .slice(0, 8);
-  }, [tickers, peerSearchQuery]);
 
   // Unique industries
   const uniqueIndustries = useMemo(() => {
@@ -1249,72 +1146,12 @@ export default function QuantPage() {
     }
   }, [activeTab]);
 
-  // ── TRIGGER PILLAR IV.2: SECTOR PEER CONTAGION (WITH INSTANT CACHE) ────────
-  const triggerPeerCorrelation = async (
-    sec = selectedSector,
-    tf = contagionTimeframe,
-    leader = customLeader,
-    peers = customPeers,
-    isCustom = isCustomContagion,
-    customSd?: string,
-    customEd?: string
-  ) => {
-    const sd = customSd || getRelativeStartDate(tf, true);
-    const ed = customEd || 'all';
-    const cacheKey = `peer_${sec}_${sd}_${ed}_${isCustom ? `${leader}_${peers.join(',')}` : 'predefined'}`;
-    if (cacheRef.current[cacheKey]) {
-      setPeerData(cacheRef.current[cacheKey]);
-      return;
-    }
-    setPeerLoading(true);
-    try {
-      const body: any = { action: 'peer_correlation', sectorCode: sec, startDate: sd, endDate: ed };
-      if (isCustom && peers.length >= 2) {
-        body.customLeader = leader;
-        body.customTickers = peers;
-      }
-      const res = await fetch('/api/quant', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      const d = await res.json();
-      if (!d.error) {
-        setPeerData(d);
-        cacheRef.current[cacheKey] = d;
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setPeerLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (activeTab === 'contagion' && !peerData) {
-      triggerPeerCorrelation(selectedSector, contagionTimeframe, customLeader, customPeers, isCustomContagion);
-    }
-  }, [activeTab]);
-
   // Filtered tickers for search
   const filteredTickers = useMemo(() => {
     if (!tickerSearch) return tickers.slice(0, 30);
     const q = tickerSearch.toLowerCase();
     return tickers.filter((t) => t.ticker.toLowerCase().includes(q) || t.name.toLowerCase().includes(q)).slice(0, 25);
   }, [tickers, tickerSearch]);
-
-  // Tab 4: Peers in same industry as customLeader
-  const customLeaderIndustry = useMemo(() => {
-    const found = tickers.find((t) => t.ticker === customLeader);
-    return found?.industry || '';
-  }, [tickers, customLeader]);
-
-  const sameIndustryPeers = useMemo(() => {
-    if (!customLeaderIndustry) return [];
-    return tickers
-      .filter((t) => t.industry === customLeaderIndustry && t.ticker.length === 3)
-      .sort((a, b) => (b.is_vn30 ? 1 : 0) - (a.is_vn30 ? 1 : 0) || a.ticker.localeCompare(b.ticker));
-  }, [tickers, customLeaderIndustry]);
 
   // Tab 3: Filtered Macro Screener Rankings
   const filteredMacroScreenerRankings = useMemo(() => {
@@ -1482,7 +1319,7 @@ export default function QuantPage() {
               </h1>
             </div>
 
-            {/* 4 Core Pillar Tabs */}
+            {/* 3 Core Pillar Tabs */}
             <div className="inline-flex p-1 bg-gray-100/90 rounded-xl border border-gray-200 self-start lg:self-auto shadow-inner flex-wrap gap-1">
               <button
                 onClick={() => setActiveTab('backtest')}
@@ -1516,17 +1353,6 @@ export default function QuantPage() {
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>III. Dầu & Vàng Thế Giới</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('contagion')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
-                  activeTab === 'contagion'
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                <Network className="w-3.5 h-3.5" />
-                <span>IV. Lan Truyền Cùng Ngành</span>
               </button>
             </div>
           </div>
@@ -5101,588 +4927,6 @@ export default function QuantPage() {
                 </table>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* ═══════════════════════════════════════════════════════════════════ */}
-        {/* PILLAR IV: SECTOR PEER CORRELATION & CONTAGION                     */}
-        {/* ═══════════════════════════════════════════════════════════════════ */}
-        {activeTab === 'contagion' && (
-          <div className="space-y-6">
-            {/* Dynamic AI Guide for Pillar IV */}
-            <div className="flex items-start gap-2.5 text-xs bg-indigo-50/70 border border-indigo-200/60 rounded-xl p-3 text-indigo-900">
-              <Info className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold">
-                  Hướng dẫn Lan truyền Sóng Ngành ({peerData?.sectorName || 'Nhóm Cổ Phiếu'}):{' '}
-                </span>
-                <span>
-                  Cổ phiếu đầu tàu ({peerData?.leader || customLeader}) thường hút dòng tiền thông minh và bứt phá trước. Sau 0 đến 1 phiên (T+0, T+1), hiệu ứng lan truyền sẽ kéo các mã cùng ngành tăng theo. Các cặp cổ phiếu có hệ số tương quan r ≥ 0.60 trong ma trận nhiệt bên dưới là những mã có xác suất đồng thuận cao nhất để đánh sóng ngành.
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-2">
-                    <Network className="w-4 h-4 text-blue-600" />
-                    <span>Mô Hình Tương Quan &amp; Lan Truyền Giá Cùng Ngành (Peer Contagion)</span>
-                    {peerData?.startDate && (
-                      <span className="font-mono text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg border border-slate-200 font-semibold">
-                        {peerData.startDate} ──► {peerData.endDate} ({peerData.sessions} phiên)
-                      </span>
-                    )}
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Phân tích cổ phiếu Dẫn dắt (Leader) và cổ phiếu Đi sau (Follower). Khi cổ phiếu đầu ngành tăng, xác suất các mã cùng ngành tăng theo là bao nhiêu %?
-                  </p>
-                </div>
-
-                {/* Timeframe selector */}
-                <div className="flex flex-wrap items-center gap-1.5 bg-gray-100 p-1 rounded-xl text-xs font-semibold shrink-0">
-                  <span className="font-bold text-gray-400 uppercase tracking-wider text-[10px] px-1.5">Khung:</span>
-                  {[
-                    { id: '6m', label: '6 Tháng' },
-                    { id: '1y', label: '1 Năm' },
-                    { id: '3y', label: '3 Năm' },
-                    { id: '5y', label: '5 Năm' },
-                    { id: 'all', label: 'Toàn Bộ' }
-                  ].map((tf) => (
-                    <button
-                      key={tf.id}
-                      onClick={() => {
-                        setContagionTimeframe(tf.id as any);
-                        setPeerCustomWindow(null);
-                        triggerPeerCorrelation(selectedSector, tf.id as any, customLeader, customPeers, isCustomContagion);
-                      }}
-                      className={`px-2.5 py-1 rounded-lg transition ${
-                        !peerCustomWindow && contagionTimeframe === tf.id
-                          ? 'bg-white text-blue-600 font-bold shadow-xs'
-                          : 'text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      {tf.label}
-                    </button>
-                  ))}
-                  {peerCustomWindow && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPeerCustomWindow(null);
-                        triggerPeerCorrelation(selectedSector, contagionTimeframe, customLeader, customPeers, isCustomContagion);
-                      }}
-                      className="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 font-bold hover:bg-amber-200 transition"
-                    >
-                      Đặt lại khung
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* UNIFIED 3-COLUMN CONTROL BAR */}
-              <div className="pt-3 border-t border-gray-100 grid grid-cols-1 md:grid-cols-12 gap-3 text-xs items-start">
-                {/* 1. Sector Preset (3 cols) */}
-                <div className="md:col-span-3 space-y-1.5">
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    1. Rổ Ngành Mẫu
-                  </label>
-                  <select
-                    value={isCustomContagion ? 'CUSTOM' : selectedSector}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val === 'CUSTOM') {
-                        setIsCustomContagion(true);
-                      } else {
-                        setSelectedSector(val);
-                        setIsCustomContagion(false);
-                        const sec = sectorPeers.find((s: any) => s.code === val);
-                        const leader = sec?.leader || (val === 'THEP' ? 'HPG' : val === 'NGAN_HANG' ? 'VCB' : 'SSI');
-                        const peers = sec?.tickers || (val === 'THEP' ? ['HPG', 'HSG', 'NKG'] : ['VCB', 'BID', 'CTG']);
-                        setCustomLeader(leader);
-                        setCustomPeers(peers);
-                        triggerPeerCorrelation(val, contagionTimeframe, leader, peers, false);
-                      }
-                    }}
-                    className="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-bold focus:bg-white focus:outline-none"
-                  >
-                    <option value="THEP">Thép & Tôn Mạ (HPG, HSG, NKG)</option>
-                    <option value="NGAN_HANG">Ngân Hàng (VCB, BID, CTG, MBB, TCB)</option>
-                    <option value="CHUNG_KHOAN">Chứng Khoán (SSI, VND, VCI, HCM)</option>
-                    <option value="BAT_DONG_SAN">Bất Động Sản (VHM, VIC, NVL, DXG)</option>
-                    <option value="CONG_NGHE">Công Nghệ (FPT, CMG, FOX)</option>
-                    <option value="DAU_KHI">Dầu Khí (GAS, PVD, PVS, BSR, PLX)</option>
-                    <option value="CUSTOM">-- Tự Chọn Rổ Cổ Phiếu --</option>
-                  </select>
-                </div>
-                {/* 2. Leader Selector (4 cols) */}
-                <div className="md:col-span-4 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
-                      2. Cổ Phiếu Dẫn Dắt (Leader)
-                    </label>
-                    <span className="text-[11px] font-mono font-black text-blue-800 bg-blue-100 px-2 py-0.5 rounded-lg border border-blue-200">
-                      {customLeader}
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      placeholder={`Leader: ${customLeader} (Gõ mã để đổi...)`}
-                      value={leaderSearchQuery}
-                      onChange={(e) => {
-                        setLeaderSearchQuery(e.target.value);
-                        setShowLeaderDropdown(true);
-                      }}
-                      onFocus={() => setShowLeaderDropdown(true)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          const val = leaderSearchQuery.trim().toUpperCase();
-                          if (val) {
-                            setCustomLeader(val);
-                            const nextPeers = customPeers.includes(val) ? customPeers : [val, ...customPeers];
-                            setCustomPeers(nextPeers);
-                            setIsCustomContagion(true);
-                            setLeaderSearchQuery('');
-                            setShowLeaderDropdown(false);
-                            triggerPeerCorrelation(selectedSector, contagionTimeframe, val, nextPeers, true);
-                          }
-                        }
-                      }}
-                      className="w-full pl-8 pr-7 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-bold focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
-                    />
-                    {leaderSearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLeaderSearchQuery('');
-                          setShowLeaderDropdown(false);
-                        }}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                    {showLeaderDropdown && leaderSearchQuery.trim() && (
-                      <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto divide-y divide-gray-50">
-                        {leaderFilteredSuggestions.map((st) => (
-                          <button
-                            key={st.ticker}
-                            type="button"
-                            onClick={() => {
-                              setCustomLeader(st.ticker);
-                              const nextPeers = customPeers.includes(st.ticker) ? customPeers : [st.ticker, ...customPeers];
-                              setCustomPeers(nextPeers);
-                              setIsCustomContagion(true);
-                              setLeaderSearchQuery('');
-                              setShowLeaderDropdown(false);
-                              triggerPeerCorrelation(selectedSector, contagionTimeframe, st.ticker, nextPeers, true);
-                            }}
-                            className="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex items-center justify-between transition"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono font-black text-gray-900">{st.ticker}</span>
-                              <span className="text-[11px] text-gray-500 truncate max-w-[150px]">{st.name}</span>
-                            </div>
-                            <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">{st.exchange}</span>
-                          </button>
-                        ))}
-                        {leaderFilteredSuggestions.length === 0 && (
-                          <div className="p-3 text-[11px] text-gray-400 text-center">Không tìm thấy mã nào</div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* 3. Peers Selector & Tags (5 cols) */}
-                <div className="md:col-span-5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
-                      3. Các Mã Cùng Ngành ({customPeers.length} mã)
-                    </label>
-                    <span className="text-[11px] text-gray-400">
-                      Nhấp × để xóa hoặc gõ thêm
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-gray-50 border border-gray-200 rounded-xl min-h-[42px]">
-                    {customPeers.map((cp) => {
-                      const isLeader = cp === customLeader;
-                      return (
-                        <span
-                          key={cp}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono font-bold text-xs border ${
-                            isLeader
-                              ? 'bg-amber-100 text-amber-900 border-amber-300'
-                              : 'bg-white text-gray-800 border-gray-200 shadow-2xs'
-                          }`}
-                        >
-                          {cp}
-                          {isLeader && <span className="text-[9px] text-amber-700 font-sans font-bold">★ Leader</span>}
-                          {!isLeader && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const next = customPeers.filter((t) => t !== cp);
-                                setCustomPeers(next);
-                                setIsCustomContagion(true);
-                                triggerPeerCorrelation(selectedSector, contagionTimeframe, customLeader, next, true);
-                              }}
-                              className="text-gray-400 hover:text-rose-600 font-sans text-xs ml-0.5 font-bold"
-                            >
-                              ×
-                            </button>
-                          )}
-                        </span>
-                      );
-                    })}
-
-                    {/* Inline Peer Search Input */}
-                    <div className="relative flex-1 min-w-[110px]">
-                      <input
-                        type="text"
-                        placeholder="+ Thêm mã..."
-                        value={peerSearchQuery}
-                        onChange={(e) => {
-                          setPeerSearchQuery(e.target.value);
-                          setShowPeerDropdown(true);
-                        }}
-                        onFocus={() => setShowPeerDropdown(true)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            const val = peerSearchQuery.trim().toUpperCase();
-                            if (val && !customPeers.includes(val)) {
-                              const next = [...customPeers, val];
-                              setCustomPeers(next);
-                              setIsCustomContagion(true);
-                              setPeerSearchQuery('');
-                              setShowPeerDropdown(false);
-                              triggerPeerCorrelation(selectedSector, contagionTimeframe, customLeader, next, true);
-                            }
-                          }
-                        }}
-                        className="w-full px-2 py-1 text-xs bg-transparent border-0 font-bold focus:outline-none placeholder:text-gray-400 placeholder:font-normal"
-                      />
-                      {showPeerDropdown && peerSearchQuery.trim() && (
-                        <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-50 max-h-52 overflow-y-auto divide-y divide-gray-50 min-w-[190px]">
-                          {peerFilteredSuggestions.map((st) => (
-                            <button
-                              key={st.ticker}
-                              type="button"
-                              onClick={() => {
-                                if (!customPeers.includes(st.ticker)) {
-                                  const next = [...customPeers, st.ticker];
-                                  setCustomPeers(next);
-                                  setIsCustomContagion(true);
-                                  triggerPeerCorrelation(selectedSector, contagionTimeframe, customLeader, next, true);
-                                }
-                                setPeerSearchQuery('');
-                                setShowPeerDropdown(false);
-                              }}
-                              className="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex items-center justify-between transition"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono font-black text-gray-900">{st.ticker}</span>
-                                <span className="text-[11px] text-gray-500 truncate max-w-[120px]">{st.name}</span>
-                              </div>
-                              <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">{st.exchange}</span>
-                            </button>
-                          ))}
-                          {peerFilteredSuggestions.length === 0 && (
-                            <div className="p-3 text-[11px] text-gray-400 text-center">Không tìm thấy mã nào</div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-
-            </div>
-
-
-
-            {/* Correlation Matrix Table */}
-            {peerData?.correlationMatrix && peerData?.tickers && (
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-3">
-                <div className="flex items-center justify-between border-b border-gray-100 pb-2 flex-wrap gap-2">
-                  <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-emerald-600" />
-                    <span>Ma Trận Tương Quan Giá (Pearson r)</span>
-                    <span
-                      title="Hệ số tương quan Pearson (r) đo mức độ đồng biến tuyến tính giữa tỷ suất sinh lời hàng ngày của 2 cổ phiếu. r = 1.0: biến động hoàn toàn cùng chiều. r = 0: độc lập nhau. r = -1.0: hoàn toàn ngược chiều."
-                      className="cursor-help text-blue-500 hover:text-blue-700 text-sm"
-                    >ⓘ</span>
-                  </h4>
-                  <span className="text-[11px] text-gray-500">
-                    Leader: <span className="font-bold text-blue-600">{peerData.leader}</span>
-                    <span className="ml-2 text-gray-400">| ≥0.6: tương quan mạnh · ≥0.4: trung bình · &lt;0.4: yếu</span>
-                  </span>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-center text-xs">
-                    <thead>
-                      <tr className="border-b border-gray-100 bg-gray-50/75">
-                        <th className="py-2.5 px-3 text-left font-bold text-gray-600">Mã Cổ Phiếu</th>
-                        {peerData.tickers.map((t: string) => (
-                          <th key={t} className="py-2.5 px-3 font-bold text-gray-700">
-                            {t} {t === peerData.leader && <span className="text-[10px] text-blue-600 font-semibold">(Leader)</span>}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-50">
-                      {peerData.correlationMatrix.map((row: any) => (
-                        <tr key={row.ticker} className="hover:bg-gray-50/50 transition">
-                          <td className="py-2.5 px-3 text-left font-bold text-gray-900 flex items-center gap-1.5">
-                            <span className="font-mono">{row.ticker}</span>
-                            {row.ticker === peerData.leader && (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-100 text-blue-800 font-sans">Leader</span>
-                            )}
-                          </td>
-                          {peerData.tickers.map((col: string) => {
-                            const val = row[col];
-                            const isSelf = row.ticker === col;
-                            const cellBg = isSelf ? 'bg-gray-200 text-gray-400'
-                              : val >= 0.7 ? 'bg-blue-700 text-white font-bold'
-                              : val >= 0.5 ? 'bg-blue-500 text-white font-bold'
-                              : val >= 0.3 ? 'bg-blue-200 text-blue-900 font-semibold'
-                              : val >= 0.1 ? 'bg-blue-50 text-blue-700'
-                              : val <= -0.3 ? 'bg-rose-500 text-white font-bold'
-                              : val <= -0.1 ? 'bg-rose-100 text-rose-800'
-                              : 'bg-white text-gray-600';
-                            return (
-                              <td key={col} className="py-1.5 px-2 font-mono font-medium">
-                                <span
-                                  className={`inline-block px-2 py-1 rounded-lg text-xs min-w-[42px] text-center cursor-help ${cellBg}`}
-                                  title={
-                                    isSelf
-                                      ? `Đường chéo chính: Tương quan tự thân của ${row.ticker} luôn bằng 1.0`
-                                      : `${row.ticker} vs ${col}: r = ${val !== undefined ? val.toFixed(3) : '-'} (${
-                                          val >= 0.6
-                                            ? 'Đồng thuận rất mạnh'
-                                            : val >= 0.4
-                                            ? 'Tương quan vừa'
-                                            : val >= 0
-                                            ? 'Tương quan yếu'
-                                            : 'Biến động ngược chiều'
-                                        })`
-                                  }
-                                >
-                                  {isSelf ? '—' : val !== undefined ? val.toFixed(2) : '-'}
-                                </span>
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <p className="text-[11px] text-gray-500 pt-1">
-                  * Hệ số tương quan &gt; 0.60: Rất mạnh, biến động giá của 2 mã gần như song hành. &gt; 0.40: Tương quan vừa. Dưới 0.30: Phân hóa độc lập.
-                </p>
-              </div>
-            )}
-
-            
-            {/* Normalized Peer Chart & Co-movement Consensus Views */}
-            {peerData?.normalizedSeries && (
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-5">
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-2">
-                      <Scale className="w-4 h-4 text-blue-600" />
-                      <span>Bước Đi Đồng Thuận &amp; Bám Sóng Đầu Tàu ({peerData.sectorName})</span>
-                      {peerData.startDate && (
-                        <span className="font-mono text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md border border-blue-100 font-semibold">
-                          {peerData.startDate} ──► {peerData.endDate}
-                        </span>
-                      )}
-                    </h3>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Chuẩn hóa mốc 100 theo ngày đầu khung đang chọn để xem mức độ đồng pha với <strong className="text-blue-700">{peerData.leader}</strong>. Kéo thanh timeline dưới đồ thị để tự động tính lại tương quan cho khoảng thời gian mới.
-                    </p>
-                  </div>
-
-                  {/* Interactive Ticker Pills: Bật/tắt từng mã trên biểu đồ */}
-                  <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
-                    <span className="text-[11px] font-bold text-gray-400 uppercase mr-1">Bật/tắt mã:</span>
-                    {peerData.tickers.map((t: string) => {
-                      const activeList = focusTickers.length > 0 ? focusTickers : [peerData.leader, ...peerData.tickers.filter((x: string) => x !== peerData.leader).slice(0, 2)];
-                      const isSelected = activeList.includes(t);
-                      const isLdr = t === peerData.leader;
-
-                      return (
-                        <button
-                          key={t}
-                          onClick={() => {
-                            if (isSelected) {
-                              if (activeList.length > 1) {
-                                setFocusTickers(activeList.filter((x) => x !== t));
-                              }
-                            } else {
-                              setFocusTickers([...activeList, t]);
-                            }
-                          }}
-                          className={`px-2.5 py-1 text-xs font-bold rounded-lg border transition-all flex items-center gap-1 cursor-pointer ${
-                            isSelected
-                              ? isLdr
-                                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                                : 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                              : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
-                          }`}
-                        >
-                          <span>{t}</span>
-                          {isLdr && <span className="text-[9px] opacity-90 font-black">★ Leader</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* The Clean Trajectory Chart */}
-                <div className="h-80 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={peerData.normalizedSeries} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} minTickGap={40} />
-                      <YAxis tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }}
-                        formatter={(val: any, name: any) => [
-                          `${Number(val).toFixed(1)} điểm (${Number(val) - 100 >= 0 ? '+' : ''}${(Number(val) - 100).toFixed(1)}%)`,
-                          name
-                        ]}
-                      />
-                      <Legend />
-                      <ReferenceLine y={100} stroke="#94a3b8" strokeDasharray="3 3" />
-                      {(() => {
-                        const activeList = focusTickers.length > 0 ? focusTickers : [peerData.leader, ...peerData.tickers.filter((x: string) => x !== peerData.leader).slice(0, 2)];
-                        const colors = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
-                        return activeList.map((t: string, idx: number) => (
-                          <Line
-                            key={t}
-                            type="monotone"
-                            dataKey={t}
-                            stroke={t === peerData.leader ? '#2563eb' : colors[(idx + 1) % colors.length]}
-                            strokeWidth={t === peerData.leader ? 2.8 : 1.8}
-                            dot={false}
-                            name={t === peerData.leader ? `${t} (Leader)` : t}
-                          />
-                        ));
-                      })()}
-                      <Brush
-                        dataKey="date"
-                        height={30}
-                        stroke="#2563eb"
-                        fill="#f8fafc"
-                        onChange={(range: any) => {
-                          const series = peerData.normalizedSeries || [];
-                          if (!range || series.length < 15) return;
-                          const sIdx = Number(range.startIndex ?? 0);
-                          const eIdx = Number(range.endIndex ?? series.length - 1);
-                          if (sIdx <= 0 && eIdx >= series.length - 1) return;
-                          if (eIdx - sIdx < 9) return;
-                          const sDk = series[sIdx]?.dateKey;
-                          const eDk = series[eIdx]?.dateKey;
-                          if (!sDk || !eDk) return;
-                          if (peerBrushDebounceRef.current) clearTimeout(peerBrushDebounceRef.current);
-                          peerBrushDebounceRef.current = setTimeout(() => {
-                            const sdStr = String(sDk);
-                            const edStr = String(eDk);
-                            setPeerCustomWindow({ startDate: sdStr, endDate: edStr });
-                            triggerPeerCorrelation(
-                              selectedSector,
-                              contagionTimeframe,
-                              customLeader,
-                              customPeers,
-                              isCustomContagion,
-                              sdStr,
-                              edStr
-                            );
-                          }, 450);
-                        }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-
-                {/* Consensus Scorecard: Bảng Đánh Giá Độ Nhạy & Bám Sóng Thực Chiến */}
-                <div className="pt-2 border-t border-gray-100 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-bold text-gray-700">
-                    <span className="flex items-center gap-1.5 uppercase tracking-wider">
-                      <Target className="w-4 h-4 text-emerald-600" />
-                      <span>Bảng Đánh Giá Độ Đồng Pha & Khuyến Nghị Thực Chiến</span>
-                    </span>
-                    <span className="text-[11px] text-gray-400 font-normal">
-                      So sánh trực tiếp với mã đầu ngành {peerData.leader}
-                    </span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-gray-50 text-gray-500 font-bold border-b border-gray-200">
-                        <tr>
-                          <th className="py-2.5 px-3">Mã CP</th>
-                          <th className="py-2.5 px-3">Vai Trò</th>
-                          <th className="py-2.5 px-3 text-center">Độ Đồng Pha</th>
-                          <th className="py-2.5 px-3 text-right">Hiệu Suất Chu Kỳ</th>
-                          <th className="py-2.5 px-3">Nhận Định Bám Sóng</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {peerConsensusAnalysis.map((item: any) => (
-                          <tr key={item.ticker} className={`hover:bg-gray-50/80 transition ${item.isLeader ? 'bg-blue-50/30' : ''}`}>
-                            <td className="py-2.5 px-3 font-mono font-black text-sm text-gray-900">
-                              {item.ticker}
-                            </td>
-                            <td className="py-2.5 px-3">
-                              {item.isLeader ? (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-black bg-blue-600 text-white">
-                                  ★ Đầu Tàu (Leader)
-                                </span>
-                              ) : (
-                                <span className="text-gray-500 text-xs">Cùng nhóm ngành</span>
-                              )}
-                            </td>
-                            <td className="py-2.5 px-3">
-                              <div className="flex items-center justify-center gap-2">
-                                <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full ${item.isLeader ? 'bg-blue-600' : item.corrWithLeader >= 0.7 ? 'bg-emerald-500' : item.corrWithLeader >= 0.4 ? 'bg-amber-500' : 'bg-gray-400'}`}
-                                    style={{ width: `${item.coMovePct}%` }}
-                                  />
-                                </div>
-                                <span className="font-mono font-bold text-xs text-gray-800">
-                                  r = {item.corrWithLeader} ({item.coMovePct}%)
-                                </span>
-                              </div>
-                            </td>
-                            <td className={`py-2.5 px-3 text-right font-mono font-bold ${item.returnPct >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                              {item.returnPct >= 0 ? '+' : ''}{item.returnPct}%
-                            </td>
-                            <td className="py-2.5 px-3 text-gray-600">
-                              <div className="flex items-center gap-1.5">
-                                <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded border shrink-0 ${item.statusColor}`}>
-                                  {item.statusBadge}
-                                </span>
-                                <span className="text-[11px] text-gray-500 truncate max-w-[280px]">
-                                  {item.advice}
-                                </span>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         )}
       </main>

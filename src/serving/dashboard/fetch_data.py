@@ -1232,6 +1232,73 @@ def main():
                         "priceChange1y": _opt_round(pr['price_change_1y'], decimals=2),
                     })
                 peer_comparison["peers"] = peer_rows
+
+                # Price Correlation Matrix (Pearson r across 6m, 1y, 3y) for top 7 sector peers
+                corr_by_period = {}
+                corr_tickers = [p["ticker"] for p in peer_rows[:7]]
+                if ticker not in corr_tickers and any(p["ticker"] == ticker for p in peer_rows):
+                    corr_tickers = [ticker] + [p["ticker"] for p in peer_rows if p["ticker"] != ticker][:6]
+
+                if len(corr_tickers) >= 2:
+                    c_ph = ','.join(['?'] * len(corr_tickers))
+                    corr_df = con.execute(f"""
+                        SELECT date_key, ticker, close
+                        FROM mart.fact_stock_price
+                        WHERE ticker IN ({c_ph})
+                          AND date_key >= (
+                              SELECT COALESCE(MAX(date_key) - 30500, 20200101)
+                              FROM mart.fact_stock_price
+                              WHERE ticker IN ({c_ph})
+                          )
+                        ORDER BY date_key ASC
+                    """, corr_tickers + corr_tickers).df()
+
+                    if not corr_df.empty:
+                        def _fmt_dk(dk_val):
+                            s = str(int(dk_val))
+                            return f"{s[6:8]}/{s[4:6]}/{s[:4]}" if len(s) == 8 else s
+
+                        pivoted = corr_df.pivot(index='date_key', columns='ticker', values='close').ffill(limit=5)
+                        for tf_key, win_len in [('6m', 130), ('1y', 252), ('3y', 756)]:
+                            sub_piv = pivoted.tail(win_len)
+                            if len(sub_piv) < 20:
+                                continue
+                            rets = sub_piv.pct_change(fill_method=None)
+                            valid_tks = [t for t in corr_tickers if t in rets.columns and int(rets[t].notna().sum()) >= 15]
+                            if len(valid_tks) < 2:
+                                continue
+                            corr_mat = rets[valid_tks].corr(min_periods=15).round(3)
+                            mat_rows = []
+                            top_peers = []
+                            for t1 in valid_tks:
+                                r_obj = {"ticker": t1}
+                                for t2 in valid_tks:
+                                    v = corr_mat.loc[t1, t2] if (t1 in corr_mat.index and t2 in corr_mat.columns) else None
+                                    if v is not None and not pd.isna(v):
+                                        fv = float(v)
+                                        r_obj[t2] = fv if not (math.isnan(fv) or math.isinf(fv)) else None
+                                    else:
+                                        r_obj[t2] = None
+                                mat_rows.append(r_obj)
+                                if t1 == ticker:
+                                    cand = [
+                                        {"ticker": t2, "corr": round(r_obj[t2], 2)}
+                                        for t2 in valid_tks
+                                        if t2 != ticker and r_obj.get(t2) is not None and r_obj[t2] > 0
+                                    ]
+                                    cand.sort(key=lambda x: x["corr"], reverse=True)
+                                    top_peers = cand[:3]
+
+                            corr_by_period[tf_key] = {
+                                "startDate": _fmt_dk(sub_piv.index[0]),
+                                "endDate": _fmt_dk(sub_piv.index[-1]),
+                                "sessions": int(len(sub_piv)),
+                                "tickers": valid_tks,
+                                "matrix": mat_rows,
+                                "topPeers": top_peers,
+                            }
+
+                peer_comparison["correlationByPeriod"] = corr_by_period
         except Exception:
             pass
 

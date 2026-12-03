@@ -192,6 +192,9 @@ export default function Dashboard() {
   // Corporate events filter (Feature C)
   const [eventFilter, setEventFilter] = useState('ALL');
 
+  // Peer price correlation matrix timeframe inside 'So sánh cùng ngành'
+  const [peerCorrPeriod, setPeerCorrPeriod] = useState<'6m' | '1y' | '3y'>('1y');
+
   // Market card tab (Row 1): 'indices' (Chỉ số VN-INDEX) hoặc 'foreign' (Top Khối ngoại toàn sàn)
   const [marketCardTab, setMarketCardTab] = useState<'indices' | 'foreign'>('indices');
 
@@ -2166,6 +2169,191 @@ export default function Dashboard() {
                           </div>
                         </div>
                       </div>
+
+                      {/* Price Correlation Matrix Heatmap (Pearson r) */}
+                      {(() => {
+                        const corrByPeriod = peerComp?.correlationByPeriod || {};
+                        const activeCorr = corrByPeriod[peerCorrPeriod] || corrByPeriod['1y'] || corrByPeriod['6m'] || corrByPeriod['3y'] || null;
+                        if (!activeCorr || !Array.isArray(activeCorr.matrix) || activeCorr.matrix.length < 2) {
+                          return null;
+                        }
+                        const corrTickers: string[] = activeCorr.tickers || [];
+                        const getCorrCellStyle = (val: number | null | undefined, isSelf: boolean) => {
+                          if (isSelf) return 'bg-slate-200/75 text-slate-400';
+                          if (val === null || val === undefined || Number.isNaN(val)) return 'bg-slate-50 text-slate-300';
+                          if (val >= 0.7) return 'bg-blue-700 text-white font-bold';
+                          if (val >= 0.5) return 'bg-blue-500 text-white font-bold';
+                          if (val >= 0.3) return 'bg-blue-200 text-blue-900 font-semibold';
+                          if (val >= 0.1) return 'bg-blue-50 text-blue-700';
+                          if (val <= -0.3) return 'bg-rose-500 text-white font-bold';
+                          if (val <= -0.1) return 'bg-rose-100 text-rose-800';
+                          return 'bg-white text-slate-600 border border-slate-100';
+                        };
+
+                        return (
+                          <div className="bg-slate-50/50 border border-slate-200/80 rounded-xl p-4 space-y-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <Activity className="w-4 h-4 text-emerald-600 shrink-0" />
+                                <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                                  Ma Trận Tương Quan Giá (Pearson r)
+                                </span>
+                                <MarketTip
+                                  text="Hệ số tương quan Pearson (r) đo mức độ biến động tỷ suất sinh lời hàng ngày cùng chiều hay ngược chiều giữa các cổ phiếu cùng ngành. r ≥ 0.60 là đồng pha rất mạnh; r gần 0 là phân hóa độc lập."
+                                  position="bottom-left"
+                                >
+                                  <Info className="w-3.5 h-3.5 text-blue-500 hover:text-blue-700 cursor-help" />
+                                </MarketTip>
+                                {activeCorr.startDate && (
+                                  <span className="text-[11px] font-mono text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200">
+                                    {activeCorr.startDate} → {activeCorr.endDate} ({activeCorr.sessions} phiên)
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="inline-flex bg-white p-0.5 rounded-lg border border-gray-200 text-[11px] font-bold self-start sm:self-auto">
+                                {[
+                                  { id: '6m', label: '6 Tháng' },
+                                  { id: '1y', label: '1 Năm' },
+                                  { id: '3y', label: '3 Năm' },
+                                ].map((tf) => {
+                                  const available = Boolean(corrByPeriod[tf.id]);
+                                  const isActive = (corrByPeriod[peerCorrPeriod] ? peerCorrPeriod : (corrByPeriod['1y'] ? '1y' : Object.keys(corrByPeriod)[0])) === tf.id;
+                                  return (
+                                    <button
+                                      key={tf.id}
+                                      type="button"
+                                      disabled={!available}
+                                      onClick={() => setPeerCorrPeriod(tf.id as '6m' | '1y' | '3y')}
+                                      className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                                        isActive
+                                          ? 'bg-[#1a2d5c] text-white shadow-sm'
+                                          : available
+                                          ? 'text-gray-600 hover:bg-gray-100'
+                                          : 'text-gray-300 cursor-not-allowed'
+                                      }`}
+                                    >
+                                      {tf.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            {Array.isArray(activeCorr.topPeers) && activeCorr.topPeers.length > 0 && (
+                              <div className="flex items-center gap-2 flex-wrap text-xs">
+                                <span className="text-gray-500 font-medium">
+                                  Đồng pha nhất với <strong className="text-gray-900">{selectedTicker}</strong>:
+                                </span>
+                                {activeCorr.topPeers.map((tp: any) => (
+                                  <button
+                                    key={tp.ticker}
+                                    type="button"
+                                    onClick={() => setSelectedTicker(tp.ticker)}
+                                    className="group inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[11px] font-bold text-blue-800 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-colors cursor-pointer"
+                                    title={`Bấm để chuyển sang phân tích ${tp.ticker}`}
+                                  >
+                                    <span>{tp.ticker}</span>
+                                    <span className={`font-mono ${tp.corr >= 0.6 ? 'text-emerald-600' : 'text-blue-600'} group-hover:text-white`}>
+                                      r = {Number(tp.corr).toFixed(2)}
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="overflow-x-auto bg-white border border-gray-200 rounded-xl">
+                              <table className="w-full text-center text-xs border-collapse">
+                                <thead>
+                                  <tr className="bg-slate-50 border-b border-gray-200">
+                                    <th className="py-2 px-3 text-left text-[11px] font-bold text-gray-600 uppercase">Mã CP</th>
+                                    {corrTickers.map((t) => {
+                                      const isCur = t === selectedTicker;
+                                      return (
+                                        <th key={t} className="py-2 px-2">
+                                          <button
+                                            type="button"
+                                            onClick={() => setSelectedTicker(t)}
+                                            className={`px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer transition-colors ${
+                                              isCur
+                                                ? 'bg-[#1a2d5c] text-white'
+                                                : 'text-gray-700 hover:bg-blue-50 hover:text-blue-700'
+                                            }`}
+                                          >
+                                            {t}
+                                          </button>
+                                        </th>
+                                      );
+                                    })}
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                  {activeCorr.matrix.map((row: any) => {
+                                    const isCurRow = row.ticker === selectedTicker;
+                                    return (
+                                      <tr key={row.ticker} className={isCurRow ? 'bg-blue-50/50' : 'hover:bg-slate-50/70'}>
+                                        <td className="py-1.5 px-3 text-left whitespace-nowrap">
+                                          <button
+                                            type="button"
+                                            onClick={() => setSelectedTicker(row.ticker)}
+                                            className={`px-2 py-0.5 rounded font-mono font-bold text-[11px] cursor-pointer ${
+                                              isCurRow ? 'bg-[#1a2d5c] text-white' : 'bg-slate-100 text-slate-800 hover:bg-blue-100'
+                                            }`}
+                                          >
+                                            {row.ticker}
+                                          </button>
+                                        </td>
+                                        {corrTickers.map((col) => {
+                                          const val = row[col];
+                                          const isSelf = row.ticker === col;
+                                          const cls = getCorrCellStyle(val, isSelf);
+                                          const desc =
+                                            val === null || val === undefined
+                                              ? 'Chưa đủ dữ liệu chung'
+                                              : val >= 0.7
+                                              ? 'Đồng thuận rất mạnh'
+                                              : val >= 0.5
+                                              ? 'Tương quan mạnh'
+                                              : val >= 0.3
+                                              ? 'Tương quan trung bình'
+                                              : val >= 0
+                                              ? 'Tương quan yếu / độc lập'
+                                              : 'Biến động ngược chiều';
+                                          return (
+                                            <td key={col} className="py-1.5 px-1.5 font-mono">
+                                              <span
+                                                className={`inline-block px-2 py-1 rounded-md text-[11px] min-w-[44px] cursor-help ${cls}`}
+                                                title={
+                                                  isSelf
+                                                    ? `Tương quan tự thân của ${row.ticker} luôn bằng 1.00`
+                                                    : `${row.ticker} vs ${col}: r = ${val !== null && val !== undefined ? Number(val).toFixed(3) : '—'} (${desc})`
+                                                }
+                                              >
+                                                {isSelf ? '—' : val !== null && val !== undefined ? Number(val).toFixed(2) : '—'}
+                                              </span>
+                                            </td>
+                                          );
+                                        })}
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
+                              <div className="flex flex-wrap items-center gap-3">
+                                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-blue-700 inline-block"></span>≥ 0.7 Rất mạnh</span>
+                                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-blue-500 inline-block"></span>0.5–0.7 Mạnh</span>
+                                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-blue-200 inline-block"></span>0.3–0.5 Trung bình</span>
+                                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-slate-200 inline-block"></span>&lt; 0.3 Độc lập</span>
+                                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-rose-200 inline-block"></span>&lt; 0 Ngược chiều</span>
+                              </div>
+                              <span className="text-[10px] text-gray-400">Bấm vào mã trong bảng để chuyển phân tích</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* Peer Table */}
                       <div className="overflow-x-auto border border-gray-200 rounded-xl">
