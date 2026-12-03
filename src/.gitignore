@@ -1,0 +1,32 @@
+# Environments
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+
+# Logs (Airflow & system)
+logs/*
+!logs/.gitkeep
+airflow/logs/*
+!airflow/logs/.gitkeep
+
+# Data lake & Warehouse storage
+data/raw/**/*
+data/staging/*
+data/warehouse/*.duckdb
+!**/.gitkeep
+
+# Power BI Exports & Backups
+serving/powerbi/data/*.csv
+*.bak
+
+# Web Dashboard (Next.js & Node)
+serving/dashboard/node_modules/
+serving/dashboard/.next/
+serving/dashboard/out/
+serving/dashboard/build/

@@ -1,0 +1,77 @@
+# ==========================================
+# Environments & Secrets (KHÔNG đẩy lên GitHub)
+# ==========================================
+.env
+.env.*
+!.env.example
+**/fireant_token.txt
+*.pem
+*.key
+
+# ==========================================
+# Data Lakehouse & Storage (chỉ giữ khung thư mục qua .gitkeep)
+# ==========================================
+data/*
+!data/raw/
+data/raw/*
+!data/raw/interest_rates/
+data/raw/interest_rates/*
+!data/raw/interest_rates/.gitkeep
+!data/raw/news/
+data/raw/news/*
+!data/raw/news/html/
+data/raw/news/html/*
+!data/raw/news/html/.gitkeep
+!data/raw/news/json/
+data/raw/news/json/*
+!data/raw/news/json/.gitkeep
+!data/staging/
+data/staging/*
+!data/staging/.gitkeep
+!data/warehouse/
+data/warehouse/*
+!data/warehouse/.gitkeep
+*.duckdb
+*.duckdb.wal
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# ==========================================
+# Airflow & Runtime Logs / Caches
+# ==========================================
+src/airflow/logs/*
+!src/airflow/logs/.gitkeep
+logs/*
+!logs/.gitkeep
+*.log
+**/.cache_*.json
+
+# ==========================================
+# Power BI Exports & Backups
+# ==========================================
+src/serving/powerbi/data/*.csv
+*.bak
+
+# ==========================================
+# Web Dashboard (Next.js / Node)
+# ==========================================
+src/serving/dashboard/node_modules/
+src/serving/dashboard/.next/
+src/serving/dashboard/out/
+src/serving/dashboard/build/
+*.tsbuildinfo
+next-env.d.ts
+
+# ==========================================
+# OS & Editor Temp Files
+# ==========================================
+.DS_Store
+Thumbs.db

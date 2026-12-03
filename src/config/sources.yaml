@@ -1,0 +1,13 @@
+# Khai báo nguồn dữ liệu. Kiểm tra robots.txt / điều khoản từng nguồn trước khi bật.
+prices:
+  provider: vnstock
+  source: VCI              # đổi sang nguồn khác nếu lỗi
+news_rss:
+  - name: cafef_chungkhoan
+    url: https://cafef.vn/thi-truong-chung-khoan.rss
+  - name: vnexpress_kinhdoanh
+    url: https://vnexpress.net/rss/kinh-doanh.rss
+  - name: vietstock_chungkhoan
+    url: https://vietstock.vn/830/chung-khoan.rss
+fx:
+  vietcombank_xml: https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx

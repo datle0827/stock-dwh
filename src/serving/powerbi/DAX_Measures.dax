@@ -1,0 +1,142 @@
+// ==============================================================================
+// DANH MỤC CÔNG THỨC DAX CHUYÊN BIỆT CHO BÁO CÁO PHÂN TÍCH RỔ VN30
+// ==============================================================================
+
+// ------------------------------------------------------------------------------
+// NHÓM 1: THANH KHOẢN & KHỐI LƯỢNG GIAO DỊCH (Fact_Stock_Price)
+// ------------------------------------------------------------------------------
+
+Total_Volume = 
+SUM(Fact_Stock_Price[Volume])
+
+Total_Volume_Million = 
+DIVIDE([Total_Volume], 1000000, 0)
+
+Total_Trade_Value_BVND = 
+SUM(Fact_Stock_Price[TradeValue_BVND])
+
+Avg_Volume = 
+AVERAGE(Fact_Stock_Price[Volume])
+
+Total_Tickers = 
+DISTINCTCOUNT(Fact_Stock_Price[Ticker])
+
+
+// ------------------------------------------------------------------------------
+// NHÓM 2: BIẾN ĐỘNG GIÁ CỔ PHIẾU (Fact_Stock_Price)
+// ------------------------------------------------------------------------------
+
+Avg_Close_Price = 
+AVERAGE(Fact_Stock_Price[ClosePrice])
+
+Max_Close_Price = 
+MAX(Fact_Stock_Price[HighPrice])
+
+Min_Close_Price = 
+MIN(Fact_Stock_Price[LowPrice])
+
+Avg_Price_Change_Pct = 
+AVERAGE(Fact_Stock_Price[PriceChangePct])
+
+
+// ------------------------------------------------------------------------------
+// NHÓM 3: DOANH NGHIỆP & VỐN HÓA (Dim_Company)
+// ------------------------------------------------------------------------------
+
+Total_Charter_Capital = 
+SUM(Dim_Company[CharterCapital_BVND])
+
+Total_Issue_Shares = 
+SUM(Dim_Company[IssueShare_Million])
+
+
+// ------------------------------------------------------------------------------
+// NHÓM 4: DÒNG TIỀN KHỐI NGOẠI (Fact_Foreign_Trading)
+// ------------------------------------------------------------------------------
+
+Foreign_Buy_Val_BVND = 
+SUM(Fact_Foreign_Trading[ForeignBuyVal_BVND])
+
+Foreign_Sell_Val_BVND = 
+SUM(Fact_Foreign_Trading[ForeignSellVal_BVND])
+
+Total_Foreign_Buy_Val = 
+[Foreign_Buy_Val_BVND]
+
+Total_Foreign_Sell_Val = 
+[Foreign_Sell_Val_BVND]
+
+Net_Foreign_Val_BVND = 
+SUM(Fact_Foreign_Trading[NetForeignVal_BVND])
+
+Net_Foreign_Vol_Million = 
+DIVIDE(SUM(Fact_Foreign_Trading[NetForeignVol]), 1000000, 0)
+
+Foreign_Participation_Rate = 
+DIVIDE([Foreign_Buy_Val_BVND] + [Foreign_Sell_Val_BVND], 2 * [Total_Trade_Value_BVND], 0) * 100
+
+
+// ------------------------------------------------------------------------------
+// NHÓM 5: KẾT QUẢ KINH DOANH & TÀI CHÍNH (Fact_Financial_Summary)
+// ------------------------------------------------------------------------------
+
+Total_Revenue_BVND = 
+SUM(Fact_Financial_Summary[Revenue_BVND])
+
+Total_Net_Profit_BVND = 
+SUM(Fact_Financial_Summary[NetProfit_BVND])
+
+Total_Assets_BVND = 
+AVERAGE(Fact_Financial_Summary[TotalAssets_BVND])
+
+Total_Liabilities_BVND = 
+AVERAGE(Fact_Financial_Summary[TotalLiabilities_BVND])
+
+Total_Equity_BVND = 
+AVERAGE(Fact_Financial_Summary[Equity_BVND])
+
+Net_Profit_Margin_Pct = 
+DIVIDE([Total_Net_Profit_BVND], [Total_Revenue_BVND], 0) * 100
+
+Debt_To_Assets_Ratio = 
+DIVIDE([Total_Liabilities_BVND], [Total_Assets_BVND], 0)
+
+
+// ------------------------------------------------------------------------------
+// NHÓM 6: ĐỊNH GIÁ & CHỈ SỐ SINH LỜI (Dim_Financial_Indicators)
+// ------------------------------------------------------------------------------
+
+Avg_PE = 
+AVERAGE(Dim_Financial_Indicators[PE])
+
+Avg_PB = 
+AVERAGE(Dim_Financial_Indicators[PB])
+
+Avg_ROE = 
+AVERAGE(Dim_Financial_Indicators[ROE])
+
+Avg_ROA = 
+AVERAGE(Dim_Financial_Indicators[ROA])
+
+Avg_Net_Margin = 
+AVERAGE(Dim_Financial_Indicators[NetMargin])
+
+Avg_Debt_To_Equity = 
+AVERAGE(Dim_Financial_Indicators[DebtToEquity])
+
+
+// ------------------------------------------------------------------------------
+// NHÓM 7: CỔ TỨC & SỰ KIỆN DOANH NGHIỆP (Fact_Dividends & Fact_Corporate_Events)
+// ------------------------------------------------------------------------------
+
+Total_Cash_Dividend = 
+SUM(Fact_Dividends[CashDividend_VND])
+
+Avg_Cash_Dividend = 
+AVERAGE(Fact_Dividends[CashDividend_VND])
+
+Dividend_Paying_Tickers = 
+DISTINCTCOUNT(Fact_Dividends[Ticker])
+
+Total_Events_Count = 
+COUNTROWS(Fact_Corporate_Events)

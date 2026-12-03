@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Data Lakehouse Catalog</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
+        h1 { color: #38bdf8; font-size: 26px; border-bottom: 2px solid #334155; padding-bottom: 12px; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+        .badge-silver { background: #475569; color: #f1f5f9; }
+        .badge-gold { background: #eab308; color: #000; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; margin-top: 20px; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2); }
+        .card h3 { margin: 0 0 10px 0; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
+        .meta { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
+        .meta span { margin-right: 14px; font-weight: 500; color: #cbd5e1; }
+        .columns { max-height: 140px; overflow-y: auto; background: #0f172a; padding: 10px; border-radius: 6px; font-family: Consolas, monospace; font-size: 12px; }
+        .col-item { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #1e293b; }
+        .col-name { color: #38bdf8; }
+        .col-type { color: #a855f7; }
+        .filter-bar { margin: 20px 0; display: flex; gap: 12px; }
+        .search-input { padding: 10px 14px; background: #1e293b; border: 1px solid #334155; border-radius: 6px; color: #fff; width: 320px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>🏛️ Stock Data Lakehouse - Interactive Data Catalog</h1>
+    <p style="color: #94a3b8;">Tổng quan 3 tầng Medallion (Bronze, Silver, Gold), chuẩn bảng Delta Lake với ACID Transactions & Time Travel.</p>
+    
+    <div class="filter-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Tìm kiếm bảng hoặc cột..." onkeyup="filterCards()">
+    </div>
+
+    <div class="grid" id="cardGrid">
+
+        <div class="card" data-name="stg_bridge_news_ticker" data-cols="news_id,ticker,relevance_score">
+            <h3>
+                <span>stg_bridge_news_ticker</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 118,488 dòng</span>
+                <span>📋 3 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">news_id</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">relevance_score</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_company" data-cols="ticker,company_name,short_name,industry,exchange,is_vn30,is_hnx30,is_vnindex,is_hnxindex,is_upcom,index_basket,charter_capital,issue_share,outstanding_share,established_year,no_employees,listing_date,macrs">
+            <h3>
+                <span>stg_company</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 1,122 dòng</span>
+                <span>📋 18 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">company_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">short_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">industry</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">exchange</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">is_vn30</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_hnx30</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_vnindex</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_hnxindex</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_upcom</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">index_basket</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">charter_capital</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">issue_share</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">outstanding_share</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">established_year</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">no_employees</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">listing_date</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">macrs</span><span class="col-type">INTEGER</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_corporate_events" data-cols="ticker,event_date,event_type,event_desc,dividend,ratio,source">
+            <h3>
+                <span>stg_corporate_events</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 21,565 dòng</span>
+                <span>📋 7 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">event_date</span><span class="col-type">DATE</span></div><div class="col-item"><span class="col-name">event_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">event_desc</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">dividend</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">ratio</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_dividends" data-cols="ticker,year,cash_dividend,stock_dividend,total_assets,equity">
+            <h3>
+                <span>stg_dividends</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 2,897 dòng</span>
+                <span>📋 6 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">cash_dividend</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">stock_dividend</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">total_assets</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">equity</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_documents" data-cols="doc_id,ticker,title,source,category,info_type,doc_type,fiscal_year,fiscal_period,is_consolidated,is_audited,published_date,crawled_at,document_url,file_info_id,payload_path">
+            <h3>
+                <span>stg_documents</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 223,489 dòng</span>
+                <span>📋 16 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">doc_id</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">title</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">category</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">info_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">doc_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">fiscal_year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">fiscal_period</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">is_consolidated</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_audited</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">published_date</span><span class="col-type">DATE</span></div><div class="col-item"><span class="col-name">crawled_at</span><span class="col-type">TIMESTAMP</span></div><div class="col-item"><span class="col-name">document_url</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">file_info_id</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">payload_path</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_exchange_rate" data-cols="date_key,currency,buy,transfer,sell,source">
+            <h3>
+                <span>stg_exchange_rate</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 20 dòng</span>
+                <span>📋 6 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">currency</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">buy</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">transfer</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">sell</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_financial_indicators" data-cols="ticker,shares_outstanding,free_shares,beta,dividend,dividend_yield,market_cap,low_52w,high_52w,price_change_1y,avg_volume_10d,avg_volume_3m,pe,pb,ps,eps,sales_ttm,net_profit_ttm,insider_ownership,institution_ownership,foreign_ownership,net_profit_margin,gross_margin,ebit_margin,operating_margin,current_ratio,quick_ratio,interest_coverage,debt_to_equity,roa,roe,roic,roce,asset_turnover,inventory_turnover,receivables_turnover,current_asset_turnover,data,fundamentals_data">
+            <h3>
+                <span>stg_financial_indicators</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 729 dòng</span>
+                <span>📋 39 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">shares_outstanding</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">free_shares</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">beta</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">dividend</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">dividend_yield</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">market_cap</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">low_52w</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">high_52w</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">price_change_1y</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">avg_volume_10d</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">avg_volume_3m</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">pe</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">pb</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">ps</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">eps</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">sales_ttm</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">net_profit_ttm</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">insider_ownership</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">institution_ownership</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">foreign_ownership</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">net_profit_margin</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">gross_margin</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">ebit_margin</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">operating_margin</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">current_ratio</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">quick_ratio</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">interest_coverage</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">debt_to_equity</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">roa</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">roe</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">roic</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">roce</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">asset_turnover</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">inventory_turnover</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">receivables_turnover</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">current_asset_turnover</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">data</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">fundamentals_data</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_financial_reports" data-cols="ticker,report_type,item_id,item_name,parent_id,level,year,quarter,value">
+            <h3>
+                <span>stg_financial_reports</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 7,504,095 dòng</span>
+                <span>📋 9 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">report_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">item_id</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">item_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">parent_id</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">level</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">quarter</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">value</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_foreign_trading" data-cols="ticker,date_key,foreign_buy_vol,foreign_buy_val,foreign_sell_vol,foreign_sell_val,net_vol,net_val,room_left,ownership_pct">
+            <h3>
+                <span>stg_foreign_trading</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 1,919,399 dòng</span>
+                <span>📋 10 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">foreign_buy_vol</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">foreign_buy_val</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">foreign_sell_vol</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">foreign_sell_val</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">net_vol</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">net_val</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">room_left</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">ownership_pct</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_global_macro" data-cols="date_key,full_date,symbol,indicator_name,close_price">
+            <h3>
+                <span>stg_global_macro</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 13,887 dòng</span>
+                <span>📋 5 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">full_date</span><span class="col-type">DATE</span></div><div class="col-item"><span class="col-name">symbol</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">indicator_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">close_price</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_interest_rate" data-cols="date_key,bank,term,rate_pct">
+            <h3>
+                <span>stg_interest_rate</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 78 dòng</span>
+                <span>📋 4 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">bank</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">term</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">rate_pct</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_market_index" data-cols="symbol,index_name,trade_date,date_key,open,high,low,close,volume,change_val,change_pct">
+            <h3>
+                <span>stg_market_index</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 21,861 dòng</span>
+                <span>📋 11 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">symbol</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">index_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">trade_date</span><span class="col-type">DATE</span></div><div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">open</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">high</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">low</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">close</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">volume</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">change_val</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">change_pct</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_news" data-cols="news_id,title,author,source,category,info_type,published_at,crawled_at,summary,url,image_url,sentiment,payload_path,raw_file_path">
+            <h3>
+                <span>stg_news</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 179,908 dòng</span>
+                <span>📋 14 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 2 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">news_id</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">title</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">author</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">category</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">info_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">published_at</span><span class="col-type">TIMESTAMP</span></div><div class="col-item"><span class="col-name">crawled_at</span><span class="col-type">TIMESTAMP WITH TIME ZONE</span></div><div class="col-item"><span class="col-name">summary</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">url</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">image_url</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">sentiment</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">payload_path</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">raw_file_path</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_stock_price" data-cols="ticker,date_key,open,high,low,close,volume,source">
+            <h3>
+                <span>stg_stock_price</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 2,555,224 dòng</span>
+                <span>📋 8 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">open</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">high</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">low</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">close</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">volume</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="stg_vietnam_macro" data-cols="year,indicator,value">
+            <h3>
+                <span>stg_vietnam_macro</span>
+                <span class="badge badge-silver">SILVER</span>
+            </h3>
+            <div class="meta">
+                <span>📊 90 dòng</span>
+                <span>📋 3 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">indicator</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">value</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="bridge_news_ticker" data-cols="news_id,ticker,relevance_score">
+            <h3>
+                <span>bridge_news_ticker</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 118,488 dòng</span>
+                <span>📋 3 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">news_id</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">relevance_score</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="dim_company" data-cols="ticker,company_name,short_name,industry,exchange,is_vn30,is_hnx30,is_vnindex,is_hnxindex,is_upcom,index_basket,charter_capital,issue_share,outstanding_share,established_year,no_employees,listing_date,macrs">
+            <h3>
+                <span>dim_company</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 1,122 dòng</span>
+                <span>📋 18 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">company_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">short_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">industry</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">exchange</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">is_vn30</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_hnx30</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_vnindex</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_hnxindex</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_upcom</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">index_basket</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">charter_capital</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">issue_share</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">outstanding_share</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">established_year</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">no_employees</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">listing_date</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">macrs</span><span class="col-type">INTEGER</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="dim_date" data-cols="date_key,full_date,year,quarter,month,day,day_of_week,is_weekend">
+            <h3>
+                <span>dim_date</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 11,323 dòng</span>
+                <span>📋 8 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">full_date</span><span class="col-type">TIMESTAMP</span></div><div class="col-item"><span class="col-name">year</span><span class="col-type">SMALLINT</span></div><div class="col-item"><span class="col-name">quarter</span><span class="col-type">SMALLINT</span></div><div class="col-item"><span class="col-name">month</span><span class="col-type">SMALLINT</span></div><div class="col-item"><span class="col-name">day</span><span class="col-type">SMALLINT</span></div><div class="col-item"><span class="col-name">day_of_week</span><span class="col-type">SMALLINT</span></div><div class="col-item"><span class="col-name">is_weekend</span><span class="col-type">BOOLEAN</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="dim_financial_indicators" data-cols="ticker,shares_outstanding,free_shares,beta,dividend,dividend_yield,market_cap,low_52w,high_52w,price_change_1y,avg_volume_10d,avg_volume_3m,pe,pb,ps,eps,sales_ttm,net_profit_ttm,insider_ownership,institution_ownership,foreign_ownership,net_profit_margin,gross_margin,ebit_margin,operating_margin,current_ratio,quick_ratio,interest_coverage,debt_to_equity,roa,roe,roic,roce,asset_turnover,inventory_turnover,receivables_turnover,current_asset_turnover,data,fundamentals_data">
+            <h3>
+                <span>dim_financial_indicators</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 729 dòng</span>
+                <span>📋 39 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">shares_outstanding</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">free_shares</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">beta</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">dividend</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">dividend_yield</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">market_cap</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">low_52w</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">high_52w</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">price_change_1y</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">avg_volume_10d</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">avg_volume_3m</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">pe</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">pb</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">ps</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">eps</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">sales_ttm</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">net_profit_ttm</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">insider_ownership</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">institution_ownership</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">foreign_ownership</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">net_profit_margin</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">gross_margin</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">ebit_margin</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">operating_margin</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">current_ratio</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">quick_ratio</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">interest_coverage</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">debt_to_equity</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">roa</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">roe</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">roic</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">roce</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">asset_turnover</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">inventory_turnover</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">receivables_turnover</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">current_asset_turnover</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">data</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">fundamentals_data</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="dim_profile" data-cols="ticker,data">
+            <h3>
+                <span>dim_profile</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 729 dòng</span>
+                <span>📋 2 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">data</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="dim_source" data-cols="source_id,source_name,source_type,coverage,canonical_url">
+            <h3>
+                <span>dim_source</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 8 dòng</span>
+                <span>📋 5 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">source_id</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">source_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">source_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">coverage</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">canonical_url</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_corporate_events" data-cols="ticker,event_date,event_type,event_desc,dividend,ratio,source">
+            <h3>
+                <span>fact_corporate_events</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 21,565 dòng</span>
+                <span>📋 7 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">event_date</span><span class="col-type">DATE</span></div><div class="col-item"><span class="col-name">event_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">event_desc</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">dividend</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">ratio</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_dividends" data-cols="ticker,year,cash_dividend,stock_dividend,total_assets,equity">
+            <h3>
+                <span>fact_dividends</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 2,897 dòng</span>
+                <span>📋 6 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">cash_dividend</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">stock_dividend</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">total_assets</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">equity</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_documents" data-cols="doc_id,ticker,title,source,category,info_type,doc_type,fiscal_year,fiscal_period,is_consolidated,is_audited,published_date,crawled_at,document_url,file_info_id,payload_path">
+            <h3>
+                <span>fact_documents</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 223,489 dòng</span>
+                <span>📋 16 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">doc_id</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">title</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">category</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">info_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">doc_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">fiscal_year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">fiscal_period</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">is_consolidated</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">is_audited</span><span class="col-type">BOOLEAN</span></div><div class="col-item"><span class="col-name">published_date</span><span class="col-type">DATE</span></div><div class="col-item"><span class="col-name">crawled_at</span><span class="col-type">TIMESTAMP</span></div><div class="col-item"><span class="col-name">document_url</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">file_info_id</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">payload_path</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_exchange_rate" data-cols="date_key,currency,buy,transfer,sell,source">
+            <h3>
+                <span>fact_exchange_rate</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 20 dòng</span>
+                <span>📋 6 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">currency</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">buy</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">transfer</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">sell</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_financial_reports" data-cols="ticker,report_type,item_id,item_name,parent_id,level,year,quarter,value">
+            <h3>
+                <span>fact_financial_reports</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 7,504,095 dòng</span>
+                <span>📋 9 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">report_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">item_id</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">item_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">parent_id</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">level</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">quarter</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">value</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_financial_summary" data-cols="ticker,year,quarter,period,revenue_bvnd,net_profit_bvnd,current_assets_bvnd,non_current_assets_bvnd,total_assets_bvnd,total_liabilities_bvnd,equity_bvnd,operating_cash_flow_bvnd">
+            <h3>
+                <span>fact_financial_summary</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 45,103 dòng</span>
+                <span>📋 12 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">quarter</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">period</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">revenue_bvnd</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">net_profit_bvnd</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">current_assets_bvnd</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">non_current_assets_bvnd</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">total_assets_bvnd</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">total_liabilities_bvnd</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">equity_bvnd</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">operating_cash_flow_bvnd</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_foreign_trading" data-cols="ticker,date_key,foreign_buy_vol,foreign_buy_val,foreign_sell_vol,foreign_sell_val,net_vol,net_val,room_left,ownership_pct">
+            <h3>
+                <span>fact_foreign_trading</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 1,919,399 dòng</span>
+                <span>📋 10 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">foreign_buy_vol</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">foreign_buy_val</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">foreign_sell_vol</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">foreign_sell_val</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">net_vol</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">net_val</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">room_left</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">ownership_pct</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_global_macro" data-cols="date_key,full_date,symbol,indicator_name,close_price">
+            <h3>
+                <span>fact_global_macro</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 13,887 dòng</span>
+                <span>📋 5 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">full_date</span><span class="col-type">DATE</span></div><div class="col-item"><span class="col-name">symbol</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">indicator_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">close_price</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_interest_rate" data-cols="date_key,bank,term,rate_pct">
+            <h3>
+                <span>fact_interest_rate</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 78 dòng</span>
+                <span>📋 4 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">bank</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">term</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">rate_pct</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_market_index" data-cols="symbol,index_name,trade_date,date_key,open,high,low,close,volume,change_val,change_pct">
+            <h3>
+                <span>fact_market_index</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 21,861 dòng</span>
+                <span>📋 11 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">symbol</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">index_name</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">trade_date</span><span class="col-type">DATE</span></div><div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">open</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">high</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">low</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">close</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">volume</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">change_val</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">change_pct</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_news" data-cols="news_id,title,author,source,category,info_type,published_at,crawled_at,summary,url,image_url,sentiment,payload_path,raw_file_path">
+            <h3>
+                <span>fact_news</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 179,908 dòng</span>
+                <span>📋 14 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 2 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">news_id</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">title</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">author</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">category</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">info_type</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">published_at</span><span class="col-type">TIMESTAMP</span></div><div class="col-item"><span class="col-name">crawled_at</span><span class="col-type">TIMESTAMP WITH TIME ZONE</span></div><div class="col-item"><span class="col-name">summary</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">url</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">image_url</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">sentiment</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">payload_path</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">raw_file_path</span><span class="col-type">VARCHAR</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_stock_price" data-cols="ticker,date_key,open,high,low,close,volume,source,loaded_at">
+            <h3>
+                <span>fact_stock_price</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 2,555,224 dòng</span>
+                <span>📋 9 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">ticker</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">date_key</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">open</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">high</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">low</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">close</span><span class="col-type">DOUBLE</span></div><div class="col-item"><span class="col-name">volume</span><span class="col-type">BIGINT</span></div><div class="col-item"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">loaded_at</span><span class="col-type">TIMESTAMP WITH TIME ZONE</span></div>
+            </div>
+        </div>
+    
+        <div class="card" data-name="fact_vietnam_macro" data-cols="year,indicator,value">
+            <h3>
+                <span>fact_vietnam_macro</span>
+                <span class="badge badge-gold">GOLD</span>
+            </h3>
+            <div class="meta">
+                <span>📊 90 dòng</span>
+                <span>📋 3 cột</span>
+                <span>🏷️ v0</span>
+                <span>📦 1 file Parquet</span>
+            </div>
+            <div class="columns">
+                <div class="col-item"><span class="col-name">year</span><span class="col-type">INTEGER</span></div><div class="col-item"><span class="col-name">indicator</span><span class="col-type">VARCHAR</span></div><div class="col-item"><span class="col-name">value</span><span class="col-type">DOUBLE</span></div>
+            </div>
+        </div>
+    
+    </div>
+    <script>
+        function filterCards() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let cards = document.getElementsByClassName('card');
+            for (let card of cards) {
+                let name = card.getAttribute('data-name');
+                let cols = card.getAttribute('data-cols');
+                if (name.includes(input) || cols.includes(input)) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+            }
+        }
+    </script>
+</body>
+</html>

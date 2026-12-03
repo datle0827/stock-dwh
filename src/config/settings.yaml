@@ -1,0 +1,13 @@
+project:
+  name: vn30-dwh
+  universe: VN30
+  start_date: "2020-01-01"
+paths:
+  raw: data/raw
+  staging: data/staging
+  warehouse: data/warehouse/vn30.duckdb
+  tickers: config/vn30_tickers.csv
+scraping:
+  delay_seconds: 2
+  max_retries: 3
+  timeout_seconds: 20

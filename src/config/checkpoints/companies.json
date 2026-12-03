@@ -1,0 +1,3647 @@
+{
+  "ACB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ACG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AAA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AAT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ACC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ABS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AAN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ABT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AAM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ABR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ADG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ADC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ACL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ADS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AFX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AGR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ADP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AGG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AMC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ALT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AME": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AMV": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ANV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "APG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ANT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "APS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "APH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "API": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ARM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ASG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ASM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ASP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BAB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "AST": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ATS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BAF": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BAX": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BBS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BCC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BCE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BCM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BCF": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BED": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BFC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BHN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BIC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BID": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BKC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BKG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BMI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BMC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BMP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BNA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BPC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BRC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BSI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BSR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BTP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BTS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BTW": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BTT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BVB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BVH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BVS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BWE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "BXH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "C32": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "C47": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CAG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CAN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "C69": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CAR": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CAP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CCI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CCC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CCL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CCR": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CDN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CET": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CEO": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CDC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CHP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CIA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CIG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CII": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CJC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CKG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CKV": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CLC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CLL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CLH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CLM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CLW": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CMG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CMC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CMS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CMV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CMX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CNG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CPC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "COM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CRE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CRV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CRC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CSC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CSM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CST": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CSV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTF": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CTT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CVT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "D11": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "CX8": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "D2D": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DAD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DBC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DAE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DAT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DBD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DAH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DBT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DCL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DCM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DC4": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DC2": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DHA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DGW": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DGC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DHG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DHC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DHM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DIG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DHP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DHT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DLG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DMC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DL1": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DIH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DMX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DNC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DNP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DP3": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DPG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DPR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DPM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DRH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DQC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DRC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DRL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DS3": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DSC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DSE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DSN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DTA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DTK": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DST": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DTG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DVM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DTD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DTL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DTT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DXG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DVP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DXS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DXP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "E1VFVN30": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "EBS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "DXV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "EIB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ECI": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ECO": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "EID": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ELC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "EVG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "EVS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "EVF": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "EVE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FCN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FCM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FDC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FID": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FIT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FIR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FPT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FMC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FTS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FRT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUCTVGF4": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUCTVGF5": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUCVREIT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEABVND": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEBFVND": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEDCMID": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEFCV50": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEKIV30": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEKIVFS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEIP100": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEKIVND": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEMAV30": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEMAVND": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEMITEC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUESSV30": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEPHVNS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUESSV50": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUESSVFL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUETPVND": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEVFVND": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUETCC50": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEVN100": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "FUEVN50G": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GAS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GDT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GDW": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GEE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GEG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GEX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GEL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GHC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GIC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GIL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GKM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GLT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GMD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GMA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GMX": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GTA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GSP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GMH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "GVR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HAD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HAG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HAX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HAR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HCD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HAS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HCM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HAP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HAT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HAH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HCC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HBS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HCT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HDA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HDB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HDC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HDG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HEV": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HHP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HGM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HHS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HHC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HHV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HID": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HJS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HII": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HMH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HLC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HKT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HMC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HMR": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HLD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HNA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HOM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HPA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HPG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HPX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HSG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HQC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HRC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HT1": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HSL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HTC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HTG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HTL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HUT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HTI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HTV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HTN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HU1": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HUB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HVH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HVN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "HVT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "IDC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "IDI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ICT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "IDJ": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ICG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "IDV": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "IJC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ILB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "IMP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "INC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ITC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "INN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "IPA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ITD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ITQ": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "IVS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "JVC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KBC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KDH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KDC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KHG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KHS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KHP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KDM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KKC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KLB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KMR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KMT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KOS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KSB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KSD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KSV": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KTS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KSF": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "KST": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "L10": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "L14": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "L18": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LAF": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "L40": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LAS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LBM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LCG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LCD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LBE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LDG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LDP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LGL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LGC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LHG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LIX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LHC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LPB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LPS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LIG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LM8": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "LSS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MAC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MBB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MAS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MBS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MBG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MCH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MCF": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MCM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MCC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MCO": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MCP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MDC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MEL": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MED": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MDG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MIG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MHC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MIC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MKV": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MSB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MSH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MSN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MST": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MWG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MVB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NAB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "MZG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NAF": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NAG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NAP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NBB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NAV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NBC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NBP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NDN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NBW": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NCT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NDX": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NET": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NFC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NHH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NHA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NHC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NHT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NKG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NLG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NNC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NRC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NO1": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NSC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NSH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NST": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NT2": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NTC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NTH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NTL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NTP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NVL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NVB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "NVT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "OCB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "OCH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ONE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ORS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "OGC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "OPC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PAC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PAN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PBP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PC1": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PCE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PCH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PCT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PDR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PDN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PDB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PDV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PET": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PEN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PGC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PGD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PGI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PGN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PGS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PGT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PGV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PHR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PHC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PHN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PIA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PIC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PIT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PJC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PJT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PLP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PLC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PLX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PMB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PMC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PMG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PMP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PMS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PNJ": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PNC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "POT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "POW": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PPC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PPP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PPE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PPS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PPT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PPY": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PRC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PRE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PSE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PSD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PSI": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PSC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PSW": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PTB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PTC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PTI": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PTS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PV2": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PTX": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PTD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PVC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PTL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PVB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PVD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PVG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PVI": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PVT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "QHD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PVP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "PVS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "QCG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "QST": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "QNP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "QTC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "RAL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "REE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "RCL": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SAB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "S99": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "S4A": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "RYG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "S55": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SAF": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SAM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SAV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SBA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SBG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SBT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SCG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SBV": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SCR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SC5": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SCI": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SCS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SD5": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SDC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SEB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SDG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SD9": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SED": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SDU": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SDN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SFC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SFG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SFI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SFN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SGC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SGT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SGD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SGH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SGN": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SHB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SGR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SHA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SHE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SHI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SHN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SHS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SHP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SIP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SJD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SJ1": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SJS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SJE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SKG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SMA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SLS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SMC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SMB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SMN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SMT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SPM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SPC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SRA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SRC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SRF": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SSB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SSC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SSI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "ST8": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "STB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SSM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "STC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "STG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "STK": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "STP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SVC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SVD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SZC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SVT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SVN": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SZL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "SZB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TAL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TA9": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TBC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCO": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TCR": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TD6": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TDC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TDG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TDM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TDH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TDP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TDT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TDW": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TEG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TET": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TFC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "THD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "THB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "THS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "THG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "THT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TIG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TIP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TJC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TIX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TKU": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TLD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TLG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TLH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TMB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TMC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TMP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TMS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TMX": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TMT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TN1": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TNG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TNC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TNH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TNI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TOT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TNT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TPB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TPC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TPP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TRA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TSA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TSB": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TRC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TTE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TTC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TTA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TTH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TSC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TTL": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TTF": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TTT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TV3": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TV2": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TVB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TVD": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TVC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TV4": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TVS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TVT": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TXM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "TYA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "UNI": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VAB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "UIC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VBB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "V12": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VBC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "V21": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VC1": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VC2": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VC3": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VC7": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VC6": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VC9": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCA": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCF": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCK": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VCS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VDP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VDL": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VDS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VE1": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VE3": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VE4": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VFG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VFS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VGP": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VGC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VHC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VHE": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VGS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VHM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VHL": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VIB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VIC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VID": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VIF": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VIG": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VIT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VIP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VIX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VJC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VLA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VMC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VMD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VNC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VMS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VND": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VNL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VNM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VNF": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VNG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VNR": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VNS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VNT": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VOS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VPB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VPD": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VPH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VPI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VPL": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VPG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VPS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VPX": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VRC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VSC": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VRE": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VSI": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VSA": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VSH": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VSM": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VTB": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VTC": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VTH": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VTP": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VTJ": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VTO": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "WCS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VTZ": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VTV": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "WSS": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "VVS": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "X20": {
+    "exchange": "HNX",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "YEG": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  },
+  "YBM": {
+    "exchange": "HOSE",
+    "status": "done",
+    "crawled_at": "2026-12-02"
+  }
+}

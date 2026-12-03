@@ -1,0 +1,61 @@
+ticker,company_name,exchange,industry
+ACB,Ngân hàng TMCP Á Châu,HOSE,Ngân hàng
+BCM,Tổng Công ty Đầu tư và Phát triển Công nghiệp,HOSE,Bất động sản
+BID,Ngân hàng TMCP Đầu tư và Phát triển Việt Nam,HOSE,Ngân hàng
+BVH,Tập đoàn Bảo Việt,HOSE,Bảo hiểm
+CTG,Ngân hàng TMCP Công Thương Việt Nam,HOSE,Ngân hàng
+FPT,Công ty Cổ phần FPT,HOSE,Công nghệ
+GAS,Tổng Công ty Khí Việt Nam,HOSE,Dầu khí
+GVR,Tập đoàn Công nghiệp Cao su Việt Nam,HOSE,Hóa chất - Cao su
+HDB,Ngân hàng TMCP Phát triển TP.HCM,HOSE,Ngân hàng
+HPG,Tập đoàn Hòa Phát,HOSE,Thép
+MBB,Ngân hàng TMCP Quân đội,HOSE,Ngân hàng
+MSN,Tập đoàn Masan,HOSE,Thực phẩm - Đồ uống
+MWG,Công ty Cổ phần Đầu tư Thế Giới Di Động,HOSE,Bán lẻ
+PLX,Tập đoàn Xăng dầu Việt Nam,HOSE,Dầu khí
+POW,Tổng Công ty Điện lực Dầu khí Việt Nam,HOSE,Điện
+SAB,Tổng Công ty CP Bia - Rượu - NGK Sài Gòn,HOSE,Thực phẩm - Đồ uống
+SHB,Ngân hàng TMCP Sài Gòn - Hà Nội,HOSE,Ngân hàng
+SSB,Ngân hàng TMCP Đông Nam Á,HOSE,Ngân hàng
+SSI,Công ty Cổ phần Chứng khoán SSI,HOSE,Chứng khoán
+STB,Ngân hàng TMCP Sài Gòn Thương Tín,HOSE,Ngân hàng
+TCB,Ngân hàng TMCP Kỹ Thương Việt Nam,HOSE,Ngân hàng
+TPB,Ngân hàng TMCP Tiên Phong,HOSE,Ngân hàng
+VCB,Ngân hàng TMCP Ngoại thương Việt Nam,HOSE,Ngân hàng
+VHM,Công ty Cổ phần Vinhomes,HOSE,Bất động sản
+VIB,Ngân hàng TMCP Quốc tế Việt Nam,HOSE,Ngân hàng
+VIC,Tập đoàn Vingroup,HOSE,Bất động sản
+VJC,Công ty Cổ phần Hàng không Vietjet,HOSE,Hàng không
+VNM,Công ty Cổ phần Sữa Việt Nam,HOSE,Thực phẩm - Đồ uống
+VPB,Ngân hàng TMCP Việt Nam Thịnh Vượng,HOSE,Ngân hàng
+VRE,Công ty Cổ phần Vincom Retail,HOSE,Bất động sản
+CEO,CTCP Tập đoàn C.E.O,HNX,Bất động sản
+SHS,CTCP Chứng khoán Sài Gòn - Hà Nội,HNX,Chứng khoán
+PVS,Tổng CTCP Dịch vụ Kỹ thuật Dầu khí Việt Nam,HNX,Dầu khí
+MBS,CTCP Chứng khoán MB,HNX,Chứng khoán
+IDC,Tổng công ty IDICO - CTCP,HNX,Bất động sản
+TNG,CTCP Đầu tư và Thương mại TNG,HNX,Sản xuất
+HUT,CTCP Tasco,HNX,Xây dựng
+LAS,CTCP Supe Phốt phát và Hóa chất Lâm Thao,HNX,Hóa chất
+NTP,CTCP Nhựa Thiếu niên Tiền Phong,HNX,Nhựa
+VCG,Tổng CTCP Xuất nhập khẩu và Xây dựng Việt Nam,HNX,Xây dựng
+BVS,CTCP Chứng khoán Bảo Việt,HNX,Chứng khoán
+BCC,CTCP Xi măng Bỉm Sơn,HNX,Xây dựng
+CAP,CTCP Lâm nông sản Thực phẩm Yên Bái,HNX,Thực phẩm
+DTD,CTCP Đầu tư Phát triển Thành Đạt,HNX,Xây dựng
+DVM,CTCP Dược liệu Việt Nam,HNX,Y tế
+DXP,CTCP Cảng Đoạn Xá,HNX,Vận tải
+L14,CTCP Licogi 14,HNX,Bất động sản
+NDN,CTCP Đầu tư Phát triển Nhà Đà Nẵng,HNX,Bất động sản
+NVB,Ngân hàng TMCP Quốc Dân,HNX,Ngân hàng
+PLC,Tổng Công ty Hóa dầu Petrolimex,HNX,Hóa chất
+PRE,Tổng Công ty CP Tái bảo hiểm PVI,HNX,Bảo hiểm
+PVC,Tổng Công ty Hóa chất và Dịch vụ Dầu khí,HNX,Dầu khí
+SLS,CTCP Mía đường Sơn La,HNX,Thực phẩm
+TAR,CTCP Nông nghiệp Công nghệ cao Trung An,HNX,Nông nghiệp
+TIG,CTCP Tập đoàn Đầu tư Thăng Long,HNX,Bất động sản
+VC3,CTCP Tập đoàn Nam Mê Kông,HNX,Xây dựng
+VCS,CTCP Vicostone,HNX,Vật liệu xây dựng
+VFS,CTCP Chứng khoán Nhất Việt,HNX,Chứng khoán
+VNR,Tổng Công ty CP Tái bảo hiểm Quốc gia Việt Nam,HNX,Bảo hiểm
+BAX,CTCP Thống Nhất,HNX,Bất động sản

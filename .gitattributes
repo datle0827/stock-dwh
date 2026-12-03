@@ -1,0 +1,31 @@
+# Tự động chuẩn hóa xuống dòng khi làm việc giữa Windows và Docker/Linux
+* text=auto
+
+# Mã nguồn & script chạy trên Linux/Docker dùng LF
+*.py text eol=lf
+*.sql text eol=lf
+*.sh text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.dax text eol=lf
+*.m text eol=lf
+*.csv text eol=lf
+
+# Script Windows giữ CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# File nhị phân & Power BI (.pbix dùng Git LFS tránh phình lịch sử và vượt 100 MB)
+*.pbix filter=lfs diff=lfs merge=lfs -text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
