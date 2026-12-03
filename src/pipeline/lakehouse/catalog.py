@@ -6,6 +6,7 @@ Allows DuckDB to query Delta Lake tables directly via SQL using native delta_sca
 import glob
 import os
 import socket
+import sys
 import duckdb
 from pipeline.lakehouse.config import SILVER_PATH, GOLD_PATH, WAREHOUSE_DB_PATH
 
