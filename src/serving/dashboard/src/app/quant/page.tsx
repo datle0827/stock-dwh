@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import QuantNavDropdown, { QuantTabId } from '../../components/QuantNavDropdown';
 import {
   TrendingUp,
   TrendingDown,
@@ -103,19 +104,19 @@ const STRATEGIES_LIST: StrategyMeta[] = [
     id: "ma_cross",
     name: "MA Crossover (Đường trung bình ngắn & dài cắt nhau)",
     shortName: "MA Crossover",
-    category: "Bám theo xu hướng",
+    category: "Xu hướng",
     simpleExplanation: "Mua khi đường MA ngắn hạn vượt lên trên đường MA dài hạn (Golden Cross). Bán khi MA ngắn cắt xuống dưới MA dài.",
-    guideText: "Đường màu XANH LÁ (MA ngắn) cắt vượt lên trên đường VÀNG CAM (MA dài) là tín hiệu MUA báo hiệu đà tăng mới; cắt xuống dưới là tín hiệu BÁN.",
+    guideText: "Đường xanh lá (MA ngắn) cắt lên trên đường vàng cam (MA dài) báo hiệu mua; cắt xuống dưới là tín hiệu bán.",
     ind1Label: "Đường MA Nhanh",
     ind2Label: "Đường MA Chậm"
   },
   {
     id: "rsi_pullback",
     name: "RSI Đảo Chiều (Bắt đáy quá bán / Chốt lời quá mua)",
-    shortName: "Chỉ số RSI Đảo Chiều",
-    category: "Đảo chiều giá rẻ",
+    shortName: "RSI Đảo chiều",
+    category: "Đảo chiều",
     simpleExplanation: "Báo MUA khi cổ phiếu giảm quá đà vào vùng quá bán rồi bật tăng trở lại. Báo BÁN khi giá tăng nóng chạm vùng quá mua.",
-    guideText: "Chỉ số RSI dao động từ 0 đến 100. Vùng dưới ngưỡng Quá bán là vùng giá rẻ bị bán quá đà (MUA khi bật lên); vùng trên ngưỡng Quá mua là vùng hưng phấn (BÁN).",
+    guideText: "Khi RSI xuống dưới ngưỡng quá bán rồi bật hồi sẽ phát tín hiệu mua; vượt ngưỡng quá mua sẽ phát tín hiệu bán.",
     ind1Label: "Chỉ số RSI",
     ind2Label: "Ngưỡng Quá Bán / Quá Mua"
   },
@@ -123,29 +124,29 @@ const STRATEGIES_LIST: StrategyMeta[] = [
     id: "bollinger_bands",
     name: "Bollinger Bands (Bật nảy từ dải biên độ dưới)",
     shortName: "Bollinger Bands",
-    category: "Biên độ dao động",
+    category: "Biên độ",
     simpleExplanation: "Dải biên độ bao quanh đường giá. Mua khi giá đâm thủng dải dưới rồi nảy ngược lên lại. Bán khi giá chạm dải trên.",
-    guideText: "Đường giá 95% thời gian sẽ chạy bên trong 2 dải biên độ. Khi giá rơi xuống dưới dải biên dưới rồi nảy lên là tín hiệu phục hồi (MUA); chạm dải trên là BÁN.",
+    guideText: "Khi giá chạm dải dưới và nảy lên cho tín hiệu mua phục hồi; chạm dải trên cho tín hiệu bán.",
     ind1Label: "Dải Trên (Kháng cự)",
     ind2Label: "Dải Dưới (Hỗ trợ)"
   },
   {
     id: "mfi_nonlinear",
     name: "MFI Dòng Tiền × Nén Biến Động (Volume-Weighted Squeeze)",
-    shortName: "MFI Dòng Tiền × Nén Biến Động",
-    category: "Phi tuyến × Dòng tiền MFI",
+    shortName: "MFI × Nén biến động",
+    category: "Dòng tiền MFI",
     simpleExplanation: "Đo sức mạnh dòng tiền có trọng số khối lượng (MFI) kết hợp độ lệch chuẩn Z-Score để bắt nhịp đảo chiều tăng có lực cầu thực sự hấp thụ.",
-    guideText: "Khác với RSI thuần giá, MFI kết hợp cả Giá × Khối lượng để nhận diện dòng tiền lớn vào bắt đáy khi vùng nén biến động đảo chiều bật lên.",
+    guideText: "MFI kết hợp giá và khối lượng để nhận diện lực cầu bắt đáy khi biên độ nén bật trở lại.",
     ind1Label: "SMA(20) Trung Tâm",
     ind2Label: "Biên Hỗ Trợ (-1.5σ)"
   },
   {
     id: "vwap_keltner_breakout",
     name: "VWAP × Keltner Breakout (Giá Trọng Số Khối Lượng)",
-    shortName: "VWAP × Keltner Breakout",
-    category: "Phi tuyến Thích nghi",
+    shortName: "VWAP × Keltner",
+    category: "Thích nghi",
     simpleExplanation: "Mua khi giá hồi về vùng hỗ trợ Rolling VWAP (giá vốn dòng tiền) rồi bật tăng kèm đột biến khối lượng; chốt lời ở kênh trên ATR hoặc Trailing Stop.",
-    guideText: "Đường VÀNG CAM (Rolling VWAP) thể hiện giá vốn bình quân theo khối lượng của dòng tiền lớn; đường XANH LÁ là mục tiêu chốt lời kênh biến động ATR.",
+    guideText: "Rolling VWAP thể hiện giá vốn bình quân theo khối lượng; kênh trên ATR đóng vai trò vùng chốt lời.",
     ind1Label: "Kênh Chốt Lời VWAP+ATR",
     ind2Label: "Rolling VWAP"
   }
@@ -333,11 +334,32 @@ function renderConsensusCell(c: any) {
 }
 
 export default function QuantPage() {
-  // ─── 3 MAIN PILLAR TABS ────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<'backtest' | 'matrix' | 'macro'>('backtest');
+  // ─── 4 MAIN TABS ──────────────────────────────────────────────────────────
+  const [activeTab, setActiveTab] = useState<'backtest' | 'matrix' | 'screener' | 'macro'>('backtest');
   const [showEngineerModal, setShowEngineerModal] = useState(false);
-  const [showAdvancedMetrics, setShowAdvancedMetrics] = useState(false);
   const [showRiskExitsOnChart, setShowRiskExitsOnChart] = useState(false);
+
+  const handleSelectQuantTab = useCallback((tab: QuantTabId) => {
+    setActiveTab(tab);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tab);
+      window.history.replaceState(null, '', url.pathname + url.search);
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncTabFromUrl = () => {
+      if (typeof window === 'undefined') return;
+      const t = new URLSearchParams(window.location.search).get('tab');
+      if (t === 'backtest' || t === 'matrix' || t === 'screener') {
+        setActiveTab(t);
+      }
+    };
+    syncTabFromUrl();
+    window.addEventListener('popstate', syncTabFromUrl);
+    return () => window.removeEventListener('popstate', syncTabFromUrl);
+  }, []);
 
   // Metadata
   const [metaLoading, setMetaLoading] = useState(true);
@@ -345,7 +367,7 @@ export default function QuantPage() {
   const [economicCycles, setEconomicCycles] = useState<EconomicCycleMeta[]>([]);
   const [tickers, setTickers] = useState<TickerMeta[]>([]);
 
-  // ─── PILLAR I: BACKTEST & VISUAL PRICE CHART ──────────────────────────────
+  // ─── TAB I: BACKTEST & VISUAL PRICE CHART ─────────────────────────────────
   const [selectedTicker, setSelectedTicker] = useState('FPT');
   const [tickerSearch, setTickerSearch] = useState('');
   const [showTickerDropdown, setShowTickerDropdown] = useState(false);
@@ -360,12 +382,10 @@ export default function QuantPage() {
   // High-Performance Zero-Lag Slider Window (Indices in backtestData.candlesticks)
   const [rangeIndices, setRangeIndices] = useState<[number, number]>([0, 0]);
 
-  // ─── PILLAR II: MULTI-DIMENSIONAL MATRIX & STATISTICAL VALIDATION ─────────
-  const [matrixSubTab, setMatrixSubTab] = useState<'stock_matrix' | 'screener'>('stock_matrix');
+  // ─── TAB II & III: MATRIX & SIGNAL SCREENER ───────────────────────────────
   const [matrixBasket, setMatrixBasket] = useState<string>('VN30');
   const [matrixTimeframe, setMatrixTimeframe] = useState<'6m' | '1y' | '3y' | 'all'>('1y');
   const [matrixParamMode, setMatrixParamMode] = useState<'best' | 'all_variants'>('best');
-  const [matrixMetricView, setMatrixMetricView] = useState<'return' | 'sharpe' | 'trend_p'>('return');
   const [matrixSearchQuery, setMatrixSearchQuery] = useState<string>('');
   const [matrixSectorFilter, setMatrixSectorFilter] = useState<string>('ALL');
   const [matrixVerdictFilter, setMatrixVerdictFilter] = useState<'ALL' | 'top' | 'ok' | 'poor'>('ALL');
@@ -405,7 +425,7 @@ export default function QuantPage() {
   const [screenerVerdictBucket, setScreenerVerdictBucket] = useState<'ALL' | 'top' | 'ok' | 'no_trades' | 'poor'>('ALL');
   const [screenerIndustryFilter, setScreenerIndustryFilter] = useState<string>('ALL');
   const [screenerExchangeFilter, setScreenerExchangeFilter] = useState<'ALL' | 'HOSE' | 'HNX'>('ALL');
-  const [screenerSortBy, setScreenerSortBy] = useState<'sharpeRatio' | 'returnPct' | 'alpha' | 'trendPValue' | 'winRate' | 'volumeRatio' | 'maxDrawdown' | 'consensusScore' | 'ticker'>('sharpeRatio');
+  const [screenerSortBy, setScreenerSortBy] = useState<'sharpeRatio' | 'returnPct' | 'alpha' | 'trendPValue' | 'winRate' | 'volumeRatio' | 'maxDrawdown' | 'consensusScore' | 'accuracy' | 'precision' | 'recall' | 'f1Score' | 'ticker'>('sharpeRatio');
   const [screenerSortDir, setScreenerSortDir] = useState<'desc' | 'asc'>('desc');
   const [screenerPage, setScreenerPage] = useState<number>(1);
 
@@ -490,8 +510,25 @@ export default function QuantPage() {
     return currentStrategy.ind2Label;
   }, [selectedStrategyId, modelParams, currentStrategy]);
 
-  // Debounce ref for live param updates
+  // Debounce ref for live param updates & request abort tracking on unmount
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortControllersRef = useRef<Set<AbortController>>(new Set());
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedCell(null);
+        setShowEngineerModal(false);
+        setShowTickerDropdown(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      abortControllersRef.current.forEach((ctrl) => ctrl.abort());
+      abortControllersRef.current.clear();
+    };
+  }, []);
 
   // Dynamic strategy explanation guide based on selected strategy & current params
   const dynamicGuideText = useMemo(() => {
@@ -583,11 +620,14 @@ export default function QuantPage() {
 
   // ── FETCH FULL BACKTEST DATA (FROM THE VERY BEGINNING OF LISTING) ─────────
   const triggerBacktest = async (tTicker = selectedTicker, mId = selectedStrategyId, p = modelParams) => {
+    const controller = new AbortController();
+    abortControllersRef.current.add(controller);
     setBacktestLoading(true);
     try {
       const res = await fetch('/api/quant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           action: 'backtest',
           ticker: tTicker,
@@ -607,9 +647,10 @@ export default function QuantPage() {
           return [defaultStart, total - 1];
         });
       }
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') console.error(err);
     } finally {
+      abortControllersRef.current.delete(controller);
       setBacktestLoading(false);
     }
   };
@@ -694,6 +735,10 @@ export default function QuantPage() {
     const inRets: number[] = [];
     const outRets: number[] = [];
     const activeRets: number[] = [];
+    let clsTp = 0;
+    let clsFp = 0;
+    let clsTn = 0;
+    let clsFn = 0;
 
     for (let i = 0; i < nSlice; i++) {
       const pv = eqSlice[i]?.portfolio ?? sliced[i].close;
@@ -717,6 +762,12 @@ export default function QuantPage() {
         const heldYesterday = Boolean(eqSlice[i - 1]?.inPosition);
         if (heldYesterday) inRets.push(sr);
         else outRets.push(sr);
+
+        const isUp = sr > 0;
+        if (heldYesterday && isUp) clsTp++;
+        else if (heldYesterday && !isUp) clsFp++;
+        else if (!heldYesterday && !isUp) clsTn++;
+        else clsFn++;
       }
     }
 
@@ -781,6 +832,23 @@ export default function QuantPage() {
     const finalAlphaP = isFullRange ? Number(backtestData.metrics.alphaPValue ?? 1) : Math.round(alphaPValue * 10000) / 10000;
     const finalIsAlphaSig = isFullRange ? Boolean(backtestData.metrics.isAlphaSignificant) : isAlphaSig;
 
+    const evalSessionsCount = clsTp + clsFp + clsTn + clsFn;
+    const winAcc = evalSessionsCount > 0 ? ((clsTp + clsTn) / evalSessionsCount) * 100 : 0;
+    const winPrec = clsTp + clsFp > 0 ? (clsTp / (clsTp + clsFp)) * 100 : 0;
+    const winRec = clsTp + clsFn > 0 ? (clsTp / (clsTp + clsFn)) * 100 : 0;
+    const winF1 = winPrec + winRec > 0 ? (2 * winPrec * winRec) / (winPrec + winRec) : 0;
+
+    const hasBackendCls = isFullRange && backtestData.metrics.evalSessions !== undefined;
+    const finalTp = hasBackendCls ? Number(backtestData.metrics.tp ?? clsTp) : clsTp;
+    const finalFp = hasBackendCls ? Number(backtestData.metrics.fp ?? clsFp) : clsFp;
+    const finalTn = hasBackendCls ? Number(backtestData.metrics.tn ?? clsTn) : clsTn;
+    const finalFn = hasBackendCls ? Number(backtestData.metrics.fn ?? clsFn) : clsFn;
+    const finalEvalSessions = hasBackendCls ? Number(backtestData.metrics.evalSessions ?? evalSessionsCount) : evalSessionsCount;
+    const finalAccuracy = hasBackendCls ? Number(backtestData.metrics.accuracy ?? 0) : Math.round(winAcc * 10) / 10;
+    const finalPrecision = hasBackendCls ? Number(backtestData.metrics.precision ?? 0) : Math.round(winPrec * 10) / 10;
+    const finalRecall = hasBackendCls ? Number(backtestData.metrics.recall ?? 0) : Math.round(winRec * 10) / 10;
+    const finalF1 = hasBackendCls ? Number(backtestData.metrics.f1Score ?? 0) : Math.round(winF1 * 10) / 10;
+
     const verdict =
       finalIsTrendSig && finalStrategyReturn > 0 && finalSharpe >= 0.4
         ? 'top'
@@ -816,6 +884,15 @@ export default function QuantPage() {
       isTrendSignificant: finalIsTrendSig,
       alphaPValue: finalAlphaP,
       isAlphaSignificant: finalIsAlphaSig,
+      tp: finalTp,
+      fp: finalFp,
+      tn: finalTn,
+      fn: finalFn,
+      evalSessions: finalEvalSessions,
+      accuracy: finalAccuracy,
+      precision: finalPrecision,
+      recall: finalRecall,
+      f1Score: finalF1,
       verdict,
       verdictLabel: verdict === 'top' ? 'Đạt chuẩn' : verdict === 'ok' ? 'Khả quan' : 'Chưa đạt'
     };
@@ -867,12 +944,15 @@ export default function QuantPage() {
       setMatrixData(cacheRef.current[cacheKey]);
       return;
     }
+    const controller = new AbortController();
+    abortControllersRef.current.add(controller);
     setMatrixLoading(true);
     try {
       const sd = getRelativeStartDate(tf);
       const res = await fetch('/api/quant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({ action: 'batch_matrix', basket, startDate: sd })
       });
       const d = await res.json();
@@ -881,9 +961,10 @@ export default function QuantPage() {
         setMatrixSectorFilter('ALL');
         cacheRef.current[cacheKey] = d;
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') console.error(e);
     } finally {
+      abortControllersRef.current.delete(controller);
       setMatrixLoading(false);
     }
   };
@@ -976,14 +1057,12 @@ export default function QuantPage() {
             ? row.models?.[row.bestModelId]
             : row.models?.[matrixSortKey] || row.variants?.[matrixSortKey];
         if (!cell) return -99999;
-        if (matrixMetricView === 'sharpe') return cell.sharpeRatio ?? -999;
-        if (matrixMetricView === 'trend_p') return -(cell.trendPValue ?? 1);
         return cell.strategyReturn ?? -999;
       };
       return (getCellVal(a) - getCellVal(b)) * dir;
     });
     return rows;
-  }, [matrixData, matrixSectorFilter, matrixVerdictFilter, matrixSearchQuery, matrixSortKey, matrixSortDir, matrixMetricView]);
+  }, [matrixData, matrixSectorFilter, matrixVerdictFilter, matrixSearchQuery, matrixSortKey, matrixSortDir]);
 
   const triggerScreener = async (mId = screenerModelId, basket = screenerBasket, tf = screenerTimeframe) => {
     const cacheKey = `screener_${mId}_${basket}_${tf}`;
@@ -994,12 +1073,15 @@ export default function QuantPage() {
       setScreenerPage(1);
       return;
     }
+    const controller = new AbortController();
+    abortControllersRef.current.add(controller);
     setScreenerLoading(true);
     try {
       const sd = getRelativeStartDate(tf);
       const res = await fetch('/api/quant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({ action: 'multi_stock', modelId: mId, params: {}, basket, startDate: sd })
       });
       const d = await res.json();
@@ -1010,9 +1092,10 @@ export default function QuantPage() {
         setScreenerPage(1);
         cacheRef.current[cacheKey] = d;
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') console.error(e);
     } finally {
+      abortControllersRef.current.delete(controller);
       setScreenerLoading(false);
     }
   };
@@ -1080,11 +1163,13 @@ export default function QuantPage() {
   ]);
 
   useEffect(() => {
-    if (activeTab === 'matrix') {
-      if (matrixSubTab !== 'screener' && !matrixData) triggerBatchMatrix(matrixBasket, matrixTimeframe);
-      if (matrixSubTab === 'screener' && screenerData.length === 0) triggerScreener(screenerModelId, screenerBasket, screenerTimeframe);
+    if (activeTab === 'matrix' && !matrixData) {
+      triggerBatchMatrix(matrixBasket, matrixTimeframe);
     }
-  }, [activeTab, matrixSubTab]);
+    if (activeTab === 'screener' && screenerData.length === 0) {
+      triggerScreener(screenerModelId, screenerBasket, screenerTimeframe);
+    }
+  }, [activeTab]);
 
   // ── TRIGGER PILLAR IV.1: MACRO IMPACT (WITH INSTANT CACHE) ─────────────────
   const triggerMacroImpact = async (tTicker = macroTicker, mSym = macroSymbol, tf = macroTimeframe) => {
@@ -1267,100 +1352,89 @@ export default function QuantPage() {
   return (
     <div className="min-h-screen bg-[#f8f9fa] text-gray-800 font-sans pb-16">
       {/* 1. TOP HEADER NAVIGATION */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm backdrop-blur-md bg-white/95">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2.5 group">
+          <div className="flex items-center gap-6 lg:gap-8">
+            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
               <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
                 <BarChart2 className="text-white w-5 h-5" />
               </div>
-              <span className="font-extrabold text-gray-900 text-lg tracking-tight hidden sm:inline">
+              <span className="font-extrabold text-gray-900 text-lg tracking-tight hidden sm:inline whitespace-nowrap">
                 Stock <span className="text-blue-600">Discovery</span>
               </span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-1.5 text-sm font-medium">
+            <nav className="hidden md:flex items-center gap-5 text-sm">
               <Link
                 href="/"
-                className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-gray-600 hover:text-blue-600 hover:bg-gray-50 transition-all"
+                className="text-gray-500 hover:text-gray-900 border-b-2 border-transparent py-5 transition-colors flex items-center gap-1.5 font-medium whitespace-nowrap"
               >
-                <BarChart2 className="w-4 h-4" />
+                <BarChart2 className="w-4 h-4 text-gray-400" />
                 <span>Phân tích Doanh nghiệp & BCTC</span>
               </Link>
               <Link
                 href="/news"
-                className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-gray-600 hover:text-blue-600 hover:bg-gray-50 transition-all"
+                className="text-gray-500 hover:text-gray-900 border-b-2 border-transparent py-5 transition-colors flex items-center gap-1.5 font-medium whitespace-nowrap"
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-4 h-4 text-gray-400" />
                 <span>Tra cứu Tin tức & Tài liệu</span>
               </Link>
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-blue-600 bg-blue-50/80 font-bold border border-blue-100">
-                <SlidersHorizontal className="w-4 h-4 text-blue-600" />
-                <span>Mô hình Định lượng (Quant)</span>
-              </div>
+              <QuantNavDropdown
+                isActivePage
+                activeTab={activeTab === 'macro' ? 'backtest' : activeTab}
+                onSelectTab={handleSelectQuantTab}
+              />
             </nav>
           </div>
-
-
         </div>
       </header>
 
-      {/* 2. PAGE HEADER & 4 CORE PILLARS NAVIGATION */}
-      <section className="bg-white border-b border-gray-200 pt-5 pb-4">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">
-                <Zap className="w-3.5 h-3.5" />
-                <span>Nền tảng Phân tích Định lượng & Kiểm định Mô hình</span>
-              </div>
-              <h1 className="text-2xl font-black text-gray-900 tracking-tight">
-                Quant Lab & Strategy Workbench
-              </h1>
-            </div>
+      {/* 2. MAIN WORKBENCH CONTENT */}
+      <main className="max-w-7xl mx-auto px-4 pt-5 space-y-5">
+        {/* Compact active view title & live context */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
+          <h1 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">
+            {activeTab === 'backtest'
+              ? 'Biểu đồ & Kiểm định'
+              : activeTab === 'matrix'
+              ? 'Ma trận đối đầu'
+              : 'Quét tín hiệu'}
+          </h1>
 
-            {/* 3 Core Pillar Tabs */}
-            <div className="inline-flex p-1 bg-gray-100/90 rounded-xl border border-gray-200 self-start lg:self-auto shadow-inner flex-wrap gap-1">
-              <button
-                onClick={() => setActiveTab('backtest')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
-                  activeTab === 'backtest'
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>I. Biểu Đồ & Kiểm Định</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('matrix')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
-                  activeTab === 'matrix'
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                <GitCompare className="w-3.5 h-3.5" />
-                <span>II. Ma Trận Đối Đầu</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('macro')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
-                  activeTab === 'macro'
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                <Globe className="w-3.5 h-3.5" />
-                <span>III. Dầu & Vàng Thế Giới</span>
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 shrink-0">
+            {activeTab === 'backtest' && (
+              <>
+                <span className="font-bold text-gray-900">{selectedTicker}</span>
+                <span>·</span>
+                <span>{dynamicStrategyShortName}</span>
+                {windowMetrics?.windowStartDate && (
+                  <span className="font-mono text-[11px] bg-white border border-gray-200 text-gray-700 px-2 py-0.5 rounded-md">
+                    {windowMetrics.windowStartDate} – {windowMetrics.windowEndDate}
+                  </span>
+                )}
+              </>
+            )}
+            {activeTab === 'matrix' && (
+              <>
+                <span className="font-bold text-gray-900">{matrixBasket}</span>
+                <span>·</span>
+                <span>{matrixData?.rows ? `${matrixData.rows.length} mã × 5 mô hình` : 'So sánh 5 mô hình'}</span>
+              </>
+            )}
+            {activeTab === 'screener' && (
+              <>
+                <span className="font-bold text-gray-900">{screenerBasket}</span>
+                <span>·</span>
+                <span>{STRATEGIES_LIST.find((s) => s.id === screenerModelId)?.shortName || screenerModelId}</span>
+                {screenerData.length > 0 && (
+                  <span className="font-mono text-[11px] bg-white border border-gray-200 text-gray-700 px-2 py-0.5 rounded-md">
+                    {screenerData.length} mã
+                  </span>
+                )}
+              </>
+            )}
           </div>
         </div>
-      </section>
-
-      {/* 3. MAIN WORKBENCH CONTENT */}
-      <main className="max-w-7xl mx-auto px-4 pt-6">
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* PILLAR I: BACKTEST & VISUAL PRICE CHART (FULL HISTORY + 60FPS SLIDER)*/}
         {/* ═══════════════════════════════════════════════════════════════════ */}
@@ -1373,7 +1447,7 @@ export default function QuantPage() {
                 <div className="relative">
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                      1. Chọn Cổ Phiếu Kiểm Thử
+                      Cổ phiếu kiểm thử
                     </label>
                     <span className="text-[11px] text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200">
                       {selectedTicker} • {tickers.find(t => t.ticker === selectedTicker)?.exchange || 'HOSE'}
@@ -1447,28 +1521,25 @@ export default function QuantPage() {
                 <div className="md:col-span-2">
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                      2. Chọn Mô Hình Kỹ Thuật Vẽ Đè Lên Đồ Thị Giá
+                      Mô hình kỹ thuật
                     </label>
-                    <span className="text-[11px] text-gray-400">
-                      5 mô hình định lượng tinh gọn (Kinh điển + Phi tuyến Khối lượng)
-                    </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                     {STRATEGIES_LIST.map((s) => (
                       <button
                         key={s.id}
                         onClick={() => handleSelectStrategy(s.id)}
-                        title={`${s.name}\nNguyên lý: ${s.simpleExplanation}`}
-                        className={`p-2.5 rounded-xl text-left border transition-all cursor-help ${
+                        title={`${s.name}\n${s.simpleExplanation}`}
+                        className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
                           selectedStrategyId === s.id
                             ? 'bg-blue-50 border-blue-500 text-blue-900 font-bold shadow-xs'
                             : 'bg-gray-50/70 border-gray-200 text-gray-700 hover:bg-gray-100 font-medium'
                         }`}
                       >
-                        <div className="text-xs truncate">
-                          {selectedStrategyId === s.id ? dynamicStrategyShortName : s.shortName}
+                        <div className="text-xs leading-snug">
+                          {s.shortName}
                         </div>
-                        <div className="text-[10px] text-gray-400 font-normal mt-0.5 truncate">{s.category}</div>
+                        <div className="text-[10px] text-gray-400 font-normal mt-0.5">{s.category}</div>
                       </button>
                     ))}
                   </div>
@@ -1481,10 +1552,7 @@ export default function QuantPage() {
                   <div className="flex items-center gap-2">
                     <Settings2 className="w-4 h-4 text-blue-600" />
                     <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
-                      Tùy Chỉnh Tham Số Mô Hình ({dynamicStrategyShortName})
-                    </span>
-                    <span className="text-[11px] text-gray-400 hidden sm:inline">
-                      — Kéo thanh trượt để thay đổi thông số và tính toán lại
+                      Tham số mô hình ({dynamicStrategyShortName})
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1494,27 +1562,27 @@ export default function QuantPage() {
                         setModelParams(def);
                         triggerBacktest(selectedTicker, selectedStrategyId, def);
                       }}
-                      className="px-2.5 py-1 text-xs text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg hover:bg-gray-100 font-medium flex items-center gap-1 transition"
+                      className="px-2.5 py-1 text-xs text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg hover:bg-gray-100 font-medium flex items-center gap-1 transition cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
-                      <span>Khôi Phục Mặc Định</span>
+                      <span>Mặc định</span>
                     </button>
-                    <div className="px-2.5 py-1 text-[11px] text-blue-600 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-1 font-medium">
-                      {backtestLoading ? (
-                        <><span className="animate-spin inline-block w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full"></span><span>Đang tính...</span></>
-                      ) : (
-                        <span>Tự động cập nhật khi kéo</span>
-                      )}
-                    </div>
+                    {backtestLoading && (
+                      <div className="px-2.5 py-1 text-[11px] text-blue-600 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-1 font-medium">
+                        <span className="animate-spin inline-block w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full"></span>
+                        <span>Đang tính...</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                   {STRATEGY_PARAM_FIELDS[selectedStrategyId]?.map((param) => (
                     <div key={param.id} className="bg-gray-50/80 p-2.5 rounded-xl border border-gray-200">
-                      <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="font-semibold text-gray-700 truncate" title={param.tooltip}>
-                          {param.label}
+                      <div className="flex items-center justify-between text-xs mb-1.5 gap-1">
+                        <span className="font-semibold text-gray-700 inline-flex items-center gap-1" title={param.tooltip}>
+                          <span>{param.label}</span>
+                          <Info className="w-3 h-3 text-gray-400 shrink-0 cursor-help" />
                         </span>
                         <input
                           type="number"
@@ -1531,7 +1599,7 @@ export default function QuantPage() {
                               triggerBacktest(selectedTicker, selectedStrategyId, newParams);
                             }, 250);
                           }}
-                          className="font-mono font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded text-[11px] w-16 text-center focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200"
+                          className="font-mono font-bold text-blue-700 bg-white border border-gray-200 px-1.5 py-0.5 rounded text-[11px] w-16 text-center focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200"
                         />
                       </div>
                       <input
@@ -1553,7 +1621,6 @@ export default function QuantPage() {
                       />
                       <div className="flex justify-between text-[10px] text-gray-400 mt-1 font-mono">
                         <span>{param.min}</span>
-                        <span className="text-[10px] text-gray-500 truncate max-w-[100px]" title={param.tooltip}>{param.tooltip}</span>
                         <span>{param.max}</span>
                       </div>
                     </div>
@@ -1561,13 +1628,9 @@ export default function QuantPage() {
                 </div>
               </div>
 
-              {/* Explainable AI Guide Banner (Pillar V) */}
-              <div className="pt-3 border-t border-gray-100 flex items-start gap-2.5 text-xs bg-amber-50/70 border border-amber-200/60 rounded-xl p-3 text-amber-900">
-                <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">Hướng dẫn đọc {dynamicStrategyShortName}: </span>
-                  <span>{dynamicGuideText}</span>
-                </div>
+              <div className="pt-2.5 border-t border-gray-100 text-xs text-gray-500 flex items-start gap-2">
+                <Info className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
+                <span>{dynamicGuideText}</span>
               </div>
             </div>
 
@@ -1578,7 +1641,7 @@ export default function QuantPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Clock className="w-4 h-4 text-blue-600" />
                     <span className="font-bold text-gray-900">
-                      Kết Quả &amp; Kiểm Định Theo Khung Thời Gian Đang Chọn ({windowMetrics.windowStartDate} ──► {windowMetrics.windowEndDate}):
+                      Hiệu quả &amp; kiểm định ({windowMetrics.windowStartDate} → {windowMetrics.windowEndDate}):
                     </span>
                     <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-mono font-bold">
                       {windowMetrics.totalSessions.toLocaleString()} phiên
@@ -1603,14 +1666,14 @@ export default function QuantPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                  {/* Card 1: Strategy Return & Alpha */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {/* Card 1: Strategy Return vs Buy & Hold */}
                   <div
                     className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 group relative cursor-help transition hover:border-blue-300"
-                    title="Tổng tỷ suất sinh lời lũy kế của mô hình trong khung thời gian & bộ tham số đang chọn (đã trừ 0.25% phí + trượt giá mỗi vòng). Alpha là mức sinh lời vượt trội so với Mua & Nắm giữ."
+                    title="Tổng tỷ suất sinh lời lũy kế của mô hình (đã trừ 0.25% phí & trượt giá mỗi vòng) đối chiếu với Mua & Nắm giữ (B&H) trong khung thời gian đang chọn."
                   >
                     <div className="text-[11px] text-gray-500 font-medium flex items-center justify-between">
-                      <span>Lợi Nhuận Mô Hình</span>
+                      <span>Lợi nhuận mô hình</span>
                       <Info className="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-600 transition-colors" />
                     </div>
                     <div
@@ -1621,17 +1684,21 @@ export default function QuantPage() {
                       {windowMetrics.strategyReturn >= 0 ? '+' : ''}
                       {windowMetrics.strategyReturn}%
                     </div>
-                    <div className="text-[10px] text-gray-500 mt-0.5 font-medium">
-                      Alpha:{' '}
-                      <span className={`font-bold ${windowMetrics.alpha >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                    <div className="text-[10px] text-gray-500 mt-0.5 font-medium truncate">
+                      Mua &amp; Giữ:{' '}
+                      <strong className={windowMetrics.buyHoldReturn >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
+                        {windowMetrics.buyHoldReturn >= 0 ? '+' : ''}
+                        {windowMetrics.buyHoldReturn}%
+                      </strong>{' '}
+                      · Alpha:{' '}
+                      <strong className={windowMetrics.alpha >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
                         {windowMetrics.alpha >= 0 ? '+' : ''}
                         {windowMetrics.alpha}%
-                      </span>{' '}
-                      vs B&amp;H
+                      </strong>
                     </div>
                   </div>
 
-                  {/* Card 2: Welch Trend t-test Validation (Always Visible) */}
+                  {/* Card 2: Welch Trend t-test Validation */}
                   <div
                     className={`p-3 rounded-xl border group relative cursor-help transition ${
                       windowMetrics.isTrendSignificant
@@ -1641,7 +1708,7 @@ export default function QuantPage() {
                     title="Kiểm định Welch 2-Sample t-test (H0: lợi suất ngày khi giữ lệnh <= khi đứng ngoài). p_trend < 0.05 khẳng định mô hình thực sự bắt đúng xu hướng chứ không phải ăn may."
                   >
                     <div className="text-[11px] text-gray-600 font-medium flex items-center justify-between">
-                      <span>Kiểm Định (Welch t-test)</span>
+                      <span>Kiểm định (Welch t-test)</span>
                       <span
                         className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
                           windowMetrics.isTrendSignificant
@@ -1657,65 +1724,111 @@ export default function QuantPage() {
                     </div>
                     <div className="text-[10px] text-gray-600 mt-0.5 truncate">
                       Giữ <strong className="text-emerald-700">{windowMetrics.trendMeanInPct >= 0 ? '+' : ''}{windowMetrics.trendMeanInPct}%</strong> vs Ngoài{' '}
-                      <strong className="text-gray-800">{windowMetrics.trendMeanOutPct >= 0 ? '+' : ''}{windowMetrics.trendMeanOutPct}%</strong>/n
+                      <strong className="text-gray-800">{windowMetrics.trendMeanOutPct >= 0 ? '+' : ''}{windowMetrics.trendMeanOutPct}%</strong>/ngày
                     </div>
                   </div>
 
                   {/* Card 3: Sharpe & Max Drawdown */}
                   <div
                     className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 group relative cursor-help transition hover:border-blue-300"
-                    title="Chỉ số Sharpe (lợi nhuận điều chỉnh theo rủi ro, Rf=5%/năm) và Max Drawdown (mức sụt giảm sâu nhất từ đỉnh tài khoản của chiến lược)."
+                    title="Chỉ số Sharpe (lợi nhuận điều chỉnh theo rủi ro, Rf=5%/năm) và Sụt vốn tối đa (Max Drawdown — mức giảm sâu nhất từ đỉnh tài khoản)."
                   >
                     <div className="text-[11px] text-gray-500 font-medium flex items-center justify-between">
-                      <span>Sharpe &amp; Sụt Vốn (MDD)</span>
+                      <span>Sharpe &amp; Sụt vốn (MDD)</span>
                       <Info className="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-600 transition-colors" />
                     </div>
                     <div className="text-xl font-black text-gray-900 mt-0.5 font-mono">
                       {windowMetrics.sharpeRatio}
                     </div>
                     <div className="text-[10px] text-gray-500 mt-0.5">
-                      MDD <span className="text-rose-600 font-bold">-{windowMetrics.maxDrawdown}%</span> · σ {windowMetrics.volatility}%
+                      Sụt vốn tối đa: <span className="text-rose-600 font-bold">-{windowMetrics.maxDrawdown}%</span>
                     </div>
                   </div>
 
-                  {/* Card 4: Win Rate & Profit Factor */}
+                  {/* Card 4: Win Rate & Trade Count */}
                   <div
                     className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 group relative cursor-help transition hover:border-blue-300"
-                    title="Tỷ lệ phần trăm các vòng lệnh khép kín có lãi và Hệ số Lời / Lỗ (Profit Factor = Tổng lãi / Tổng lỗ)."
+                    title="Tỷ lệ phần trăm các vòng lệnh khép kín có lãi trên tổng số vòng giao dịch thực tế trong khung thời gian đang chọn."
                   >
                     <div className="text-[11px] text-gray-500 font-medium flex items-center justify-between">
-                      <span>Win Rate &amp; Profit Factor</span>
+                      <span>Tỷ lệ thắng (Win Rate)</span>
                       <Info className="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-600 transition-colors" />
                     </div>
-                    <div className="text-xl font-black text-gray-900 mt-0.5">
-                      {windowMetrics.winRate}%{' '}
-                      <span className="text-xs font-mono font-bold text-blue-700">· PF {windowMetrics.profitFactor}</span>
+                    <div className="text-xl font-black text-gray-900 mt-0.5 font-mono">
+                      {windowMetrics.winRate}%
                     </div>
                     <div className="text-[10px] text-gray-500 mt-0.5">
-                      <span className="text-emerald-600 font-bold">{windowMetrics.winningTrades} Thắng</span> /{' '}
-                      <span className="text-rose-600 font-bold">{windowMetrics.losingTrades} Thua</span> ({windowMetrics.totalTrades} lệnh)
+                      <span className="text-emerald-600 font-bold">{windowMetrics.winningTrades} thắng</span> /{' '}
+                      <span className="text-rose-600 font-bold">{windowMetrics.losingTrades} thua</span> ({windowMetrics.totalTrades} lệnh)
                     </div>
                   </div>
+                </div>
 
-                  {/* Card 5: Buy & Hold Benchmark */}
-                  <div
-                    className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 group relative cursor-help transition hover:border-blue-300"
-                    title="Tỷ suất sinh lời nếu chỉ mua ở ngày đầu tiên và giữ tới ngày cuối của khung thời gian đang chọn. Dùng làm mốc đối chứng."
-                  >
-                    <div className="text-[11px] text-gray-500 font-medium flex items-center justify-between">
-                      <span>Mua &amp; Nắm Giữ (B&amp;H)</span>
-                      <Info className="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-600 transition-colors" />
-                    </div>
-                    <div
-                      className={`text-xl font-black mt-0.5 ${
-                        windowMetrics.buyHoldReturn >= 0 ? 'text-emerald-600' : 'text-rose-600'
-                      }`}
+                {/* Standard Classification Metrics Row: Accuracy, Precision, Recall, F1 */}
+                <div className="pt-3 border-t border-gray-100 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span className="font-semibold text-gray-700">
+                      Đánh giá phân loại theo phiên{' '}
+                      <span className="font-normal text-gray-400">({windowMetrics.evalSessions.toLocaleString()} phiên)</span>
+                    </span>
+                    <span
+                      className="font-mono text-[10px] text-gray-500 cursor-help"
+                      title="TP: Giữ & Giá tăng · FP: Giữ & Giá giảm · TN: Đứng ngoài & Giá giảm · FN: Đứng ngoài & Giá tăng"
                     >
-                      {windowMetrics.buyHoldReturn >= 0 ? '+' : ''}
-                      {windowMetrics.buyHoldReturn}%
+                      TP {windowMetrics.tp} · FP {windowMetrics.fp} · TN {windowMetrics.tn} · FN {windowMetrics.fn}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div
+                      className="px-3 py-2 rounded-xl bg-slate-50/70 border border-gray-200/80 cursor-help flex items-center justify-between"
+                      title="Accuracy = (TP + TN) / Tổng số phiên: Tỷ lệ % số phiên mô hình đứng đúng chiều thị trường (giữ khi giá tăng, cầm tiền khi giá giảm)."
+                    >
+                      <div>
+                        <div className="text-[10px] text-gray-500 font-medium">Accuracy</div>
+                        <div className="text-[10px] text-gray-400">Đúng chiều chung</div>
+                      </div>
+                      <span className={`text-base font-black font-mono ${windowMetrics.accuracy >= 52 ? 'text-emerald-700' : 'text-gray-900'}`}>
+                        {windowMetrics.accuracy}%
+                      </span>
                     </div>
-                    <div className="text-[10px] text-gray-400 mt-0.5 truncate">
-                      {windowMetrics.firstPrice.toLocaleString('vi-VN')} đ ──► {windowMetrics.lastPrice.toLocaleString('vi-VN')} đ
+
+                    <div
+                      className="px-3 py-2 rounded-xl bg-slate-50/70 border border-gray-200/80 cursor-help flex items-center justify-between"
+                      title="Precision = TP / (TP + FP): Trong những phiên mô hình quyết định nắm giữ cổ phiếu, có bao nhiêu % phiên giá thực sự tăng."
+                    >
+                      <div>
+                        <div className="text-[10px] text-gray-500 font-medium">Precision</div>
+                        <div className="text-[10px] text-gray-400">Độ chuẩn khi giữ</div>
+                      </div>
+                      <span className="text-base font-black font-mono text-gray-900">
+                        {windowMetrics.precision}%
+                      </span>
+                    </div>
+
+                    <div
+                      className="px-3 py-2 rounded-xl bg-slate-50/70 border border-gray-200/80 cursor-help flex items-center justify-between"
+                      title="Recall = TP / (TP + FN): Trong tổng số phiên cổ phiếu tăng giá, mô hình bắt được bao nhiêu %."
+                    >
+                      <div>
+                        <div className="text-[10px] text-gray-500 font-medium">Recall</div>
+                        <div className="text-[10px] text-gray-400">Độ phủ phiên tăng</div>
+                      </div>
+                      <span className="text-base font-black font-mono text-gray-900">
+                        {windowMetrics.recall}%
+                      </span>
+                    </div>
+
+                    <div
+                      className="px-3 py-2 rounded-xl bg-slate-50/70 border border-gray-200/80 cursor-help flex items-center justify-between"
+                      title="F1-Score = 2 × Precision × Recall / (Precision + Recall): Trung bình điều hòa cân bằng giữa độ chuẩn (Precision) và độ phủ (Recall)."
+                    >
+                      <div>
+                        <div className="text-[10px] text-gray-500 font-medium">F1-Score</div>
+                        <div className="text-[10px] text-gray-400">Cân bằng P &amp; R</div>
+                      </div>
+                      <span className="text-base font-black font-mono text-gray-900">
+                        {windowMetrics.f1Score}%
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1733,9 +1846,6 @@ export default function QuantPage() {
                       {dynamicInd1Label} · {dynamicInd2Label}
                     </span>
                   </h3>
-                  <p className="text-xs text-gray-500">
-                    Kéo thanh điều hướng timeline bên dưới để thu phóng hoặc dịch chuyển khung thời gian phân tích xuyên suốt lịch sử niêm yết.
-                  </p>
                 </div>
               </div>
 
@@ -1980,7 +2090,7 @@ export default function QuantPage() {
                           <span className="font-mono font-black text-slate-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
                             {backtestData.candlesticks[rangeIndices[0]]?.date}
                           </span>
-                          <span className="text-slate-400 font-bold">➔</span>
+                          <span className="text-slate-400 font-bold">→</span>
                           <span className="font-mono font-black text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 shadow-2xs">
                             {backtestData.candlesticks[rangeIndices[1]]?.date}
                           </span>
@@ -2063,7 +2173,7 @@ export default function QuantPage() {
                       </div>
 
                       <div className="hidden sm:block text-[10px] text-slate-400 font-mono">
-                        Từ ngày niêm yết {backtestData.candlesticks[0]?.date} ──► {backtestData.candlesticks[totalSessionsCount - 1]?.date}
+                        Từ ngày niêm yết {backtestData.candlesticks[0]?.date} → {backtestData.candlesticks[totalSessionsCount - 1]?.date}
                       </div>
 
                       <button
@@ -2071,10 +2181,10 @@ export default function QuantPage() {
                           const windowLen = rangeIndices[1] - rangeIndices[0];
                           setRangeIndices([Math.max(0, totalSessionsCount - 1 - windowLen), totalSessionsCount - 1]);
                         }}
-                        className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg font-bold shadow-2xs transition"
+                        className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg font-bold shadow-2xs transition cursor-pointer"
                         title="Dịch chuyển khung nhìn về phiên giao dịch mới nhất"
                       >
-                        Về mới nhất ⤑
+                        Về mới nhất →
                       </button>
                     </div>
                   </div>
@@ -2084,22 +2194,12 @@ export default function QuantPage() {
 
             {/* RECENT TRADES IN THIS WINDOW */}
             <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-3">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                <div>
-                  <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-blue-600" />
-                    <span>Lịch Sử Các Điểm Mua / Bán Gần Nhất Trong Khung Thời Gian Đang Chọn</span>
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Mỗi lần xuất hiện điểm giao cắt, hệ thống ghi nhận giá mua và giá bán thực tế kèm lý do thoát lệnh.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setShowAdvancedMetrics(!showAdvancedMetrics)}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200"
-                >
-                  {showAdvancedMetrics ? 'Thu gọn thống kê chuyên sâu' : 'Xem Thống Kê Chuyên Sâu (Pillar III)'}
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-blue-600" />
+                  <span>Lịch sử các điểm Mua / Bán gần nhất trong khung thời gian đang chọn</span>
+                </h3>
+                <span className="text-[11px] text-gray-400">Đã trừ 0.25% phí &amp; trượt giá/vòng</span>
               </div>
 
               {recentWindowTrades.length === 0 ? (
@@ -2156,119 +2256,21 @@ export default function QuantPage() {
                   ))}
                 </div>
               )}
-
-              {/* PILLAR III: ADVANCED QUANT & DEVIATION METRICS (EXPANDABLE) */}
-              {showAdvancedMetrics && backtestData?.metrics && (() => {
-                const advSharpe = windowMetrics?.sharpeRatio ?? backtestData.metrics.sharpeRatio;
-                const advVol = windowMetrics?.volatility ?? backtestData.metrics.volatility;
-                const advTrendP = windowMetrics?.trendPValue ?? backtestData.metrics.trendPValue ?? backtestData.metrics.pValue ?? 1;
-                const advTrendSig = windowMetrics ? windowMetrics.isTrendSignificant : Boolean(backtestData.metrics.isTrendSignificant);
-                const advAlphaP = windowMetrics?.alphaPValue ?? backtestData.metrics.alphaPValue ?? 1;
-
-                return (
-                  <div className="mt-4 pt-4 border-t border-gray-100 bg-gray-50/70 p-4 rounded-xl border border-gray-200 space-y-3">
-                    <div className="text-xs font-bold text-gray-900 flex items-center gap-2">
-                      <Scale className="w-4 h-4 text-blue-600" />
-                      <span>Hệ Thống Kiểm Định Thống Kê &amp; Đo Lường Độ Lệch ({windowMetrics?.windowStartDate} ──► {windowMetrics?.windowEndDate})</span>
-                    </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                      <div
-                        className="bg-white p-2.5 rounded-lg border border-gray-200 cursor-help transition hover:border-blue-300 group"
-                        title="Chỉ số Sharpe đo lường tỷ suất sinh lời vượt trội trên mỗi đơn vị rủi ro chấp nhận (so với lãi suất tiền gửi phi rủi ro 5%/năm). Sharpe > 1.0 là tốt, > 2.0 là xuất sắc."
-                      >
-                        <div className="text-gray-500 font-medium flex items-center justify-between">
-                          <span>Chỉ Số Sharpe Ratio:</span>
-                          <Info className="w-3 h-3 text-gray-400 group-hover:text-blue-600" />
-                        </div>
-                        <div className="text-base font-black text-gray-900">{advSharpe}</div>
-                        <div className="text-[10px] text-gray-400">Hiệu suất / Đơn vị rủi ro (Rf = 5%)</div>
-                      </div>
-                      <div
-                        className="bg-white p-2.5 rounded-lg border border-gray-200 cursor-help transition hover:border-blue-300 group"
-                        title="Độ biến động hàng năm (Volatility σ) đo lường mức độ trồi sụt, rung lắc của giá cổ phiếu quanh mức trung bình. Độ biến động càng cao thì rủi ro càng lớn nhưng cơ hội ăn sóng cũng rộng hơn."
-                      >
-                        <div className="text-gray-500 font-medium flex items-center justify-between">
-                          <span>Độ Biến Động Hàng Năm (σ):</span>
-                          <Info className="w-3 h-3 text-gray-400 group-hover:text-blue-600" />
-                        </div>
-                        <div className="text-base font-black text-gray-900">{advVol}%</div>
-                        <div className="text-[10px] text-gray-400">Độ lệch chuẩn tỷ suất sinh lời ngày</div>
-                      </div>
-                      <div
-                        className="bg-white p-2.5 rounded-lg border border-gray-200 cursor-help transition hover:border-blue-300 group"
-                        title="Welch's 2-Sample t-test (Bắt Xu Hướng): So sánh tỷ suất sinh lời ngày khi mô hình Nắm Giữ vs lúc Đứng Ngoài (H0: μ_giữ ≤ μ_ngoài). Nếu p_trend < 0.05, mô hình thật sự phân biệt được pha tăng và né được pha giảm."
-                      >
-                        <div className="text-gray-500 font-medium flex items-center justify-between">
-                          <span>Welch t-test Bắt Xu Hướng:</span>
-                          <Info className="w-3 h-3 text-gray-400 group-hover:text-blue-600" />
-                        </div>
-                        <div className="text-base font-black text-gray-900">p = {Number(advTrendP).toFixed(4)}</div>
-                        <div className={`text-[10px] font-bold ${advTrendSig ? 'text-emerald-600' : 'text-amber-600'}`}>
-                          {advTrendSig ? 'Bắt đúng xu hướng (p < 0.05)' : 'Chưa đạt p_trend < 0.05'} · p_α={Number(advAlphaP).toFixed(3)}
-                        </div>
-                      </div>
-                      <div
-                        className="bg-white p-2.5 rounded-lg border border-gray-200 cursor-help transition hover:border-blue-300 group"
-                        title="Ước lượng chi phí thực tế cho mỗi chu kỳ Mua - Bán, gồm: 0.15% phí giao dịch CTCK và thuế TNCN, cộng 0.10% độ trượt giá (chênh lệch giữa giá khớp thực tế và giá đóng cửa phiên)."
-                      >
-                        <div className="text-gray-500 font-medium flex items-center justify-between">
-                          <span>Phí &amp; Độ Trượt Giá (Slippage):</span>
-                          <Info className="w-3 h-3 text-gray-400 group-hover:text-blue-600" />
-                        </div>
-                        <div className="text-base font-black text-gray-900">0.25% / vòng</div>
-                        <div className="text-[10px] text-gray-400">0.15% phí môi giới + 0.1% thuế bán</div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
             </div>
           </div>
         )}
 
         {/* ═══════════════════════════════════════════════════════════════════ */}
-        {/* PILLAR II: MULTI-DIMENSIONAL EXECUTION MATRIX & MODEL VALIDATION    */}
+        {/* TAB II: MULTI-DIMENSIONAL MATRIX & STATISTICAL VALIDATION          */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTab === 'matrix' && (
           <div className="space-y-5">
-            {/* Header & View Switcher */}
-            <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="text-sm font-bold text-gray-900">
-                  Ma Trận Tổng Hợp Đa Chiều &amp; Kiểm Định
-                </h3>
-              </div>
-
-              <div className="inline-flex flex-wrap xl:flex-nowrap p-1 bg-gray-100 rounded-xl border border-gray-200 text-xs font-bold gap-1 shrink-0 self-start xl:self-auto">
-                <button
-                  type="button"
-                  onClick={() => setMatrixSubTab('stock_matrix')}
-                  className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
-                    matrixSubTab === 'stock_matrix' ? 'bg-white text-blue-600 shadow-xs' : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  Ma Trận Cổ Phiếu
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMatrixSubTab('screener')}
-                  className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
-                    matrixSubTab === 'screener' ? 'bg-white text-blue-600 shadow-xs' : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  Quét Tín Hiệu
-                </button>
-              </div>
-            </div>
-
-            {/* SHARED CONTROL PANEL FOR MATRIX TABS (STEP 1 & 2) */}
-            {matrixSubTab !== 'screener' && (
-              <>
-                <div className="bg-white rounded-2xl p-3.5 border border-gray-200 shadow-sm space-y-2.5">
+            {/* CONTROL PANEL (STEP 1 & 2) */}
+            <div className="bg-white rounded-2xl p-3.5 border border-gray-200 shadow-sm space-y-2.5">
                   <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
                     {/* Step 1: Unified Scope / Basket / Sector Selector */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">1. Phạm vi:</span>
+                      <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Phạm vi:</span>
                       <select
                         value={showMatrixCustomInput ? '__CUSTOM__' : matrixBasket}
                         onChange={(e) => {
@@ -2350,7 +2352,7 @@ export default function QuantPage() {
 
                     {/* Step 2: Timeframe & Run */}
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">2. Khung:</span>
+                      <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Khung:</span>
                       <div className="flex items-center gap-1 bg-gray-100 p-0.5 rounded-xl text-xs font-semibold">
                         {([
                           { id: '6m', label: '6 Tháng' },
@@ -2464,10 +2466,10 @@ export default function QuantPage() {
                       <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 flex flex-col justify-between">
                         <div>
                           <div className="text-[11px] font-bold text-gray-700 uppercase">
-                            Cách Đọc Bảng
+                            Kiểm Định Thống Kê
                           </div>
                           <div className="text-[11px] text-gray-600 mt-0.5">
-                            Bấm vào từng ô để xem đồ thị &amp; kiểm định chi tiết của mã đó.
+                            Bấm vào từng ô để xem đồ thị chi tiết.
                           </div>
                         </div>
                         <button
@@ -2481,58 +2483,38 @@ export default function QuantPage() {
                       </div>
                     </div>
 
-                    {/* Collapsible Statistical Hypothesis Testing, Rejection Regions & Metric Dictionary */}
+                    {/* Collapsible Statistical Hypothesis Testing & Core Metric Reference */}
                     {showValidationGuide && (
                       <div className="pt-3 border-t border-gray-200 space-y-3 text-[11px]">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                          <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-200 space-y-1.5">
-                            <div className="font-bold text-blue-900 text-xs">
-                              A1. Kiểm định chính — Welch’s t-test 2 mẫu (Bắt Xu Hướng · α = 0.05)
-                            </div>
-                            <div className="text-gray-700">
-                              <strong>• Mẫu dữ liệu:</strong> Chia toàn bộ ~250–750 phiên ngày làm 2 nhóm: <strong>Giữ cổ phiếu</strong> (<span className="font-mono">r_giữ</span>) và <strong>Đứng ngoài cầm tiền</strong> (<span className="font-mono">r_ngoài</span>).
-                            </div>
-                            <div className="text-gray-700">
-                              <strong>• Giả thuyết (H₀ / H₁):</strong> <span className="font-mono">H₀: μ_giữ ≤ μ_ngoài</span> (mô hình không phân biệt được pha tăng/giảm) vs <span className="font-mono">H₁: μ_giữ &gt; μ_ngoài</span> (khi giữ hàng cổ phiếu tăng mạnh hơn hẳn lúc đứng ngoài).
-                            </div>
-                            <div className="text-gray-700">
-                              <strong>• Vùng bác bỏ H₀:</strong> Tính <span className="font-mono">t = (r̄₁ - r̄₀) / √(s₁²/n₁ + s₀²/n₀)</span>; bác bỏ khi <strong><span className="font-mono">p_trend &lt; 0.05</span></strong> (độ tin cậy 95%).
-                            </div>
+                        <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-200 space-y-1.5">
+                          <div className="font-bold text-blue-900 text-xs">
+                            Kiểm định Welch’s t-test 2 mẫu (Bắt Xu Hướng · α = 0.05)
                           </div>
-
-                          <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-1.5">
-                            <div className="font-bold text-emerald-900 text-xs">
-                              A2. Kiểm định bổ trợ — Paired t-test ghép cặp hàng ngày (Alpha vs Buy &amp; Hold)
-                            </div>
-                            <div className="text-gray-700">
-                              <strong>• Mẫu dữ liệu:</strong> Độ chênh lợi nhuận ngày ròng (đã trừ 0.25% phí/vòng): <span className="font-mono">d_t = r_chiến_lược,t − r_cổ_phiếu,t</span>.
-                            </div>
-                            <div className="text-gray-700">
-                              <strong>• Giả thuyết (H₀ / H₁):</strong> <span className="font-mono">H₀: μ_d ≤ 0</span> (đánh theo mô hình không hơn gì mua vứt đó) vs <span className="font-mono">H₁: μ_d &gt; 0</span> (tạo Alpha dương vượt trội thực sự).
-                            </div>
-                            <div className="text-gray-700">
-                              <strong>• Vùng bác bỏ H₀:</strong> <strong><span className="font-mono">p_alpha &lt; 0.05</span></strong> (kèm kiểm định Nhị thức tỷ lệ thắng <span className="font-mono">Binom p &lt; 0.05</span> nếu ≥ 5 lệnh).
-                            </div>
+                          <div className="text-gray-700">
+                            <strong>• Mẫu dữ liệu:</strong> Chia toàn bộ phiên giao dịch trong khung thời gian chọn làm 2 nhóm: <strong>Giữ cổ phiếu</strong> (<span className="font-mono">r_giữ</span>) và <strong>Đứng ngoài cầm tiền</strong> (<span className="font-mono">r_ngoài</span>).
+                          </div>
+                          <div className="text-gray-700">
+                            <strong>• Giả thuyết (H₀ / H₁):</strong> <span className="font-mono">H₀: μ_giữ ≤ μ_ngoài</span> (mô hình không phân biệt được pha tăng/giảm) vs <span className="font-mono">H₁: μ_giữ &gt; μ_ngoài</span> (lợi suất khi giữ hàng cao hơn rõ rệt lúc đứng ngoài). Bác bỏ H₀ khi <strong><span className="font-mono">p_trend &lt; 0.05</span></strong> (độ tin cậy 95%).
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                           <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                            <div className="font-bold text-gray-900">Lợi nhuận &amp; Alpha vs Buy &amp; Hold</div>
+                            <div className="font-bold text-gray-900">Lợi nhuận &amp; Alpha vs Mua &amp; Giữ</div>
                             <div className="text-gray-600 mt-0.5">
-                              <strong>Lợi nhuận:</strong> % lãi/lỗ thực tế sau 0.25% phí &amp; trượt giá. <strong>Alpha:</strong> Lãi mô hình trừ lãi Mua &amp; Giữ; dương (+) là thắng thị trường.
+                              <strong>Lợi nhuận:</strong> % lãi/lỗ thực tế sau 0.25% phí &amp; trượt giá. <strong>Alpha:</strong> Chênh lệch so với Mua &amp; Nắm giữ (B&amp;H); dương (+) là vượt trội hơn giữ thụ động.
                             </div>
                           </div>
                           <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                            <div className="font-bold text-gray-900">Sharpe, Sortino &amp; Calmar</div>
+                            <div className="font-bold text-gray-900">Sharpe &amp; Sụt vốn tối đa (MDD)</div>
                             <div className="text-gray-600 mt-0.5">
-                              <strong>Sharpe:</strong> Lãi vượt tiết kiệm (Rf=5%) chia độ rung lắc (≥ 0.4 là đạt chuẩn). <strong>Sortino:</strong> Chỉ phạt lúc lỗ (≥ 1.0 là tốt). <strong>Calmar:</strong> CAGR chia MDD.
+                              <strong>Sharpe:</strong> Lãi vượt tiết kiệm (Rf = 5%) trên mỗi đơn vị rủi ro (≥ 0.4 là đạt chuẩn). <strong>MDD:</strong> Mức sụt giảm sâu nhất từ đỉnh tài khoản.
                             </div>
                           </div>
                           <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                            <div className="font-bold text-gray-900">Tiêu chí Kết luận (Cân bằng)</div>
+                            <div className="font-bold text-gray-900">Tiêu chí Kết luận</div>
                             <div className="text-gray-600 mt-0.5">
-                              <strong>Đạt chuẩn:</strong> <span className="font-mono">p_trend &lt; 0.05</span> + Lãi &gt; 0% + Sharpe ≥ 0.4. <strong>Khả quan:</strong> <span className="font-mono">p_trend &lt; 0.15</span> (Lãi &gt; 0%), hoặc <span className="font-mono">p_alpha &lt; 0.10</span>, hoặc Alpha &gt; 0 &amp; Sharpe ≥ 0.2.
+                              <strong>Đạt chuẩn:</strong> <span className="font-mono">p_trend &lt; 0.05</span> + Lãi &gt; 0% + Sharpe ≥ 0.4. <strong>Khả quan:</strong> Có dấu hiệu bắt nhịp (<span className="font-mono">p_trend &lt; 0.15</span>) hoặc Alpha &gt; 0 &amp; Sharpe ≥ 0.2.
                             </div>
                           </div>
                         </div>
@@ -2549,37 +2531,17 @@ export default function QuantPage() {
                       Đang chạy ma trận đa chiều trên rổ {matrixBasket}...
                     </div>
                     <div className="text-xs text-gray-500">
-                      Hệ thống đang backtest đồng thời 5 mô hình tinh gọn (gồm 2 mô hình phi tuyến khối lượng) × 3 bộ tham số = 15 cấu hình.
+                      Đang tính toán 5 mô hình × 3 bộ tham số trên dữ liệu lịch sử...
                     </div>
                   </div>
                 )}
 
-                {/* VIEW 1: STOCK × MODEL MATRIX (BEST PARAMS OR ALL 15 PARAMS) */}
-                {!matrixLoading && matrixSubTab === 'stock_matrix' && matrixData?.rows && (
+                {/* STOCK × MODEL MATRIX */}
+                {!matrixLoading && matrixData?.rows && (
                   <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
                     {/* Simplified Toolbar */}
                     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 border-b border-gray-100 pb-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        {/* Metric Display Toggle */}
-                        <div className="inline-flex p-0.5 bg-gray-100 rounded-xl text-xs font-semibold">
-                          {([
-                            { id: 'return', label: 'Lợi Nhuận (%)' },
-                            { id: 'sharpe', label: 'Sharpe' },
-                            { id: 'trend_p', label: 'Kiểm định (p)' }
-                          ] as const).map((mv) => (
-                            <button
-                              key={mv.id}
-                              type="button"
-                              onClick={() => setMatrixMetricView(mv.id)}
-                              className={`px-3 py-1 rounded-lg transition ${
-                                matrixMetricView === mv.id ? 'bg-white text-blue-600 font-bold shadow-xs' : 'text-gray-600'
-                              }`}
-                            >
-                              {mv.label}
-                            </button>
-                          ))}
-                        </div>
-
                         {/* Parameter Mode Toggle */}
                         <div className="inline-flex p-0.5 bg-gray-100 rounded-xl text-xs font-semibold">
                           <button
@@ -2654,7 +2616,7 @@ export default function QuantPage() {
                     {/* Clean Minimalist Legend Note */}
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
                       <span>
-                        Bấm vào từng ô để xem đồ thị và kiểm định chi tiết ({matrixData.startDate} ──► {matrixData.endDate}). Khung viền xanh dương đánh dấu mô hình tối ưu nhất của mã.
+                        Nhấp vào ô bất kỳ để xem đồ thị chi tiết ({matrixData.startDate} → {matrixData.endDate}). Viền xanh đánh dấu mô hình tối ưu nhất của mã.
                       </span>
                       <span className="flex items-center gap-3.5 font-semibold text-gray-600">
                         <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-600"></span>Đạt chuẩn (p_trend &lt; 0.05 &amp; Lãi &amp; S ≥ 0.4)</span>
@@ -2699,7 +2661,7 @@ export default function QuantPage() {
                                           setMatrixSortDir('desc');
                                         }
                                       }}
-                                      className="py-2.5 px-2.5 text-center cursor-pointer hover:bg-slate-100 min-w-[132px] transition-colors"
+                                      className="py-2.5 px-2.5 text-center cursor-pointer hover:bg-slate-100 min-w-[148px] transition-colors"
                                       title={`${MODEL_HOVER_TIPS[mId] || (matrixData.modelNames?.[mId] || mId)} (Bấm để sắp xếp theo mô hình này)`}
                                     >
                                       <div className="flex items-center justify-center gap-1 text-slate-800">
@@ -2762,12 +2724,6 @@ export default function QuantPage() {
                                       const cell = row.models?.[mId];
                                       if (!cell) return <td key={mId} className="p-2 text-center text-gray-300">—</td>;
                                       const isChamp = row.bestModelId === mId;
-                                      const primaryVal =
-                                        matrixMetricView === 'sharpe'
-                                          ? `${cell.sharpeRatio}`
-                                          : matrixMetricView === 'trend_p'
-                                          ? `p=${Number(cell.trendPValue ?? 1).toFixed(3)}`
-                                          : `${cell.strategyReturn >= 0 ? '+' : ''}${cell.strategyReturn}%`;
                                       const accentClass =
                                         cell.verdict === 'top'
                                           ? 'bg-emerald-50/45 hover:bg-emerald-50/90 border-gray-200 border-l-[3px] border-l-emerald-600'
@@ -2785,23 +2741,19 @@ export default function QuantPage() {
                                             className={`w-full px-3 py-2 rounded-lg border text-left transition cursor-pointer ${accentClass} ${
                                               isChamp ? 'ring-1 ring-blue-500 bg-blue-50/25' : ''
                                             }`}
-                                            title={`${row.ticker} × ${cell.paramLabel}: Lợi nhuận ${cell.strategyReturn >= 0 ? '+' : ''}${cell.strategyReturn}% | Alpha vs B&H: ${cell.alpha >= 0 ? '+' : ''}${cell.alpha}% | Sharpe: ${cell.sharpeRatio} | Win Rate: ${cell.winRate}% | p_trend=${cell.trendPValue ?? cell.pValue}. Bấm để xem chi tiết!`}
+                                            title={`${row.ticker} × ${cell.paramLabel}: Lợi nhuận ${cell.strategyReturn >= 0 ? '+' : ''}${cell.strategyReturn}% | Alpha vs B&H: ${cell.alpha >= 0 ? '+' : ''}${cell.alpha}% | Sharpe: ${cell.sharpeRatio} | Precision: ${cell.precision ?? 0}% | Win Rate: ${cell.winRate}% | p_trend=${cell.trendPValue ?? cell.pValue}. Bấm để xem chi tiết!`}
                                           >
                                             <div className="flex items-center justify-between gap-1.5">
                                               <span
                                                 className={`font-mono font-bold text-[13px] tabular-nums ${
-                                                  matrixMetricView === 'trend_p'
-                                                    ? cell.isTrendSig
-                                                      ? 'text-emerald-700'
-                                                      : 'text-slate-700'
-                                                    : cell.strategyReturn > 0
+                                                  cell.strategyReturn > 0
                                                     ? 'text-emerald-700'
                                                     : cell.strategyReturn < 0
                                                     ? 'text-rose-600'
                                                     : 'text-slate-600'
                                                 }`}
                                               >
-                                                {primaryVal}
+                                                {cell.strategyReturn >= 0 ? '+' : ''}{cell.strategyReturn}%
                                               </span>
                                               {cell.verdict === 'top' && (
                                                 <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">
@@ -2809,8 +2761,19 @@ export default function QuantPage() {
                                                 </span>
                                               )}
                                             </div>
-                                            <div className="text-[10px] font-mono text-slate-500 truncate mt-0.5">
-                                              {cell.paramLabel}
+                                            <div className="flex items-center justify-between gap-1.5 text-[10px] font-mono mt-0.5">
+                                              <span className="text-slate-500 truncate">{cell.paramLabel}</span>
+                                              <span
+                                                className={`shrink-0 font-semibold ${
+                                                  cell.sharpeRatio >= 1
+                                                    ? 'text-blue-700'
+                                                    : cell.sharpeRatio > 0
+                                                    ? 'text-slate-600'
+                                                    : 'text-slate-400'
+                                                }`}
+                                              >
+                                                S {cell.sharpeRatio}
+                                              </span>
                                             </div>
                                           </button>
                                         </td>
@@ -2820,12 +2783,6 @@ export default function QuantPage() {
                                       const cell = row.variants?.[pg.key];
                                       if (!cell) return <td key={pg.key} className="p-1 text-center text-gray-300">—</td>;
                                       const isBestOverall = row.bestParamKey === pg.key;
-                                      const primaryVal =
-                                        matrixMetricView === 'sharpe'
-                                          ? `${cell.sharpeRatio}`
-                                          : matrixMetricView === 'trend_p'
-                                          ? `p=${Number(cell.trendPValue ?? 1).toFixed(3)}`
-                                          : `${cell.strategyReturn >= 0 ? '+' : ''}${cell.strategyReturn}%`;
                                       const accentClass =
                                         cell.verdict === 'top'
                                           ? 'bg-emerald-50/45 hover:bg-emerald-50 border-gray-200 border-l-[3px] border-l-emerald-600'
@@ -2840,17 +2797,20 @@ export default function QuantPage() {
                                             onClick={() =>
                                               triggerCellDrilldown(row.ticker, row.companyName, row.industry, pg.modelId, cell, row.variants)
                                             }
-                                            className={`w-full px-2 py-2 rounded-lg border text-center transition cursor-pointer ${accentClass} ${
+                                            className={`w-full px-2 py-1.5 rounded-lg border text-center transition cursor-pointer ${accentClass} ${
                                               isBestOverall ? 'ring-1 ring-blue-600 bg-blue-50/25' : ''
                                             }`}
-                                            title={`Sharpe: ${cell.sharpeRatio} | Win Rate: ${cell.winRate}% | p_trend=${cell.trendPValue ?? 1}`}
+                                            title={`Lợi nhuận: ${cell.strategyReturn >= 0 ? '+' : ''}${cell.strategyReturn}% | Sharpe: ${cell.sharpeRatio} | Precision: ${cell.precision ?? 0}% | Win Rate: ${cell.winRate}% | p_trend=${cell.trendPValue ?? 1}`}
                                           >
                                             <div
                                               className={`font-mono font-bold text-xs tabular-nums ${
                                                 cell.strategyReturn >= 0 ? 'text-emerald-700' : 'text-rose-600'
                                               }`}
                                             >
-                                              {primaryVal}
+                                              {cell.strategyReturn >= 0 ? '+' : ''}{cell.strategyReturn}%
+                                            </div>
+                                            <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                                              S {cell.sharpeRatio}
                                             </div>
                                           </button>
                                         </td>
@@ -2940,8 +2900,6 @@ export default function QuantPage() {
                     )}
                   </div>
                 )}
-              </>
-            )}
 
             {/* DRILLDOWN VISUALIZATION & STATISTICAL AUDIT MODAL */}
             {selectedCell && (
@@ -2993,12 +2951,12 @@ export default function QuantPage() {
                           setModelParams(targetParams);
                           triggerBacktest(targetTicker, targetModel, targetParams);
                           setSelectedCell(null);
-                          setActiveTab('backtest');
+                          handleSelectQuantTab('backtest');
                         }}
                         className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Mở Sang Tab I Tinh Chỉnh</span>
+                        <span>Mở trên biểu đồ</span>
                       </button>
                       <button
                         type="button"
@@ -3046,7 +3004,7 @@ export default function QuantPage() {
                     <div className="flex items-center justify-between">
                       <h5 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
                         <ShieldCheck className="w-4 h-4 text-blue-600" />
-                        <span>Báo Cáo Kiểm Định Định Lượng &amp; Kết Luận Cho Tổ Hợp Này</span>
+                        <span>Kết quả kiểm định định lượng</span>
                       </h5>
                       <span className="text-xs font-bold text-blue-700 font-mono">
                         {selectedCell.cell.isTrendSig ? 'Welch p_trend < 0.05 (Đạt 95%)' : `p_trend = ${selectedCell.cell.trendPValue ?? selectedCell.cell.pValue}`}
@@ -3058,7 +3016,7 @@ export default function QuantPage() {
                         className="bg-white p-2.5 rounded-xl border border-gray-200 cursor-help"
                         title="Lợi nhuận mô hình sau phí 0.25%/vòng so với mua và nắm giữ cổ phiếu (Buy & Hold)."
                       >
-                        <div className="text-gray-500 text-[11px]">Lợi Nhuận Mô Hình</div>
+                        <div className="text-gray-500 text-[11px]">Lợi nhuận mô hình</div>
                         <div className={`text-base font-black font-mono ${selectedCell.cell.strategyReturn >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
                           {selectedCell.cell.strategyReturn >= 0 ? '+' : ''}{selectedCell.cell.strategyReturn}%
                         </div>
@@ -3073,12 +3031,12 @@ export default function QuantPage() {
                         className="bg-white p-2.5 rounded-xl border border-gray-200 cursor-help"
                         title="Kiểm định Welch t-test so sánh lợi nhuận ngày khi giữ cổ phiếu vs lúc đứng ngoài cầm tiền (p < 0.05 là đạt)."
                       >
-                        <div className="text-gray-500 text-[11px]">Kiểm Định Xu Hướng</div>
+                        <div className="text-gray-500 text-[11px]">Kiểm định xu hướng</div>
                         <div className="text-base font-black font-mono text-gray-900">
                           p = {selectedCell.cell.trendPValue ?? selectedCell.cell.pValue}
                         </div>
                         <div className={`text-[10px] font-semibold ${selectedCell.cell.isTrendSig ? 'text-emerald-600' : 'text-gray-500'}`}>
-                          Giữ {selectedCell.cell.trendMeanInPct ?? 0}% vs Ngoài {selectedCell.cell.trendMeanOutPct ?? 0}%/n
+                          Giữ {selectedCell.cell.trendMeanInPct ?? 0}% vs Ngoài {selectedCell.cell.trendMeanOutPct ?? 0}%/ngày
                         </div>
                       </div>
 
@@ -3097,24 +3055,55 @@ export default function QuantPage() {
 
                       <div
                         className="bg-white p-2.5 rounded-xl border border-gray-200 cursor-help"
-                        title="Tỷ lệ vòng lệnh có lãi và Hệ số lợi nhuận (Tổng lãi / Tổng lỗ)."
+                        title="Tỷ lệ phần trăm các vòng lệnh khép kín có lãi trên tổng số lệnh thực tế."
                       >
-                        <div className="text-gray-500 text-[11px]">Thống Kê Lệnh</div>
+                        <div className="text-gray-500 text-[11px]">Tỷ lệ thắng (Win Rate)</div>
                         <div className="text-base font-black font-mono text-gray-900">
-                          {selectedCell.cell.winRate}% ({selectedCell.cell.totalTrades} lệnh)
+                          {selectedCell.cell.winRate}%
                         </div>
                         <div className="text-[10px] text-gray-500">
-                          Profit Factor: <strong>{selectedCell.cell.profitFactor}</strong>
+                          Tổng số vòng lệnh: <strong>{selectedCell.cell.totalTrades} lệnh</strong>
                         </div>
                       </div>
                     </div>
+
+                    {selectedCell.cell.evalSessions !== undefined && (
+                      <div className="bg-white p-3 rounded-xl border border-gray-200 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="font-bold text-gray-800">
+                            Đánh giá phân loại theo phiên ({selectedCell.cell.evalSessions} phiên)
+                          </span>
+                          <span className="font-mono text-[10px] text-gray-500">
+                            TP {selectedCell.cell.tp} · FP {selectedCell.cell.fp} · TN {selectedCell.cell.tn} · FN {selectedCell.cell.fn}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+                          <div className="bg-slate-50 px-2.5 py-1.5 rounded-lg border border-gray-100 flex items-center justify-between">
+                            <span className="text-[11px] font-sans text-gray-500">Accuracy</span>
+                            <span className="font-bold text-gray-900">{selectedCell.cell.accuracy}%</span>
+                          </div>
+                          <div className="bg-slate-50 px-2.5 py-1.5 rounded-lg border border-gray-100 flex items-center justify-between">
+                            <span className="text-[11px] font-sans text-gray-500">Precision</span>
+                            <span className="font-bold text-gray-900">{selectedCell.cell.precision}%</span>
+                          </div>
+                          <div className="bg-slate-50 px-2.5 py-1.5 rounded-lg border border-gray-100 flex items-center justify-between">
+                            <span className="text-[11px] font-sans text-gray-500">Recall</span>
+                            <span className="font-bold text-gray-900">{selectedCell.cell.recall}%</span>
+                          </div>
+                          <div className="bg-slate-50 px-2.5 py-1.5 rounded-lg border border-gray-100 flex items-center justify-between">
+                            <span className="text-[11px] font-sans text-gray-500">F1-Score</span>
+                            <span className="font-bold text-gray-900">{selectedCell.cell.f1Score}%</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="bg-blue-50/80 border border-blue-200 rounded-xl p-3 text-xs text-blue-950">
                       <strong>Kết luận kiểm định: </strong>
                       {selectedCell.cell.verdict === 'top'
                         ? `Tổ hợp ${selectedCell.ticker} × ${selectedCell.cell.paramLabel} ĐẠT CHUẨN: Welch t-test xác nhận nắm giữ lãi hơn đứng ngoài rõ rệt (${selectedCell.cell.trendMeanInPct ?? 0}% vs ${selectedCell.cell.trendMeanOutPct ?? 0}%/phiên, p_trend = ${selectedCell.cell.trendPValue ?? selectedCell.cell.pValue} < 0.05), Lợi nhuận ${selectedCell.cell.strategyReturn >= 0 ? '+' : ''}${selectedCell.cell.strategyReturn}% và Sharpe ${selectedCell.cell.sharpeRatio} ≥ 0.4.`
                         : selectedCell.cell.verdict === 'ok'
-                        ? `Tổ hợp ${selectedCell.ticker} × ${selectedCell.cell.paramLabel} ở mức KHẢ QUAN: có dấu hiệu bắt nhịp hoặc lợi thế (p_trend = ${selectedCell.cell.trendPValue ?? selectedCell.cell.pValue}, p_alpha = ${selectedCell.cell.alphaPValue ?? 1}, Alpha ${selectedCell.cell.alpha >= 0 ? '+' : ''}${selectedCell.cell.alpha}%, Sharpe = ${selectedCell.cell.sharpeRatio}) nhưng chưa hội tụ đồng thời p_trend < 0.05 và Sharpe ≥ 0.4.`
+                        ? `Tổ hợp ${selectedCell.ticker} × ${selectedCell.cell.paramLabel} ở mức KHẢ QUAN: có dấu hiệu bắt nhịp hoặc lợi thế (p_trend = ${selectedCell.cell.trendPValue ?? selectedCell.cell.pValue}, Alpha ${selectedCell.cell.alpha >= 0 ? '+' : ''}${selectedCell.cell.alpha}%, Sharpe = ${selectedCell.cell.sharpeRatio}) nhưng chưa hội tụ đồng thời p_trend < 0.05 và Sharpe ≥ 0.4.`
                         : `Tổ hợp ${selectedCell.ticker} × ${selectedCell.cell.paramLabel} CHƯA ĐẠT: chưa chứng minh được lợi thế thống kê đủ mạnh (p_trend = ${selectedCell.cell.trendPValue ?? selectedCell.cell.pValue}, Lợi nhuận ${selectedCell.cell.strategyReturn}%). Khuyến nghị thử mô hình hoặc tham số khác cho ${selectedCell.ticker}.`}
                     </div>
                   </div>
@@ -3288,38 +3277,34 @@ export default function QuantPage() {
                 </div>
               </div>
             )}
+          </div>
+        )}
 
-            {/* II.2: SCREENER TABLE WITH DISTRIBUTION BAR, CLASSIFICATION & SORTING */}
-            {matrixSubTab === 'screener' && (
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
-                  <div>
-                    <h4 className="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-2">
-                      <span>Bảng Quét Tín Hiệu &amp; Phân Bố Thị Trường</span>
-                      <span className="font-mono px-2 py-0.5 rounded-lg bg-blue-100 text-blue-900 font-bold text-xs">
-                        {STRATEGIES_LIST.find((s) => s.id === screenerModelId)?.shortName || screenerModelId}
-                      </span>
-                      <span className="font-mono px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-xs">
-                        {screenerBasket} ({screenerData.length} Mã)
-                      </span>
-                      {screenerRange?.startDate && (
-                        <span className="font-mono px-2 py-0.5 rounded-lg bg-gray-100 text-gray-600 font-semibold text-[11px]">
-                          {screenerRange.startDate} ──► {screenerRange.endDate}
-                        </span>
-                      )}
-                    </h4>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Quét tín hiệu trên toàn bộ thị trường (tới ~1.120 mã HOSE + HNX), theo dõi phân bố tỷ lệ đoán đúng và sắp xếp theo Sharpe, lợi nhuận hoặc khối lượng.
-                    </p>
-                  </div>
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {/* TAB III: MARKET SIGNAL SCREENER & CONSENSUS                         */}
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {activeTab === 'screener' && (
+          <div className="space-y-5">
+            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h4 className="text-sm font-bold text-gray-900">
+                    Quét tín hiệu thị trường
+                  </h4>
+                  {screenerRange?.startDate && (
+                    <span className="font-mono px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 font-medium text-[11px]">
+                      {screenerRange.startDate} → {screenerRange.endDate}
+                    </span>
+                  )}
+                </div>
                   <button
                     type="button"
                     onClick={() => triggerScreener(screenerModelId, screenerBasket, screenerTimeframe)}
                     disabled={screenerLoading}
-                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5 shrink-0"
+                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>{screenerLoading ? 'Đang quét...' : `Quét Lại (${screenerBasket})`}</span>
+                    <span>{screenerLoading ? 'Đang quét...' : `Quét lại (${screenerBasket})`}</span>
                   </button>
                 </div>
 
@@ -3327,9 +3312,9 @@ export default function QuantPage() {
                 <div className="bg-gray-50/80 p-3.5 rounded-2xl border border-gray-200 space-y-2.5">
                   <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      {/* 1. Model Dropdown */}
+                      {/* Model Dropdown */}
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-bold text-gray-500 uppercase">1. Mô hình:</span>
+                        <span className="text-[11px] font-bold text-gray-500 uppercase">Mô hình:</span>
                         <select
                           value={screenerModelId}
                           onChange={(e) => {
@@ -3338,21 +3323,21 @@ export default function QuantPage() {
                           }}
                           className="px-2.5 py-1.5 text-xs bg-white border border-gray-200 rounded-xl font-bold text-gray-800 focus:outline-none focus:border-blue-500"
                         >
-                          <optgroup label="Nhóm Phi Tuyến &amp; Khối Lượng">
-                            <option value="mfi_nonlinear">MFI Dòng Tiền × Nén Biến Động</option>
-                            <option value="vwap_keltner_breakout">VWAP × Keltner Breakout</option>
+                          <optgroup label="Nhóm Dòng Tiền &amp; Thích Nghi">
+                            <option value="mfi_nonlinear">MFI × Nén biến động</option>
+                            <option value="vwap_keltner_breakout">VWAP × Keltner</option>
                           </optgroup>
                           <optgroup label="Nhóm Kinh Điển">
                             <option value="ma_cross">MA Crossover (5/20)</option>
-                            <option value="rsi_pullback">RSI(14) Đảo Chiều</option>
+                            <option value="rsi_pullback">RSI(14) Đảo chiều</option>
                             <option value="bollinger_bands">Bollinger Bands</option>
                           </optgroup>
                         </select>
                       </div>
 
-                      {/* 2. Scope Dropdown */}
+                      {/* Scope Dropdown */}
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-bold text-gray-500 uppercase">2. Phạm vi:</span>
+                        <span className="text-[11px] font-bold text-gray-500 uppercase">Phạm vi:</span>
                         <select
                           value={screenerBasket}
                           onChange={(e) => {
@@ -3392,8 +3377,8 @@ export default function QuantPage() {
                               triggerScreener(screenerModelId, customScreenerInput.trim(), screenerTimeframe);
                             }
                           }}
-                          placeholder="Hoặc mã: HPG, FPT..."
-                          className="w-36 px-2.5 py-1.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 font-mono font-bold"
+                          placeholder="VD: HPG, FPT"
+                          className="w-32 px-2.5 py-1.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 font-mono font-bold"
                         />
                         {customScreenerInput.trim() && (
                           <button
@@ -3410,9 +3395,9 @@ export default function QuantPage() {
                       </div>
                     </div>
 
-                    {/* 3. Timeframe Selector */}
+                    {/* Timeframe Selector */}
                     <div className="flex items-center gap-1.5 shrink-0 self-start xl:self-auto">
-                      <span className="text-[11px] font-bold text-gray-500 uppercase">3. Kỳ:</span>
+                      <span className="text-[11px] font-bold text-gray-500 uppercase">Kỳ:</span>
                       <div className="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-gray-200 text-xs font-semibold">
                         {[
                           { id: '6m', label: '6 Tháng' },
@@ -3546,24 +3531,11 @@ export default function QuantPage() {
 
                   return (
                     <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-gray-800 uppercase tracking-wider">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs font-bold text-gray-800 uppercase tracking-wider">
                           <BarChart2 className="w-4 h-4 text-blue-600" />
-                          <span>Phân Bổ Mức Độ Kiểm Định Mô Hình ({total} Mã)</span>
+                          <span>Phân bổ kiểm định ({total} mã)</span>
                         </div>
-                        {total > 0 && (
-                          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                            <span className="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700 font-semibold">
-                              Đạt chuẩn: <strong>{topCount}/{total} ({pct(topCount)}%)</strong>
-                            </span>
-                            <span className="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-700 font-semibold">
-                              Khả quan: <strong>{okCount}/{total}</strong>
-                            </span>
-                            <span className="px-2 py-0.5 rounded-full bg-white border border-rose-200 text-rose-700 font-semibold">
-                              Chưa đạt: <strong>{poorCount}/{total}</strong>
-                            </span>
-                          </div>
-                        )}
                       </div>
 
                       {/* Stacked Horizontal Validation Tier Distribution Bar */}
@@ -3767,11 +3739,11 @@ export default function QuantPage() {
                         <option value="sharpeRatio">Chỉ số Sharpe</option>
                         <option value="consensusScore">Đồng thuận 5 mô hình</option>
                         <option value="trendPValue">Kiểm định (p_trend)</option>
+                        <option value="precision">Precision (Chuẩn phiên giữ)</option>
                         <option value="returnPct">Lợi nhuận Mô hình (%)</option>
-                        <option value="alpha">Alpha vs Buy &amp; Hold (%)</option>
-                        <option value="winRate">Tỷ lệ đoán đúng (Win Rate)</option>
+                        <option value="winRate">Tỷ lệ thắng (Win Rate)</option>
                         <option value="volumeRatio">Đột biến Khối lượng (Vol/MA20)</option>
-                        <option value="maxDrawdown">Max Drawdown (%)</option>
+                        <option value="maxDrawdown">Sụt vốn tối đa (MDD)</option>
                         <option value="ticker">Mã Cổ Phiếu (A-Z)</option>
                       </select>
                       <button
@@ -3843,6 +3815,16 @@ export default function QuantPage() {
                         </th>
                         <th
                           onClick={() => {
+                            if (screenerSortBy === 'precision') setScreenerSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
+                            else { setScreenerSortBy('precision'); setScreenerSortDir('desc'); }
+                          }}
+                          className="py-3 px-2 text-right cursor-pointer hover:bg-gray-100 whitespace-nowrap"
+                          title="Precision = TP / (TP + FP): Tỷ lệ % phiên giá tăng trong tổng số phiên mô hình nắm giữ cổ phiếu. Di chuột vào từng ô để xem thêm Accuracy, Recall, F1."
+                        >
+                          Precision {screenerSortBy === 'precision' ? (screenerSortDir === 'desc' ? '↓' : '↑') : ''}
+                        </th>
+                        <th
+                          onClick={() => {
                             if (screenerSortBy === 'volumeRatio') setScreenerSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
                             else { setScreenerSortBy('volumeRatio'); setScreenerSortDir('desc'); }
                           }}
@@ -3857,19 +3839,9 @@ export default function QuantPage() {
                             else { setScreenerSortBy('returnPct'); setScreenerSortDir('desc'); }
                           }}
                           className="py-3 px-2 text-right cursor-pointer hover:bg-gray-100"
-                          title="Tổng tỷ suất sinh lời lũy kế của mô hình trong kỳ tính (đã trừ 0.25% phí/trượt giá mỗi vòng lệnh)."
+                          title="Tổng tỷ suất sinh lời lũy kế của mô hình trong kỳ tính (đã trừ 0.25% phí/trượt giá mỗi vòng lệnh). Di chuột vào số để xem đối chiếu Mua & Giữ."
                         >
                           Lợi Nhuận {screenerSortBy === 'returnPct' ? (screenerSortDir === 'desc' ? '↓' : '↑') : ''}
-                        </th>
-                        <th
-                          onClick={() => {
-                            if (screenerSortBy === 'alpha') setScreenerSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
-                            else { setScreenerSortBy('alpha'); setScreenerSortDir('desc'); }
-                          }}
-                          className="py-3 px-2 text-right cursor-pointer hover:bg-gray-100"
-                          title="Chênh lệch sinh lời của mô hình so với Mua & Nắm giữ (Buy & Hold). Dương (+) chứng tỏ mô hình hiệu quả hơn giữ thụ động."
-                        >
-                          Alpha {screenerSortBy === 'alpha' ? (screenerSortDir === 'desc' ? '↓' : '↑') : ''}
                         </th>
                         <th
                           onClick={() => {
@@ -3887,7 +3859,7 @@ export default function QuantPage() {
                             else { setScreenerSortBy('winRate'); setScreenerSortDir('desc'); }
                           }}
                           className="py-3 px-2 text-right cursor-pointer hover:bg-gray-100"
-                          title="Tỷ lệ % số vòng giao dịch khép kín có lợi nhuận dương (> 0%)."
+                          title="Tỷ lệ % số vòng giao dịch khép kín có lãi kèm tổng số vòng lệnh."
                         >
                           Win Rate {screenerSortBy === 'winRate' ? (screenerSortDir === 'desc' ? '↓' : '↑') : ''}
                         </th>
@@ -3915,7 +3887,7 @@ export default function QuantPage() {
                                 <span className="text-[10px] px-1.5 py-0.2 rounded bg-gray-100 text-gray-600 font-bold">{item.exchange || 'HOSE'}</span>
                               </div>
                               <div
-                                className="text-[11px] text-gray-600 truncate max-w-[230px]"
+                                className="text-[11px] text-gray-600 truncate max-w-[180px]"
                                 title={`${item.companyName || item.ticker}${item.industry ? ` · Ngành: ${item.industry}` : ''}`}
                               >
                                 {item.companyName || item.ticker}
@@ -3942,7 +3914,7 @@ export default function QuantPage() {
                             <td className="py-2.5 px-2.5">
                               <div
                                 className="cursor-help"
-                                title={`Welch Trend t-test: Giữ ${Number(item.trendMeanInPct ?? 0).toFixed(3)}%/ngày vs Ngoài ${Number(item.trendMeanOutPct ?? 0).toFixed(3)}%/ngày · Alpha p=${Number(item.alphaPValue ?? 1).toFixed(3)}`}
+                                title={`Welch Trend t-test: Giữ ${Number(item.trendMeanInPct ?? 0).toFixed(3)}%/ngày vs Ngoài ${Number(item.trendMeanOutPct ?? 0).toFixed(3)}%/ngày`}
                               >
                                 <span className={`px-2 py-0.5 rounded border font-bold text-[11px] inline-block ${vBadgeCls}`}>
                                   {vLbl}
@@ -3951,6 +3923,25 @@ export default function QuantPage() {
                                   p={Number(item.trendPValue ?? 1).toFixed(3)}
                                 </div>
                               </div>
+                            </td>
+                            <td className="py-2.5 px-2 text-right font-mono whitespace-nowrap">
+                              {((item.tp ?? 0) + (item.fp ?? 0)) > 0 ? (
+                                <span
+                                  className={`font-bold cursor-help ${
+                                    (item.precision ?? 0) >= 50 ? 'text-emerald-700' : 'text-gray-700'
+                                  }`}
+                                  title={`Precision: ${item.precision ?? 0}% · Accuracy: ${item.accuracy ?? 0}% · Recall: ${item.recall ?? 0}% · F1-Score: ${item.f1Score ?? 0}% | TP ${item.tp ?? 0} · FP ${item.fp ?? 0} · TN ${item.tn ?? 0} · FN ${item.fn ?? 0} (${item.evalSessions ?? 0} phiên)`}
+                                >
+                                  {item.precision ?? 0}%
+                                </span>
+                              ) : (
+                                <span
+                                  className="text-gray-400 cursor-help"
+                                  title={`Chưa có phiên nắm giữ cổ phiếu trong kỳ này (Accuracy: ${item.accuracy ?? 0}%)`}
+                                >
+                                  —
+                                </span>
+                              )}
                             </td>
                             <td className="py-2.5 px-2 text-right font-mono">
                               <span
@@ -3965,14 +3956,17 @@ export default function QuantPage() {
                                 {item.volumeRatio ?? 1}x
                               </span>
                             </td>
-                            <td className={`py-2.5 px-2 text-right font-mono font-bold ${item.returnPct >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                            <td
+                              className={`py-2.5 px-2 text-right font-mono font-bold cursor-help ${item.returnPct >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}
+                              title={`Mua & Giữ (B&H): ${(item.benchmarkPct ?? 0) >= 0 ? '+' : ''}${item.benchmarkPct ?? 0}% · Alpha: ${(item.alpha ?? 0) >= 0 ? '+' : ''}${item.alpha ?? 0}% · MDD: -${item.maxDrawdown ?? 0}%`}
+                            >
                               {item.returnPct >= 0 ? '+' : ''}{item.returnPct}%
                             </td>
-                            <td className={`py-2.5 px-2 text-right font-mono font-bold ${(item.alpha ?? 0) >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
-                              {(item.alpha ?? 0) >= 0 ? '+' : ''}{item.alpha ?? 0}%
-                            </td>
                             <td className="py-2.5 px-2 text-right font-mono font-bold text-gray-900">{item.sharpeRatio}</td>
-                            <td className="py-2.5 px-2 text-right font-mono font-bold text-gray-800">{item.winRate}%</td>
+                            <td className="py-2.5 px-2 text-right font-mono">
+                              <div className="font-bold text-gray-800">{item.winRate}%</div>
+                              <div className="text-[10px] text-gray-400">{item.totalTrades ?? 0} lệnh</div>
+                            </td>
                             <td className="py-2.5 px-2 text-center">
                               <button
                                 type="button"
@@ -3982,11 +3976,11 @@ export default function QuantPage() {
                                   setSelectedStrategyId(screenerModelId);
                                   setModelParams(defParams);
                                   triggerBacktest(item.ticker, screenerModelId, defParams);
-                                  setActiveTab('backtest');
+                                  handleSelectQuantTab('backtest');
                                 }}
-                                className="px-2.5 py-1 text-xs font-bold text-blue-600 hover:text-white bg-blue-50 hover:bg-blue-600 rounded-lg transition-colors border border-blue-200"
+                                className="px-2.5 py-1 text-xs font-bold text-blue-600 hover:text-white bg-blue-50 hover:bg-blue-600 rounded-lg transition-colors border border-blue-200 whitespace-nowrap"
                               >
-                                Xem Đồ Thị
+                                Biểu đồ
                               </button>
                             </td>
                           </tr>
@@ -4026,35 +4020,14 @@ export default function QuantPage() {
                   </div>
                 )}
               </div>
-            )}
           </div>
         )}
 
         {/* ═══════════════════════════════════════════════════════════════════ */}
-        {/* PILLAR III: MACRO & COMMODITY IMPACT (OIL, GOLD <-> STOCKS)         */}
+        {/* TAB IV: MACRO & COMMODITY IMPACT (OIL, GOLD <-> STOCKS)             */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTab === 'macro' && (
           <div className="space-y-6">
-            {/* Dynamic AI Guide for Pillar III */}
-            <div className="flex items-start gap-2.5 text-xs bg-amber-50/70 border border-amber-200/60 rounded-xl p-3 text-amber-900">
-              <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold">
-                  Hướng dẫn Phân tích Độ nhạy cảm Vĩ mô ({macroTicker} vs {macroData?.macroName || macroSymbol}):{' '}
-                </span>
-                <span>
-                  Hệ số Beta (β ={' '}
-                  {macroData?.statistics?.beta !== undefined
-                    ? (macroData.statistics.beta >= 0 ? `+` : '') + Number(macroData.statistics.beta).toFixed(3)
-                    : '...'}
-                  ) đo độ co giãn giá (khi giá thế giới biến động 10%, cổ phiếu {macroTicker} có biến động lý thuyết tương ứng{' '}
-                  {macroData?.statistics?.beta !== undefined
-                    ? `${(Number(macroData.statistics.beta) * 10).toFixed(1)}%`
-                    : '...'}
-                  ). Hệ số tương quan r ({macroData?.statistics?.priceCorrelation !== undefined ? Number(macroData.statistics.priceCorrelation).toFixed(2) : '...'}) và Độ trễ Lag giúp bạn nhận biết thời điểm dòng tiền trong nước bắt sóng theo tin tức quốc tế (phản ứng cùng phiên T+0 hay trễ T+1, T+2).
-                </span>
-              </div>
-            </div>
 
             <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -4308,9 +4281,6 @@ export default function QuantPage() {
                     <h3 className="text-sm font-bold text-gray-900">
                       Biểu Đồ Độ Trễ Phản Ứng: {macroTicker} vs {macroData.macroName} ({macroData.startDate} ──► {macroData.endDate})
                     </h3>
-                    <p className="text-xs text-gray-500">
-                      Cột nào cao nhất thể hiện số ngày cổ phiếu {macroTicker} đi sau (hoặc đi trước) tài sản quốc tế {macroData.macroName} (từ -5 đến +5 phiên).
-                    </p>
                   </div>
                   <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                     ★ Độ trễ phản ứng tối ưu: {macroData.statistics?.optimalLag === 0 ? 'Cùng phiên' : `Sau +${macroData.statistics?.optimalLag} phiên`}
@@ -4352,9 +4322,6 @@ export default function QuantPage() {
                     <h3 className="text-sm font-bold text-gray-900">
                       Đồ Thị Tương Quan Lăn 60 Phiên: {macroTicker} vs {macroData.macroName} ({macroData.startDate} ──► {macroData.endDate})
                     </h3>
-                    <p className="text-xs text-gray-500">
-                      Cho thấy mức độ gắn kết giữa 2 tài sản biến thiên thế nào theo thời gian (có lúc bám sát, có lúc tách rời).
-                    </p>
                   </div>
                 </div>
 
@@ -4380,15 +4347,9 @@ export default function QuantPage() {
                   <div>
                     <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
                       <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
-                      <span>Mô Phỏng Cú Sốc Giá Vĩ Mô & Kiểm Định Phản Ứng (Shock Event Simulator)</span>
+                      <span>Mô Phỏng Cú Sốc Giá Vĩ Mô &amp; Kiểm Định Phản Ứng</span>
                     </h3>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Kiểm tra khi <strong className="text-gray-800">{macroData.macroName}</strong> biến động đột ngột (do địa chính trị, OPEC, Fed...), cổ phiếu <strong className="text-blue-600">{macroTicker}</strong> thường phản ứng thế nào trong lịch sử?
-                    </p>
                   </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 bg-amber-50 text-amber-800 rounded-xl border border-amber-200 self-start sm:self-auto">
-                    Mô hình Beta + Thống Kê Sự Kiện Lịch Sử
-                  </span>
                 </div>
 
                 {/* Preset Tier Buttons & Custom Slider */}
@@ -4644,9 +4605,6 @@ export default function QuantPage() {
                       </span>
                     )}
                   </h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Quét toàn bộ cổ phiếu thị trường theo khung thời gian đang chọn để lọc ra Top mã hưởng lợi mạnh nhất (Beta dương) và Top mã chịu tác động nghịch (Beta âm).
-                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -4930,6 +4888,11 @@ export default function QuantPage() {
           </div>
         )}
       </main>
+
+      <footer className="max-w-7xl mx-auto px-4 mt-12 pt-5 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+        <span>Stock Discovery · Phân tích định lượng &amp; kiểm định chiến lược chứng khoán Việt Nam</span>
+        <span>Kết quả quá khứ không đảm bảo lợi nhuận tương lai</span>
+      </footer>
     </div>
   );
 }

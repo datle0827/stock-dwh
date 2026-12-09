@@ -1,0 +1,156 @@
+% ==============================================================================
+% chapters/chuong5.tex - Chương 5: Kết quả thực nghiệm và Đánh giá
+% ==============================================================================
+\chapter{KẾT QUẢ THỰC NGHIỆM VÀ ĐÁNH GIÁ}
+\label{ch:chuong5}
+
+\section{Kết quả xây dựng kho dữ liệu Lakehouse (Thống kê thực tế)}
+
+Toàn bộ kết quả kiểm kê dưới đây được truy vấn trực tiếp từ hệ thống Delta Lakehouse tại \code{data/lakehouse/} thông qua DuckDB In-Memory (\code{get\_lakehouse\_con(in\_memory=True)}). Tổng dung lượng tầng Gold trên đĩa đạt \textbf{633,43 MB} (bên cạnh kho đơn khối \code{vn30.duckdb} \textbf{6.663,01 MB}). Bảng~\ref{tab:lakehouse_stats} liệt kê quy mô chi tiết của toàn bộ 34 bảng Delta Lake đang vận hành.
+
+\begin{longtable}{@{}p{0.6cm}p{4.0cm}rp{4.0cm}rp{3.8cm}@{}}
+  \caption{Thống kê số lượng bản ghi thực tế trên 15 bảng Silver và 19 bảng Gold Delta Lake} \label{tab:lakehouse_stats} \\
+  \toprule
+  \textbf{TT} & \textbf{Bảng Silver} & \textbf{Số dòng} & \textbf{Bảng Gold} & \textbf{Số dòng} & \textbf{Phạm vi dữ liệu} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{TT} & \textbf{Bảng Silver} & \textbf{Số dòng} & \textbf{Bảng Gold} & \textbf{Số dòng} & \textbf{Phạm vi dữ liệu} \\
+  \midrule
+  \endhead
+  1 & \code{stg\_financial\_reports} & 7.504.095 & \code{fact\_financial\_reports} & 7.504.095 & Năm 1990--2026 (708 mã) \\
+  2 & \code{stg\_stock\_price} & 2.565.430 & \code{fact\_stock\_price} & 2.565.430 & 28/07/2000--02/12/2026 (1.122 mã) \\
+  3 & \code{stg\_foreign\_trading} & 1.929.605 & \code{fact\_foreign\_trading} & 1.929.605 & 05/01/2015--02/12/2026 (1.068 mã) \\
+  4 & \code{stg\_documents} & 223.489 & \code{fact\_documents} & 223.489 & 9 loại tài liệu công bố \\
+  5 & \code{stg\_news} & 183.117 & \code{fact\_news} & 183.117 & CafeF 181.454; VnExp 1.492; VS 171 \\
+  6 & \code{stg\_bridge\_news\_ticker} & 130.682 & \code{bridge\_news\_ticker} & 130.682 & Liên kết bài báo $\leftrightarrow$ mã \\
+  7 & \code{stg\_market\_index} & 21.917 & \code{fact\_market\_index} & 21.917 & 5 chỉ số (từ 05/01/2004) \\
+  8 & \code{stg\_corporate\_events} & 21.417 & \code{fact\_corporate\_events} & 21.417 & Cổ tức, ĐHĐCĐ, phát hành \\
+  9 & \code{stg\_global\_macro} & 13.886 & \code{fact\_global\_macro} & 13.886 & 13 tài sản quốc tế (2021--2026) \\
+  10 & \code{stg\_dividends} & 2.897 & \code{fact\_dividends} & 2.897 & Cổ tức tiền mặt \& CP theo năm \\
+  11 & \code{stg\_exchange\_rate} & 1.860 & \code{fact\_exchange\_rate} & 1.860 & 20 ngoại tệ VCB (09--12/2026) \\
+  12 & \code{stg\_company} & 1.122 & \code{dim\_company} & 1.122 & 769 HOSE, 353 HNX (30 VN30, 29 HNX30) \\
+  13 & \code{stg\_financial\_indicators} & 729 & \code{dim\_financial\_indicators} & 729 & 36 chỉ số tài chính/định giá \\
+  14 & \code{stg\_interest\_rate} & 143 & \code{fact\_interest\_rate} & 143 & SBV \& VCB (10--12/2026) \\
+  15 & \code{stg\_vietnam\_macro} & 90 & \code{fact\_vietnam\_macro} & 90 & 3 chỉ số WB (1996--2025) \\
+  16 & --- & --- & \code{fact\_financial\_summary} & 45.103 & Tổng hợp 8 chỉ tiêu BCTC \\
+  17 & --- & --- & \code{dim\_date} & 13.515 & Lịch giao dịch 2000--2036 \\
+  18 & --- & --- & \code{dim\_profile} & 729 & Hồ sơ JSON doanh nghiệp \\
+  19 & --- & --- & \code{dim\_source} & 8 & 8 nguồn dữ liệu chuẩn hóa \\
+  \midrule
+  \textbf{Tổng} & \textbf{15 bảng Silver} & \textbf{12.600.479} & \textbf{19 bảng Gold} & \textbf{12.659.834} & \textbf{Truy vấn Zero-Lock ổn định} \\
+  \bottomrule
+\end{longtable}
+
+\section{Kết quả kiểm thử tự động tính toàn vẹn và chất lượng dữ liệu}
+
+Kết quả thực thi bộ kiểm thử trực tiếp trên kho dữ liệu:
+\begin{itemize}
+  \item \textbf{\code{python src/scripts/verify\_lakehouse.py}:} Xác nhận đủ 15 bảng Delta Silver và 19 bảng Delta Gold đều có nhật ký \code{\_delta\_log} hợp lệ; truy vấn đối soát mẫu bằng DuckDB In-Memory thành công (\code{dim\_company} = 1.122, \code{fact\_stock\_price} = 2.565.430, \code{fact\_foreign\_trading} = 1.929.605, \code{stg\_news} = 183.117).
+  \item \textbf{\code{python src/tests/run\_all\_tests.py}:} Đạt \textbf{ALL UNIT AND QUALITY TESTS PASSED!}, gồm:
+  \begin{enumerate}
+    \item \code{test\_ddl\_runs()} (\code{test\_schema.py}): \textbf{PASSED} --- thực thi hợp lệ toàn bộ SQL DDL trên DuckDB \code{:memory:}.
+    \item \code{test\_staging\_quality()} (\code{test\_staging\_quality.py}): \textbf{PASSED} toàn bộ 7 chốt kiểm tra: \code{0} nến giá sai ràng buộc OHLC hoặc giá $\le 0$; \code{0} doanh nghiệp thiếu tên hoặc sai sàn ngoài \code{(HOSE, HNX, UPCOM)}; \code{stg\_documents > 200.000} với \code{0} bản ghi thiếu \code{doc\_type/doc\_id}; \code{0} bài báo thiếu nguồn/danh mục hoặc sai chuẩn \code{raw\_file\_path}; bộ lọc nhiễu khử dương tính giả đảm bảo \code{COUNT(*) WHERE ticker = 'CEO' < 1000}; đạt chuẩn quy mô \code{dim\_company} và hai bảng vĩ mô.
+  \end{enumerate}
+\end{itemize}
+
+\section{Thực nghiệm 1: Đối đầu 15 biến thể chiến lược trên rổ VN30 (2020--2026)}
+
+Thực nghiệm gọi hàm \code{run\_batch\_matrix(basket="VN30", start\_date="2020-01-01")} đánh giá đồng thời \textbf{450 tổ hợp} (30 mã VN30 $\times$ 15 bộ tham số, tính đầy đủ chi phí ma sát 0,40\% khứ hồi). Bảng~\ref{tab:vn30_matrix} trình bày toàn bộ kết quả định lượng thu được.
+
+\begin{longtable}{@{}p{1.9cm}p{3.0cm}p{2.9cm}rrrrrr@{}}
+  \caption{Kết quả thực nghiệm 15 biến thể chiến lược trên toàn rổ VN30 (2020--2026)} \label{tab:vn30_matrix} \\
+  \toprule
+  \textbf{Biến thể} & \textbf{Mô hình} & \textbf{Cấu hình} & \textbf{LN TB} & \textbf{Sharpe} & \textbf{Win (\%)} & \textbf{MDD (\%)} & \textbf{$p_{\text{trend}}<0{,}05$} & \textbf{Thắng B\&H} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Biến thể} & \textbf{Mô hình} & \textbf{Cấu hình} & \textbf{LN TB} & \textbf{Sharpe} & \textbf{Win (\%)} & \textbf{MDD (\%)} & \textbf{$p_{\text{trend}}<0{,}05$} & \textbf{Thắng B\&H} \\
+  \midrule
+  \endhead
+  \code{mfi\_10} & \code{mfi\_nonlinear} & MFI(10, 35/76) & \textbf{+29,56\%} & -0,09 & \textbf{61,0\%} & 31,14\% & 10,0\% & \textbf{26,7\%} \\
+  \code{bb\_20\_25} & \code{bollinger\_bands} & BB(20, 2.5$\sigma$) & +26,87\% & -0,10 & 50,5\% & 32,37\% & \textbf{13,3\%} & 23,3\% \\
+  \code{ma\_10\_50} & \code{ma\_cross} & MA(10/50) & \textbf{+34,07\%} & \textbf{-0,03} & 38,8\% & 37,70\% & 3,3\% & 23,3\% \\
+  \code{ma\_5\_20} & \code{ma\_cross} & MA(5/20) & +23,45\% & -0,08 & 38,0\% & 40,43\% & 0,0\% & 23,3\% \\
+  \code{mfi\_20} & \code{mfi\_nonlinear} & MFI(20, 30/82) & +14,94\% & -0,28 & 47,9\% & 28,37\% & 10,0\% & \textbf{26,7\%} \\
+  \code{mfi\_14} & \code{mfi\_nonlinear} & MFI(14, 32/78) & +11,33\% & -0,24 & 51,6\% & 32,64\% & 6,7\% & 23,3\% \\
+  \code{rsi\_21} & \code{rsi\_pullback} & RSI(21, 35/65) & +8,93\% & -0,23 & 54,6\% & 38,14\% & 3,3\% & 16,7\% \\
+  \code{bb\_20\_20} & \code{bollinger\_bands} & BB(20, 2.0$\sigma$) & +6,49\% & -0,18 & 50,0\% & 40,98\% & 0,0\% & 16,7\% \\
+  \code{rsi\_14} & \code{rsi\_pullback} & RSI(14, 30/70) & +5,42\% & -0,24 & 51,5\% & 37,89\% & 0,0\% & 16,7\% \\
+  \code{bb\_14\_15} & \code{bollinger\_bands} & BB(14, 1.5$\sigma$) & +4,63\% & -0,24 & 55,2\% & 45,90\% & 6,7\% & 20,0\% \\
+  \code{ma\_20\_100} & \code{ma\_cross} & MA(20/100) & +3,60\% & -0,25 & 31,3\% & 40,36\% & 0,0\% & 10,0\% \\
+  \code{vwap\_std} & \code{vwap\_keltner} & VWAP(20, 0.8ATR) & +0,04\% & -0,51 & 52,5\% & 26,54\% & 0,0\% & 13,3\% \\
+  \code{vwap\_wide} & \code{vwap\_keltner} & VWAP(30, 1.1ATR) & -1,80\% & -0,63 & 45,8\% & \textbf{24,18\%} & 3,3\% & 13,3\% \\
+  \code{vwap\_fast} & \code{vwap\_keltner} & VWAP(14, 0.5ATR) & -10,30\% & -0,56 & 55,5\% & 34,16\% & 0,0\% & 16,7\% \\
+  \code{rsi\_7} & \code{rsi\_pullback} & RSI(7, 25/75) & -15,48\% & -0,42 & 59,4\% & 45,10\% & 3,3\% & 10,0\% \\
+  \bottomrule
+\end{longtable}
+
+\textbf{Phân tích kết quả thực nghiệm:}
+\begin{enumerate}
+  \item \textbf{Bằng chứng định lượng về rủi ro Overfitting:} Trên tổng số \textbf{450 phép thử}, chỉ \textbf{4,0\% (18/450)} đạt ý nghĩa thống kê về khả năng chọn thời điểm ($p_{\text{trend}} < 0{,}05$ theo Welch's $t$-test) và chỉ \textbf{0,2\% (1/450)} chứng minh được Alpha vượt trội có ý nghĩa thống kê ($p_{\text{alpha}} < 0{,}05$) trước Buy \& Hold. Điều này khẳng định: nếu thiếu bộ lọc thống kê, nhà đầu tư rất dễ bị đánh lừa bởi mức lãi danh nghĩa trung bình (như $+34{,}07\%$ của \code{MA(10/50)} dù $p_{\text{trend}}<0{,}05$ chỉ đạt 3,3\%).
+  \item \textbf{Ưu thế của trường phái Phi tuyến Khối lượng \& Trailing Stop:} Tỷ lệ đạt kiểm định Welch trung bình của nhóm \textbf{Phi tuyến (\code{MFI} + \code{VWAP}) đạt 5,0\%}, cao hơn nhóm \textbf{Đảo chiều (4,4\%)} và vượt xa nhóm \textbf{Bám xu hướng (1,1\%)}. Đặc biệt, cơ chế Trailing Stop ở \code{vwap\_wide} giữ mức sụt giảm vốn tối đa trung bình thấp nhất toàn bảng (\textbf{24,18\%}).
+  \item \textbf{Nghiên cứu điển hình cổ phiếu \code{MWG} với \code{MFI(10, 35/76)}:} Trong giai đoạn 2020--2026, chiến lược đạt lợi nhuận \textbf{+138,75\%} (so với Buy \& Hold \textbf{+89,05\%}), giảm gần một nửa rủi ro sụt giảm tối đa (\textbf{MDD 28,88\%} so với \textbf{55,47\%}), đạt CAGR 13,44\%/năm, Sharpe 0,53, Sortino 0,82, Profit Factor 1,95 trên 37 lệnh (Win Rate 62,2\%). Quan trọng nhất, chiến lược \textbf{vượt qua kiểm định Welch} với $t = 2{,}21$, $p_{\text{trend}} = 0{,}0137 < 0{,}05$ (lợi suất ngày trung bình khi nắm giữ $+0{,}261\%$ trên 430 phiên so với $-0{,}004\%$ trên 1.294 phiên đứng ngoài; chênh lệch quy năm $+66{,}38\%$) và $t$-test theo lệnh đạt $t = 2{,}24$ ($p = 0{,}0315$).
+\end{enumerate}
+
+\section{Thực nghiệm 2: Đánh giá tính bền vững qua 4 chu kỳ kinh tế (Case Study FPT)}
+
+Thử nghiệm hàm \code{run\_cycle\_backtest} trên cổ phiếu \textbf{FPT} từ 2020 đến 2026 qua 4 giai đoạn thị trường riêng biệt (Bảng~\ref{tab:fpt_cycles}) cho thấy rõ sự đánh đổi giữa bám sóng tăng và phòng thủ sụt giảm:
+
+\begin{table}[H]
+  \centering
+  \caption{Hiệu suất các chiến lược trên cổ phiếu FPT qua 4 chu kỳ kinh tế (2020--2026)}
+  \label{tab:fpt_cycles}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{4.3cm}p{3.0cm}rrrrr@{}}
+    \toprule
+    \textbf{Chu kỳ thị trường} & \textbf{Chiến lược} & \textbf{LN Mô hình} & \textbf{Buy \& Hold} & \textbf{Sharpe} & \textbf{MDD} & \textbf{Lệnh / Win} \\
+    \midrule
+    \multirow{3}{*}{\makecell[l]{\textbf{c1: Uptrend Sóng Thần}\\(2020--2021)}}
+      & \code{ma\_cross} & \textbf{+41,14\%} & +122,91\% & 0,78 & 11,53\% & 13 / 53,8\% \\
+      & \code{mfi\_nonlinear} & -8,31\% & +122,91\% & -2,26 & 8,31\% & 1 / 0,0\% \\
+      & \code{vwap\_keltner} & +15,51\% & +122,91\% & 0,34 & \textbf{6,19\%} & 8 / 62,5\% \\
+    \midrule
+    \multirow{3}{*}{\makecell[l]{\textbf{c2: Downtrend Khốc Liệt}\\(2022)}}
+      & \code{ma\_cross} & \textbf{+12,19\%} & +0,75\% & \textbf{0,47} & 11,67\% & 7 / 57,1\% \\
+      & \code{mfi\_nonlinear} & +0,91\% & +0,75\% & -0,24 & 12,23\% & 4 / 50,0\% \\
+      & \code{vwap\_keltner} & +3,18\% & +0,75\% & -0,43 & \textbf{1,79\%} & 4 / 50,0\% \\
+    \midrule
+    \multirow{3}{*}{\makecell[l]{\textbf{c3: Phục Hồi \& Tích Lũy}\\(2023--2024)}}
+      & \code{ma\_cross} & \textbf{+71,22\%} & +161,58\% & \textbf{1,59} & 11,72\% & 12 / 66,7\% \\
+      & \code{mfi\_nonlinear} & +27,29\% & +161,58\% & 0,83 & \textbf{6,55\%} & 4 / 100,0\% \\
+      & \code{vwap\_keltner} & -4,29\% & +161,58\% & -0,91 & 10,99\% & 13 / 46,2\% \\
+    \midrule
+    \multirow{3}{*}{\makecell[l]{\textbf{c4: Chu Kỳ Mới}\\(2025--2026)}}
+      & \code{ma\_cross} & \textbf{-23,40\%} & -61,22\% & -1,08 & \textbf{31,50\%} & 11 / 36,4\% \\
+      & \code{mfi\_nonlinear} & -39,72\% & -61,22\% & -1,64 & 42,15\% & 15 / 40,0\% \\
+      & \code{vwap\_keltner} & -34,93\% & -61,22\% & -2,62 & 34,93\% & 12 / 16,7\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Trong giai đoạn giảm sâu (\code{c2} và \code{c4}), các mô hình định lượng giúp bảo toàn vốn rõ rệt (\code{ma\_cross} đạt $+12{,}19\%$ trong năm 2022 và giới hạn lỗ $-23{,}40\%$ so với mức giảm $-61{,}22\%$ của cổ phiếu ở \code{c4}; \code{vwap\_keltner} giữ MDD năm 2022 chỉ còn $1{,}79\%$).
+
+\section{Thực nghiệm 3: Truyền dẫn cú sốc Dầu thô WTI (\code{CL=F}) và Tương quan nhóm Thép}
+
+\subsection{Phân tích truyền dẫn Dầu thô WTI (\code{CL=F}) $\rightarrow$ \code{GAS} \& rổ VN30}
+Chạy \code{run\_macro\_impact} trên \textbf{1.204 phiên khớp ngày} giai đoạn \code{03/12/2021 -- 02/12/2026} phát hiện hiện tượng kinh tế lượng đáng chú ý:
+\begin{itemize}
+  \item \textbf{Tương quan giả trên chuỗi giá vs Hiệu ứng lệch múi giờ tại Lag +1:} Nếu tính tương quan trực tiếp trên mức giá (\textit{price level}), hệ số đạt $r = 0{,}3759$ ($p \approx 0$), nhưng đây là tương quan giả trên chuỗi không dừng. Khi chuyển sang chuỗi lợi suất ngày \textbf{cùng ngày (Lag 0)}, tương quan chỉ đạt $r = 0{,}0299$ ($p = 0{,}2997$, không có ý nghĩa thống kê, $\beta = 0{,}0242$, $R^2 = 0{,}0009$). Tuy nhiên, khi dịch pha sang \textbf{Lag +1 (sau 1 phiên giao dịch)}, hệ số tương quan tăng gấp gần \textbf{5 lần} lên \textbf{$r = 0{,}1452$} (đạt đỉnh trong cửa sổ $\tau \in [-5, +5]$), phản ánh chính xác độ trễ hấp thụ thông tin khi thị trường Việt Nam mở cửa sau phiên Mỹ.
+  \item \textbf{Phản ứng bất đối xứng qua Shock Event Study:} Trong \textbf{119 sự kiện} giá dầu WTI tăng sốc $\ge +3\%$, xác suất \code{GAS} tăng vào phiên $T+1$ đạt \textbf{57,98\%} (lợi suất TB $+0{,}4631\%$); ngược lại trong \textbf{118 sự kiện} dầu giảm $\le -3\%$, xác suất tăng ở phiên $T+1$ giảm mạnh xuống chỉ còn \textbf{38,14\%} (lợi suất TB $-0{,}7356\%$).
+  \item \textbf{Sàng lọc toàn rổ VN30 (\code{run\_macro\_screener}):} \code{GAS} ($\beta = +0{,}012$, xác suất tăng sau sốc $+3\%$ là 58,6\%) và \code{PLX} (57,8\%, $+0{,}48\%$) là hai mã hưởng lợi rõ nhất từ đà tăng giá dầu; ngược lại \code{BCM} ($\beta = -0{,}062$), \code{TCB} ($\beta = -0{,}057$), \code{HPG} ($\beta = -0{,}053$) và \code{VIC} ($\beta = -0{,}051$) có độ nhạy âm cao nhất.
+\end{itemize}
+
+\subsection{Tương quan nội ngành và tính dẫn dắt nhóm Thép (1.223 phiên, 2022--2026)}
+Chạy \code{run\_peer\_correlation(sector\_code="THEP")} ghi nhận độ tương quan đồng pha rất cao giữa \textbf{HSG -- NKG ($r = 0{,}884$)}, \textbf{HPG -- HSG ($r = 0{,}765$)} và \textbf{HPG -- NKG ($r = 0{,}739$)}. Khi mã đầu ngành \code{HPG} tăng $\ge +2\%$, phần lớn phản ứng diễn ra ngay trong phiên (\code{Lag 0}), trong khi xác suất tăng tiếp sang phiên $T+1$ của \code{HSG} là 42,9\% ($+0{,}11\%$) và của \code{NKG} là 44,3\% ($+0{,}18\%$).
+
+\section{Đánh giá tổng thể: Điểm mạnh, hạn chế và đối chiếu mục tiêu}
+
+\begin{itemize}
+  \item \textbf{Điểm mạnh:} Hệ thống đạt mục tiêu xây dựng một kho Data Lakehouse hoàn chỉnh trên 12,66 triệu bản ghi hoạt động không khóa tệp, pass 100\% kiểm thử chất lượng, đồng thời cung cấp bộ công cụ định lượng có kiểm định thống kê $p$-value và phân tích liên thị trường vượt trội so với các ứng dụng hiển thị thuần túy.
+  \item \textbf{Hạn chế cần hoàn thiện (ghi nhận từ thực tế mã nguồn):}
+  \begin{enumerate}
+    \item \textit{Khả năng triển khai đám mây (Cloud Serverless):} Các API Next.js hiện gọi trực tiếp tiến trình Python cục bộ qua \code{execFile}, chưa tách thành dịch vụ REST API độc lập nên chưa thể chạy trực tiếp trên nền tảng serverless Node.js như Vercel.
+    \item \textit{Tính đồng bộ giữa các thành phần:} Module \code{documents.py} chưa được nối vào DAG chính của Airflow; tệp \code{.pbix} hiện chứa 5 trang trong khi \code{clean\_layout.json} có thêm trang Vĩ mô thứ 6; hai hàm \code{run\_compare\_models} và \code{run\_cycle\_backtest} đã sẵn sàng ở backend nhưng chưa gắn nút gọi trên giao diện \code{/quant}; giao diện văn bản hiển thị phí ``0,25\%/vòng'' trong khi engine Python áp dụng chặt hơn ở mức 0,40\% khứ hồi; biến \code{GEMINI\_API\_KEY} mới dừng ở mức cấu hình mẫu trong \code{.env}.
+  \end{enumerate}
+\end{itemize}

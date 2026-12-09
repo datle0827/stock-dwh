@@ -1,0 +1,47 @@
+% ==============================================================================
+% titlepage.tex - Trang bìa chuẩn đồ án đại học (tùy chỉnh thông tin của bạn)
+% ==============================================================================
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=1.6pt, color=PrimaryNavy]
+      ($(current page.north west) + (2.0cm,-1.5cm)$)
+      rectangle
+      ($(current page.south east) + (-1.5cm,1.5cm)$);
+    \draw[line width=0.5pt, color=PrimaryNavy]
+      ($(current page.north west) + (2.15cm,-1.65cm)$)
+      rectangle
+      ($(current page.south east) + (-1.65cm,1.65cm)$);
+  \end{tikzpicture}
+
+  \centering
+  \vspace*{0.4cm}
+  {\large\bfseries BỘ GIÁO DỤC VÀ ĐÀO TẠO}\\[0.2cm]
+  {\large\bfseries TRƯỜNG ĐẠI HỌC \textit{[ĐIỀN TÊN TRƯỜNG CỦA BẠN]}}\\[0.15cm]
+  {\normalsize\bfseries KHOA \textit{[ĐIỀN TÊN KHOA / VIỆN]}}\\[1.5cm]
+
+  {\Large\bfseries BÁO CÁO ĐỒ ÁN}\\[0.6cm]
+  {\large\color{MutedGray} ĐỀ TÀI:}\\[0.4cm]
+
+  \begin{minipage}{0.9\textwidth}
+    \centering
+    {\LARGE\bfseries\color{PrimaryNavy}
+      XÂY DỰNG HỆ THỐNG DATA LAKEHOUSE VÀ NỀN TẢNG PHÂN TÍCH ĐỊNH LƯỢNG THỊ TRƯỜNG CHỨNG KHOÁN VIỆT NAM (\code{stock-dwh})
+    }
+  \end{minipage}
+
+  \vspace{2.0cm}
+
+  \begin{flushleft}
+    \hspace{2.2cm}
+    \begin{tabular}{@{}ll@{}}
+      \textbf{Giảng viên hướng dẫn:} & \textit{[Học hàm, Học vị, Họ và tên GVHD]} \\[0.4cm]
+      \textbf{Sinh viên thực hiện:}   & \textit{[Họ và tên sinh viên -- MSSV]} \\[0.4cm]
+      \textbf{Lớp / Chuyên ngành:}    & \textit{[Tên lớp -- Ngành Khoa học dữ liệu / CNTT]} \\[0.4cm]
+      \textbf{Kho mã nguồn GitHub:}   & \url{https://github.com/datle0827/stock-dwh} \\
+    \end{tabular}
+  \end{flushleft}
+
+  \vfill
+  {\normalsize\bfseries Hà Nội, tháng 12 năm 2026}
+  \vspace*{0.4cm}
+\end{titlepage}

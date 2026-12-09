@@ -922,6 +922,23 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
     t_stat, p_val = _fast_ttest_1samp_zero(trade_rets)
     binom_p_val = _fast_binom_p(winning_trades, total_trades)
 
+    # 4. Per-Session Binary Classification Metrics (Accuracy, Precision, Recall, F1)
+    n_eval = len(bench_returns)
+    if n_eval > 0:
+        up_mask = bench_returns > 0
+        down_mask = ~up_mask
+        cls_tp = int(np.sum(held_mask & up_mask))
+        cls_fp = int(np.sum(held_mask & down_mask))
+        cls_tn = int(np.sum((~held_mask) & down_mask))
+        cls_fn = int(np.sum((~held_mask) & up_mask))
+        cls_accuracy = (cls_tp + cls_tn) / n_eval * 100.0
+        cls_precision = (cls_tp / (cls_tp + cls_fp) * 100.0) if (cls_tp + cls_fp) > 0 else 0.0
+        cls_recall = (cls_tp / (cls_tp + cls_fn) * 100.0) if (cls_tp + cls_fn) > 0 else 0.0
+        cls_f1 = (2.0 * cls_precision * cls_recall / (cls_precision + cls_recall)) if (cls_precision + cls_recall) > 0 else 0.0
+    else:
+        cls_tp = cls_fp = cls_tn = cls_fn = 0
+        cls_accuracy = cls_precision = cls_recall = cls_f1 = 0.0
+
     # Latest Signal in last 10 sessions
     latest_signal = "NẮM GIỮ / TRUNG LẬP"
     signal_date = dates[-1]
@@ -979,7 +996,16 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
             "alphaTStat": round(alpha_t_stat, 2),
             "alphaPValue": round(alpha_p_val, 4),
             "isAlphaSignificant": is_alpha_sig,
-            "isStatSignificant": bool(is_trend_sig and strat_return > 0)
+            "isStatSignificant": bool(is_trend_sig and strat_return > 0),
+            "tp": cls_tp,
+            "fp": cls_fp,
+            "tn": cls_tn,
+            "fn": cls_fn,
+            "evalSessions": n_eval,
+            "accuracy": round(cls_accuracy, 1),
+            "precision": round(cls_precision, 1),
+            "recall": round(cls_recall, 1),
+            "f1Score": round(cls_f1, 1)
         },
         "latestSignal": latest_signal,
         "signalDate": signal_date,
@@ -1387,6 +1413,15 @@ def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", st
                 "trendPValue": m["trendPValue"],
                 "trendMeanInPct": m.get("trendMeanInPct", 0.0),
                 "trendMeanOutPct": m.get("trendMeanOutPct", 0.0),
+                "tp": int(m.get("tp", 0)),
+                "fp": int(m.get("fp", 0)),
+                "tn": int(m.get("tn", 0)),
+                "fn": int(m.get("fn", 0)),
+                "evalSessions": int(m.get("evalSessions", 0)),
+                "accuracy": safe_float(m.get("accuracy", 0.0)),
+                "precision": safe_float(m.get("precision", 0.0)),
+                "recall": safe_float(m.get("recall", 0.0)),
+                "f1Score": safe_float(m.get("f1Score", 0.0)),
                 "alphaPValue": m["alphaPValue"],
                 "isTrendSig": is_trend_sig,
                 "isStatSig": m["isStatSignificant"],
@@ -2101,6 +2136,15 @@ def _build_cell_eval(bt, param_meta):
         "verdict": verdict,
         "verdictLabel": verdict_label,
         "latestSignal": bt.get("latestSignal", "NẮM GIỮ"),
+        "tp": int(m.get("tp", 0)),
+        "fp": int(m.get("fp", 0)),
+        "tn": int(m.get("tn", 0)),
+        "fn": int(m.get("fn", 0)),
+        "evalSessions": int(m.get("evalSessions", 0)),
+        "accuracy": safe_float(m.get("accuracy", 0.0)),
+        "precision": safe_float(m.get("precision", 0.0)),
+        "recall": safe_float(m.get("recall", 0.0)),
+        "f1Score": safe_float(m.get("f1Score", 0.0)),
     }
 
 

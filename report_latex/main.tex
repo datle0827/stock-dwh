@@ -1,0 +1,42 @@
+% ==============================================================================
+% main.tex - Tệp gốc kết nối toàn bộ các chương báo cáo đồ án stock-dwh
+% Biên dịch bằng pdfLaTeX (Overleaf mặc định) hoặc XeLaTeX / LuaLaTeX
+% ==============================================================================
+\documentclass[12pt, a4paper, oneside]{report}
+
+\input{preamble}
+
+\begin{document}
+
+% Trang bìa
+\input{titlepage}
+
+% Phần mở đầu (đánh số trang La Mã)
+\pagenumbering{roman}
+
+\include{chapters/abstract_abbreviations}
+
+\tableofcontents
+\clearpage
+
+\listoffigures
+\clearpage
+
+\listoftables
+\clearpage
+
+% Nội dung chính từng chương (đánh số trang Ả Rập)
+\pagenumbering{arabic}
+
+\include{chapters/chuong1}
+\include{chapters/chuong2}
+\include{chapters/chuong3}
+\include{chapters/chuong4}
+\include{chapters/chuong5}
+\include{chapters/chuong6}
+
+% Tài liệu tham khảo và Phụ lục
+\include{chapters/tailieu}
+\include{chapters/phuluc}
+
+\end{document}

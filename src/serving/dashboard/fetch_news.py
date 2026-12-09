@@ -54,6 +54,7 @@ def clean_news_text(text: str) -> str:
     Loại bỏ các cụm từ rác / boilerplate của crawler như:
     - 'HPG: Giá hiện tại Thay đổi Xem hồ sơ doanh nghiệp TIN MỚI'
     - 'TIN MỚI', 'TIN NHANH', 'TIN VẮN', 'TIN NÓNG' ở đầu câu
+    - Header tác giả/ngày giờ/Chia sẻ và footer lịch 'Ngày 1 2 3 ...'
     """
     if not text:
         return ""
@@ -61,7 +62,11 @@ def clean_news_text(text: str) -> str:
     t = re.sub(r'^[A-Z0-9&/,\s]+:\s*Giá hiện tại\s*Thay đổi\s*Xem hồ sơ doanh nghiệp\s*', '', text, flags=re.IGNORECASE)
     # Xóa 'TIN MỚI', 'TIN NHANH', v.v. ở đầu bài
     t = re.sub(r'^(?:TIN MỚI|TIN NHANH|TIN VẮN|TIN NÓNG)\s*[-:–•]?\s*', '', t, flags=re.IGNORECASE)
-    return t.strip()
+    # Xóa metadata bài báo kiểu 'Tác giả | 02-12-2026 - 19:15 PM | Chuyên mục Chia sẻ'
+    t = re.sub(r'(?:^|\s)[^\s|]+(?:\s+[^\s|]+){0,3}\s*\|\s*\d{2}[-/]\d{2}[-/]\d{4}(?:\s*-\s*\d{1,2}:\d{2}(?:\s*[AP]M)?)?\s*\|\s*[^|]{2,40}?\s*Chia sẻ\s*', ' ', t, flags=re.IGNORECASE)
+    # Xóa footer lịch 'Ngày 1 2 3 ... 31 Tháng...'
+    t = re.sub(r'\bNgày(?:\s+\d{1,2}){5,31}\s+Tháng\b.*$', '', t, flags=re.IGNORECASE | re.DOTALL)
+    return re.sub(r'\s+', ' ', t).strip()
 
 def get_project_root() -> Path:
     script_dir = Path(os.path.dirname(os.path.abspath(__file__)))
@@ -499,7 +504,7 @@ def fetch_single_article(con, article_id):
         "price_impacts": price_impacts
     }
 
-def fetch_news_list(con, ticker="ALL", page=1, page_size=12, q="", source="ALL", sort="newest"):
+def fetch_news_list(con, ticker="ALL", page=1, page_size=12, q="", source="ALL", info_type="ALL", days="ALL", sort="newest"):
     """
     Tìm kiếm tin tức với multi-signal relevance scoring kết hợp Recency Decay Penalty.
     Cân bằng thông minh giữa mức độ liên quan ngữ nghĩa và độ mới của tin tức.
@@ -510,10 +515,22 @@ def fetch_news_list(con, ticker="ALL", page=1, page_size=12, q="", source="ALL",
     ticker_clean = (ticker or "").strip().upper()
     q_clean = (q or "").strip()
     source_clean = (source or "").strip()
+    info_type_clean = (info_type or "").strip().upper()
+    days_clean = str(days or "").strip().upper()
 
     has_ticker = bool(ticker_clean) and ticker_clean != "ALL"
     has_q = bool(q_clean)
     has_source = bool(source_clean) and source_clean.upper() != "ALL"
+    has_info_type = bool(info_type_clean) and info_type_clean != "ALL"
+    has_days = False
+    days_int = None
+    if days_clean and days_clean != "ALL":
+        try:
+            days_int = int(days_clean)
+            if days_int > 0:
+                has_days = True
+        except ValueError:
+            pass
 
     # ── JOIN ─────────────────────────────────────────────────────────────────
     join_clause = ""
@@ -526,6 +543,14 @@ def fetch_news_list(con, ticker="ALL", page=1, page_size=12, q="", source="ALL",
     if has_source:
         conditions.append("lower(n.source) = lower(?)")
         where_params.append(source_clean)
+
+    if has_info_type:
+        conditions.append("upper(n.info_type) = ?")
+        where_params.append(info_type_clean)
+
+    if has_days and days_int is not None:
+        conditions.append("n.published_at IS NOT NULL AND date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) BETWEEN 0 AND ?")
+        where_params.append(days_int)
 
     if has_q:
         q_like = f"%{q_clean.lower()}%"
@@ -623,7 +648,7 @@ def fetch_news_list(con, ticker="ALL", page=1, page_size=12, q="", source="ALL",
         # Tối ưu hóa phân trang khi duyệt danh sách / theo mã (không search text)
         if not conditions and not join_clause:
             total_items = con.execute("SELECT count(*) FROM mart.fact_news").fetchone()[0]
-        elif has_ticker and not has_source:
+        elif has_ticker and not has_source and not has_info_type and not has_days:
             total_items = con.execute(
                 "SELECT count(*) FROM mart.bridge_news_ticker WHERE ticker = ?", [ticker_clean]
             ).fetchone()[0]
@@ -885,6 +910,8 @@ def main():
     parser.add_argument("--pageSize", type=int, default=12)
     parser.add_argument("--q", default="")
     parser.add_argument("--source", default="ALL")
+    parser.add_argument("--infoType", default="ALL")
+    parser.add_argument("--days", default="ALL")
     parser.add_argument("--sort", default="newest")
     parser.add_argument("--id", default="")
 
@@ -929,6 +956,8 @@ def main():
                     page_size=args.pageSize,
                     q=args.q,
                     source=args.source,
+                    info_type=args.infoType,
+                    days=args.days,
                     sort=args.sort
                 )
         print(json.dumps(result, ensure_ascii=False))

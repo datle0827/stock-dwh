@@ -1,0 +1,248 @@
+% ==============================================================================
+% chapters/chuong3.tex - Chương 3: Phân tích, Thiết kế Kiến trúc & Toán Định lượng
+% ==============================================================================
+\chapter{PHÂN TÍCH, THIẾT KẾ KIẾN TRÚC LAKEHOUSE VÀ MÔ HÌNH TOÁN ĐỊNH LƯỢNG}
+\label{ch:chuong3}
+
+\section{Thiết kế kiến trúc tổng thể Medallion Data Lakehouse}
+
+Để giải quyết đồng thời bài toán đa nguồn, đảm bảo tính toàn vẹn ACID và loại bỏ xung đột khóa tệp của cơ sở dữ liệu nhúng, hệ thống áp dụng kiến trúc \textbf{Medallion Data Lakehouse (Bronze -- Silver -- Gold)} lưu trữ bằng định dạng \textbf{Delta Lake} (Parquet kèm nhật ký giao dịch \code{\_delta\_log}) kết hợp động cơ truy vấn \textbf{DuckDB In-Memory} (Hình~\ref{fig:medallion_arch}).
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.65cm and 0.75cm,
+    box/.style={draw=PrimaryNavy, rounded corners=4pt, align=center, font=\footnotesize, minimum height=1.25cm, inner sep=5pt, line width=0.8pt},
+    bronze/.style={box, fill=BronzeBg},
+    silver/.style={box, fill=SilverBg},
+    gold/.style={box, fill=GoldBg},
+    serve/.style={box, fill=ServeBg},
+    eng/.style={box, fill=SoftBg, draw=AccentBlue},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=PrimaryNavy}
+  ]
+    % Ingestion
+    \node[box, fill=SoftBg, text width=2.8cm] (src) {\textbf{1. Nguồn dữ liệu}\\FireAnt, VNDirect, CafeF, Vietstock, VnExpress, yFinance, WB, VCB, SBV};
+    \node[eng, below=0.55cm of src, text width=2.8cm] (af) {\textbf{Apache Airflow}\\DAG 18:00 hằng ngày\\10 Extractors};
+
+    % Medallion Layers
+    \node[bronze, right=0.8cm of src, text width=2.8cm] (bronze) {\textbf{2. Tầng Bronze}\\ \code{data/raw/}\\CSV, JSON, HTML, PDF nguyên bản};
+    \node[silver, below=0.55cm of bronze, text width=2.8cm] (silver) {\textbf{3. Tầng Silver}\\15 bảng Delta Lake\\Làm sạch, DQ, Khử nhiễu};
+    \node[gold, right=0.8cm of silver, text width=3.0cm] (gold) {\textbf{4. Tầng Gold}\\19 bảng Star Schema\\5 Dims + 13 Facts + 1 Bridge};
+
+    % MinIO
+    \node[eng, above=0.55cm of gold, text width=3.0cm] (minio) {\textbf{MinIO S3 Mirror}\\Bucket: \code{stock-lakehouse}\\Đồng bộ 1:1 (25 luồng)};
+
+    % Compute
+    \node[eng, right=0.8cm of gold, text width=2.9cm] (duck) {\textbf{5. DuckDB Engine}\\In-Memory \code{delta\_scan()}\\Zero-Lock đa tiến trình};
+
+    % Serving
+    \node[serve, above=0.55cm of duck, text width=2.9cm] (web) {\textbf{Web Next.js 16}\\Dashboard (\code{/}), News (\code{/news}), Quant (\code{/quant})};
+    \node[serve, below=0.55cm of duck, text width=2.9cm] (pbi) {\textbf{Power BI Desktop}\\19 CSVs + DAX Measures\\Star Schema BI};
+
+    \draw[arr] (src) -- (af);
+    \draw[arr] (af) -- (bronze);
+    \draw[arr] (bronze) -- (silver);
+    \draw[arr] (silver) -- (gold);
+    \draw[arr, dashed] (bronze) |- (minio);
+    \draw[arr, dashed] (silver) -- (minio);
+    \draw[arr, dashed] (gold) -- (minio);
+    \draw[arr] (gold) -- (duck);
+    \draw[arr] (duck) -- (web);
+    \draw[arr] (gold) |- (pbi);
+  \end{tikzpicture}
+  \caption{Kiến trúc tổng thể Medallion Data Lakehouse và cơ chế Zero-Lock của \code{stock-dwh}}
+  \label{fig:medallion_arch}
+\end{figure}
+
+Ưu điểm kỹ thuật cốt lõi của thiết kế này là tách biệt hoàn toàn \textbf{tầng lưu trữ (Delta Lake trên đĩa / MinIO S3)} khỏi \textbf{lớp tính toán (DuckDB In-Memory)}. Mỗi truy vấn từ Web Dashboard hoặc Python đều mở một phiên bản DuckDB trên RAM đọc trực tiếp các tệp Parquet thông qua \code{delta\_scan()}, nhờ đó không tạo khóa tệp vật lý và bảo toàn tính nhất quán ảnh chụp (snapshot isolation) ngay cả khi Airflow đang cập nhật bảng mới.
+
+\section{Thiết kế kho dữ liệu đa chiều (Star Schema \& Data Mart)}
+
+\subsection{Phân tầng Schema và chính sách khóa thay thế (Surrogate Keys)}
+Trong hệ thống DDL (\code{src/sql/01\_schemas.sql} -- \code{03\_facts.sql}) và bộ chuyển đổi \code{run\_staging.py}, kho dữ liệu chia làm 4 schema: \code{meta} (nhật ký tệp \code{meta.file\_registry}), \code{raw} (15 bảng thô), \code{staging} (15 bảng sạch), và \code{mart} (19 bảng mô hình chiều tầng Gold). Các khóa chuẩn hóa gồm:
+\begin{itemize}
+  \item \code{date\_key} (\code{INTEGER} định dạng \code{YYYYMMDD}): khóa thời gian chung cho mọi bảng sự kiện theo ngày.
+  \item \code{source\_id} (\code{INTEGER}): khóa thay thế định danh 8 nguồn dữ liệu trong \code{dim\_source}.
+  \item \code{news\_id} (\code{SHA-1(url)}) và \code{doc\_id} (\code{DOC\_\{ticker\}\_\{doc\_type\}\_\{year\}\_\{period\}\_\{file\_info\_id\}}): khóa định danh duy nhất cho dữ liệu phi cấu trúc.
+\end{itemize}
+
+\subsection{Đặc tả hạt dữ liệu (Grain) của 19 bảng tầng Gold}
+
+Bảng~\ref{tab:gold_grain} mô tả chi tiết vai trò, khóa chính và hạt dữ liệu (1 dòng biểu diễn thực thể gì) của toàn bộ 5 bảng Dimension, 13 bảng Fact và 1 bảng Bridge tại tầng Gold.
+
+\begin{longtable}{@{}p{1.2cm}p{4.3cm}p{4.0cm}p{4.7cm}@{}}
+  \caption{Đặc tả khóa chính và hạt dữ liệu (Grain) của 19 bảng tầng Gold} \label{tab:gold_grain} \\
+  \toprule
+  \textbf{Loại} & \textbf{Tên bảng Gold} & \textbf{Khóa chính / Grain} & \textbf{Ý nghĩa 1 bản ghi} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Loại} & \textbf{Tên bảng Gold} & \textbf{Khóa chính / Grain} & \textbf{Ý nghĩa 1 bản ghi} \\
+  \midrule
+  \endhead
+  Dim & \code{dim\_date} & \code{date\_key} & 1 ngày lịch giai đoạn 2000--2036 \\
+  Dim & \code{dim\_company} & \code{ticker} & 1 mã cổ phiếu / chứng quyền / trái phiếu \\
+  Dim & \code{dim\_profile} & \code{ticker} & 1 hồ sơ JSON chi tiết doanh nghiệp \\
+  Dim & \code{dim\_financial\_indicators} & \code{ticker} & 1 bộ 36 chỉ số tài chính hiện hành của 1 mã \\
+  Dim & \code{dim\_source} & \code{source\_id} & 1 nguồn thu thập dữ liệu (1..8) \\
+  Bridge & \code{bridge\_news\_ticker} & \code{(news\_id, ticker)} & 1 liên kết bài báo--mã kèm điểm liên quan \\
+  Fact & \code{fact\_stock\_price} & \code{(ticker, date\_key)} & 1 nến giá OHLCV của 1 mã trong 1 phiên \\
+  Fact & \code{fact\_foreign\_trading} & \code{(ticker, date\_key)} & 1 phiên giao dịch \& room khối ngoại của 1 mã \\
+  Fact & \code{fact\_market\_index} & \code{(symbol, date\_key)} & 1 phiên giao dịch của 1 chỉ số thị trường \\
+  Fact & \code{fact\_financial\_reports} & \code{(ticker, report\_type, year, quarter, item\_id)} & 1 khoản mục chi tiết trên 1 loại BCTC theo kỳ \\
+  Fact & \code{fact\_financial\_summary} & \code{(ticker, year, quarter)} & 1 bản tổng hợp 8 chỉ tiêu tài chính (tỷ VNĐ) \\
+  Fact & \code{fact\_dividends} & \code{(ticker, year)} & 1 năm lịch sử chia cổ tức của 1 doanh nghiệp \\
+  Fact & \code{fact\_corporate\_events} & \code{(ticker, event\_date, event\_desc)} & 1 sự kiện quyền hoặc thông báo doanh nghiệp \\
+  Fact & \code{fact\_documents} & \code{doc\_id} & 1 văn bản/tài liệu công bố thông tin \\
+  Fact & \code{fact\_news} & \code{news\_id} & 1 bài báo tài chính đã làm sạch toàn văn \\
+  Fact & \code{fact\_global\_macro} & \code{(date\_key, symbol)} & 1 phiên giá của 1 tài sản/chỉ số vĩ mô toàn cầu \\
+  Fact & \code{fact\_vietnam\_macro} & \code{(year, indicator)} & 1 chỉ số vĩ mô Việt Nam (GDP, CPI, FDI) theo năm \\
+  Fact & \code{fact\_exchange\_rate} & \code{(date\_key, currency, source)} & 1 tỷ giá mua/chuyển khoản/bán trong ngày \\
+  Fact & \code{fact\_interest\_rate} & \code{(date\_key, bank, term)} & 1 mức lãi suất theo ngân hàng và kỳ hạn \\
+  \bottomrule
+\end{longtable}
+
+\subsection{Mô hình quan hệ Star Schema phục vụ phân tích đa chiều}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.45cm and 0.9cm,
+    dim/.style={draw=PrimaryNavy, fill=GoldBg, rounded corners=3pt, font=\scriptsize\bfseries, align=center, minimum width=3.0cm, minimum height=0.7cm},
+    fact/.style={draw=AccentBlue, fill=SilverBg, rounded corners=3pt, font=\scriptsize, align=center, minimum width=3.3cm, minimum height=0.6cm},
+    rel/.style={-{Stealth[length=1.8mm]}, draw=MutedGray, thick}
+  ]
+    % Central Dims
+    \node[dim] (dc) {\code{dim\_company}\\(PK: \code{ticker})};
+    \node[dim, right=4.6cm of dc] (dd) {\code{dim\_date}\\(PK: \code{date\_key})};
+
+    % Facts between / around
+    \node[fact, above=0.6cm of $(dc)!0.5!(dd)$] (fsp) {\code{fact\_stock\_price}};
+    \node[fact, above=0.35cm of fsp] (fft) {\code{fact\_foreign\_trading}};
+    \node[fact, below=0.55cm of $(dc)!0.5!(dd)$] (fce) {\code{fact\_corporate\_events}};
+    \node[fact, below=0.35cm of fce] (fdoc) {\code{fact\_documents}};
+
+    % Left facts (ticker only)
+    \node[fact, left=0.8cm of dc, yshift=0.95cm] (ffr) {\code{fact\_financial\_reports}};
+    \node[fact, left=0.8cm of dc, yshift=0.0cm] (ffs) {\code{fact\_financial\_summary}};
+    \node[fact, left=0.8cm of dc, yshift=-0.95cm] (dfi) {\code{dim\_financial\_indicators}};
+    \node[fact, below=0.55cm of dfi] (fdiv) {\code{fact\_dividends} \& \code{dim\_profile}};
+
+    % Right facts (date_key)
+    \node[fact, right=0.8cm of dd, yshift=0.95cm] (fmi) {\code{fact\_market\_index}};
+    \node[fact, right=0.8cm of dd, yshift=0.0cm] (fgm) {\code{fact\_global\_macro}};
+    \node[fact, right=0.8cm of dd, yshift=-0.95cm] (fex) {\code{fact\_exchange\_rate} \& \code{interest}};
+
+    % News & Bridge
+    \node[fact, below=0.55cm of fdoc] (bnt) {\code{bridge\_news\_ticker}};
+    \node[fact, right=0.9cm of bnt] (fnw) {\code{fact\_news}};
+
+    % Connections
+    \draw[rel] (dc) -- (fsp); \draw[rel] (dd) -- (fsp);
+    \draw[rel] (dc) -- (fft); \draw[rel] (dd) -- (fft);
+    \draw[rel] (dc) -- (fce); \draw[rel] (dd) -- (fce);
+    \draw[rel] (dc) -- (fdoc); \draw[rel] (dd) -- (fdoc);
+
+    \draw[rel] (dc) -- (ffr);
+    \draw[rel] (dc) -- (ffs);
+    \draw[rel] (dc) -- (dfi);
+    \draw[rel] (dc) |- (fdiv);
+
+    \draw[rel] (dd) -- (fmi);
+    \draw[rel] (dd) -- (fgm);
+    \draw[rel] (dd) -- (fex);
+
+    \draw[rel] (dc) |- (bnt);
+    \draw[rel] (fnw) -- (bnt);
+    \draw[rel] (dd) |- (fnw);
+  \end{tikzpicture}
+  \caption{Mô hình quan hệ Star Schema cốt lõi trên tầng Gold và Power BI (20 liên kết)}
+  \label{fig:star_schema}
+\end{figure}
+
+\section{Thiết kế quy trình làm sạch dữ liệu và kiểm soát chất lượng (ETL \& DQ Rules)}
+
+Để khắc phục toàn bộ dị thường khảo sát tại Chương~\ref{ch:chuong2}, tầng Staging thực thi chuẩn hóa trên toàn bộ 15 bảng \code{staging.stg\_*} thông qua các quy tắc chính sau:
+\begin{enumerate}
+  \item \textbf{Chuẩn hóa đơn vị \& toàn vẹn nến giá (\code{stg\_stock\_price.py}):} Lọc bỏ bản ghi có giá $\le 0$ hoặc khối lượng $< 0$; tự động nhân $1.000$ đối với giá $< 1.000$ để đưa về đơn vị VNĐ đồng nhất; chuẩn hóa $\text{High} = \max(\text{High}_{\text{raw}}, \text{Open}, \text{Close})$ và $\text{Low} = \min(\text{Low}_{\text{raw}}, \text{Open}, \text{Close})$; khử trùng lặp trên \code{(ticker, date\_key)} theo \code{ROW\_NUMBER()}.
+  \item \textbf{Sửa ngày tương lai \& lọc nội địa (\code{run\_staging.py} -- \code{stg\_corporate\_events}):} Chỉ giữ bản ghi có \code{COALESCE(locale, 'VN') = 'VN'}; nếu \code{YEAR(effectiveDate) > 2026} thì tự động thay thế bằng \code{COALESCE(disclosureDate, effectiveDate)}.
+  \item \textbf{Chuẩn hóa sàn giao dịch \& phân loại ICB (\code{stg\_company\_profile.py}):} Quy chuẩn \code{HSX -> HOSE}, \code{HASTC -> HNX}; ánh xạ \code{icbCode[:2]} qua từ điển 19 nhóm ngành; gắn cờ \code{is\_vn30}, \code{is\_hnx30}, \code{is\_vnindex}, \code{is\_hnxindex}; tự động nhận diện chứng quyền (\code{\textasciicircum C[A-Z]\{3\}\textbackslash d\{4\}\$}) và trái phiếu doanh nghiệp (\code{\textasciicircum [A-Z]\{3\}\textbackslash d\{6\}\$}).
+  \item \textbf{Làm sạch văn bản \& khử nhiễu thực thể tin tức (\code{stg\_news.py}):} Loại bỏ thẻ HTML và thực thể (\code{\&nbsp;}, \code{\&\#160;}, \code{\&quot;}, \code{\&amp;}); yêu cầu độ dài toàn văn $\ge 80$ ký tự; lọc nhiễu dương tính giả trên \code{SENSITIVE\_TICKERS} (\code{CEO}, \code{GAS}, \code{OIL}, \code{POM}, \code{HCM}, \code{V}) bằng danh sách cụm từ ngữ cảnh tiếng Việt đối chiếu trên tiêu đề và tóm tắt.
+  \item \textbf{Phân loại tài liệu bằng biểu thức chính quy (\code{stg\_documents.py}):} Bóc tách 9 loại văn bản (\code{BCTC}, \code{BCTN}, \code{BCTHQT}, \code{NQ\_DHDCD}, \code{NQ\_HDQT}, \code{DIEU\_LE}, \code{GIAI\_TRINH}, \code{BCB}, \code{OTHER}), kỳ báo cáo (\code{Q1..Q4}, \code{6T}, \code{9T}, \code{FY}), năm tài chính và cờ kiểm toán/hợp nhất.
+\end{enumerate}
+
+\section{Thiết kế cơ sở toán học cho Phân hệ Nghiên cứu Định lượng}
+
+Toàn bộ công thức dưới đây được cài đặt nguyên bản trong \code{src/serving/dashboard/quant\_engine.py} và \code{fetch\_news.py}.
+
+\subsection{Công thức toán học 5 chiến lược giao dịch}
+
+Ký hiệu $O_t, H_t, L_t, C_t, V_t$ là giá mở, cao, thấp, đóng cửa và khối lượng tại phiên $t$; trung bình trượt đơn giản bậc $k$ là $\text{SMA}_k(X)_t = \frac{1}{k}\sum_{i=0}^{k-1} X_{t-i}$.
+
+\begin{enumerate}
+  \item \textbf{MA Crossover (\code{ma\_cross} -- Bám xu hướng):} Với cặp chu kỳ $(k_f, k_s)$ (mặc định $5/20$), phát tín hiệu \textbf{MUA} khi $\text{SMA}_{k_f}(C)_t > \text{SMA}_{k_s}(C)_t$ và $\text{SMA}_{k_f}(C)_{t-1} \le \text{SMA}_{k_s}(C)_{t-1}$; phát tín hiệu \textbf{BÁN} khi cắt ngược chiều.
+
+  \item \textbf{RSI Mean-Reversion (\code{rsi\_pullback} -- Đảo chiều hồi quy):} Đặt $\Delta C_t = C_t - C_{t-1}$, $G_t = \max(\Delta C_t, 0)$, $D_t = \max(-\Delta C_t, 0)$:
+  \begin{equation}
+    \text{RS}_t = \frac{\text{SMA}_k(G)_t}{\text{SMA}_k(D)_t}, \qquad \text{RSI}_t = 100 - \frac{100}{1 + \text{RS}_t}
+  \end{equation}
+  Tín hiệu \textbf{MUA} xuất hiện khi $\text{RSI}_{t-1} \le \theta_{\text{os}}$ và $\text{RSI}_t > \theta_{\text{os}}$; tín hiệu \textbf{BÁN} khi $\text{RSI}_t \ge \theta_{\text{ob}}$ (mặc định $k=14, \theta_{\text{os}}=30, \theta_{\text{ob}}=70$).
+
+  \item \textbf{Bollinger Bands Rebound (\code{bollinger\_bands} -- Hồi quy biến động):} Với $\mu_t = \text{SMA}_k(C)_t$:
+  \begin{equation}
+    \sigma_t = \sqrt{\max\!\left(0,\, \text{SMA}_k(C^2)_t - \mu_t^2\right)\cdot\frac{k}{k-1}}, \qquad B^{\pm}_t = \mu_t \pm m \cdot \sigma_t
+  \end{equation}
+  Tín hiệu \textbf{MUA} khi $C_{t-1} \le B^-_{t-1} \land C_t > B^-_t$; \textbf{BÁN} khi $C_t \ge B^+_t$ (mặc định $k=20, m=2{,}0$).
+
+  \item \textbf{MFI Dòng Tiền $\times$ Nén Biến Động (\code{mfi\_nonlinear} -- Chiến lược tự thiết kế \#1):} Tính giá điển hình $\text{TP}_t = \frac{H_t + L_t + C_t}{3}$, dòng tiền thô $\text{MF}_t = \text{TP}_t \cdot V_t$, tổng dòng tiền dương/âm trong $k$ phiên $P_t^{(k)}, N_t^{(k)}$ để suy ra $\text{MFI}_t = 100 - \frac{100}{1 + P_t^{(k)} / N_t^{(k)}}$. Kết hợp điểm nén $Z_t = \frac{C_t - \text{SMA}_{20}(C)_t}{\sigma_{20}(C)_t}$:
+  \begin{equation}
+    \text{BUY}_t \iff (C_t > C_{t-1}) \land (C_t \ge O_t) \land (\text{MFI}_t > \text{MFI}_{t-1} + 1) \land \big((\text{MFI}_{t-1} \le \theta_{\text{os}}+6) \lor (Z_t \le -1{,}1)\big) \land \big(V_t \ge \gamma \cdot \text{SMA}_{20}(V)_t\big)
+  \end{equation}
+  Tín hiệu \textbf{BÁN} khi $\text{MFI}_t \ge \theta_{\text{ob}}$ hoặc $(Z_t \ge 1{,}8 \land \text{MFI}_t < \text{MFI}_{t-1})$, kèm \textbf{Trailing Stop mặc định 7\%}.
+
+  \item \textbf{VWAP $\times$ Keltner Breakout (\code{vwap\_keltner\_breakout} -- Chiến lược tự thiết kế \#2):} Tính trục giá bình quân khối lượng $\text{VWAP}_t = \frac{\text{SMA}_k(\text{TP}\cdot V)_t}{\text{SMA}_k(V)_t}$ và biên độ thực $\text{ATR}_t = \text{SMA}_k(\max(H_t - L_t, |H_t - C_{t-1}|, |L_t - C_{t-1}|))_t$:
+  \begin{equation}
+    K^{\text{up}}_t = \text{VWAP}_t + (m_{\text{atr}} + 0{,}7)\,\text{ATR}_t, \qquad K^{\text{sup}}_t = \text{VWAP}_t - 0{,}5\, m_{\text{atr}}\,\text{ATR}_t
+  \end{equation}
+  \textbf{MUA} khi $\text{VWAP}_t \ge 0{,}985\,\text{VWAP}_{t-5} \land L_{t-1} \le K^{\text{sup}}_{t-1} \land C_t > C_{t-1} \land C_t \ge O_t \land V_t \ge \gamma\,\text{SMA}_{20}(V)_t$; \textbf{BÁN} khi $C_t \ge K^{\text{up}}_t$ hoặc $(C_t < \text{VWAP}_t - 1{,}2\,\text{ATR}_t \land C_t < C_{t-1})$, kèm \textbf{Trailing Stop mặc định 8\%}.
+\end{enumerate}
+
+\subsection{Mô hình khớp lệnh không nhìn trước và chi phí giao dịch}
+
+Với vốn khởi tạo $W_0 = 100{,}000{,}000\text{ VNĐ}$, hệ thống ghi nhận trạng thái nắm giữ \code{was\_in\_pos[t]} \textbf{trước} khi đánh giá tín hiệu của phiên $t$ để triệt tiêu sai lệch nhìn trước tương lai. Khi mua tại giá $C_t$, giá vốn thực cộng phí là $C_t \times 1{,}0015$ ($+0{,}15\%$); khi bán, doanh thu ròng sau phí và thuế là $C_t \times 0{,}9975$ ($-0{,}25\%$), tương đương tổng chi phí ma sát khứ hồi \textbf{0,40\%}. Thứ tự ưu tiên thoát lệnh trong phiên gồm: (1) Stop Loss (mặc định $-7\%$) $\rightarrow$ (2) Trailing Stop (kích hoạt khi đỉnh $> 1{,}04 \cdot P_{\text{entry}}$) $\rightarrow$ (3) Take Profit (mặc định $+15\%$) $\rightarrow$ (4) Tín hiệu bán từ mô hình $\rightarrow$ (5) Đóng vị thế phiên cuối kỳ.
+
+\subsection{Hệ thống chỉ số đo lường hiệu suất và rủi ro}
+
+Gọi $r^p_t = \frac{W_t - W_{t-1}}{W_{t-1}}$ là lợi suất ngày của mô hình, $r^b_t$ là lợi suất của chiến lược Mua \& Nắm giữ, với 250 phiên/năm và lãi suất phi rủi ro $r_{f,d} = \frac{0{,}05}{250}$:
+\begin{align}
+  \text{CAGR} &= \left(\frac{W_T}{W_0}\right)^{\frac{250}{T}} - 1, &
+  \text{MDD} &= \max_{t \in [0, T]} \left(\frac{\max_{u \le t} W_u - W_t}{\max_{u \le t} W_u}\right), \\
+  \text{Sharpe} &= \frac{\mathbb{E}[r^p_t - r_{f,d}]}{\sigma(r^p_t - r_{f,d})}\sqrt{250}, &
+  \text{Sortino} &= \frac{\mathbb{E}[r^p_t - r_{f,d}]\cdot 250}{\sigma_{\text{down}}(r^p_t - r_{f,d})\sqrt{250}}, \\
+  \text{Calmar} &= \frac{\text{CAGR}}{\text{MDD}}, &
+  \text{IR} &= \frac{\mathbb{E}[r^p_t - r^b_t]}{\sigma(r^p_t - r^b_t)}\sqrt{250}, \qquad
+  \text{Profit Factor} = \frac{\sum_{\text{PnL}_i > 0} \text{PnL}_i}{\sum_{\text{PnL}_j < 0} |\text{PnL}_j|}.
+\end{align}
+
+\subsection{Kiểm định giả thuyết thống kê cho tín hiệu giao dịch}
+
+Để kiểm chứng xem tín hiệu có thực sự tạo lợi thế định thời hay chỉ do thị trường chung tăng giá, hệ thống thực thi 3 kiểm định giả thuyết:
+\begin{enumerate}
+  \item \textbf{Welch's One-Sided $t$-test (\code{trendPValue}, trọng tâm đánh giá):} Tách chuỗi lợi suất ngày của cổ phiếu cơ sở $r^b_t$ thành tập những ngày mô hình đang nắm giữ $\mathcal{I}$ (cỡ $n_1$, trung bình $\bar{r}_{\text{in}}$, phương sai $s_1^2$) và tập những ngày đứng ngoài $\mathcal{O}$ (cỡ $n_0$, trung bình $\bar{r}_{\text{out}}$, phương sai $s_0^2$). Kiểm định $H_0: \mu_{\text{in}} \le \mu_{\text{out}}$ đối $H_1: \mu_{\text{in}} > \mu_{\text{out}}$:
+  \begin{equation}
+    t_{\text{Welch}} = \frac{\bar{r}_{\text{in}} - \bar{r}_{\text{out}}}{\sqrt{\frac{s_1^2}{n_1} + \frac{s_0^2}{n_0}}}, \qquad \nu \approx \frac{\left(\frac{s_1^2}{n_1} + \frac{s_0^2}{n_0}\right)^2}{\frac{(s_1^2/n_1)^2}{n_1 - 1} + \frac{(s_0^2/n_0)^2}{n_0 - 1}}.
+  \end{equation}
+  Tín hiệu đạt chuẩn định thời khi $p_{\text{trend}} = 1 - F_{t,\nu}(t_{\text{Welch}}) < 0{,}05$ và $\bar{r}_{\text{in}} > \bar{r}_{\text{out}}$.
+  \item \textbf{Paired Alpha $t$-test một phía (\code{alphaPValue}):} Kiểm định $H_1: \mathbb{E}[r^p_t - r^b_t] > 0$ trên chuỗi hiệu số lợi suất ngày.
+  \item \textbf{Binomial Test (\code{binomPValue}) \& 1-sample $t$-test theo lệnh:} Đánh giá xác suất thắng vượt ngưỡng $0{,}5$ và kỳ vọng sinh lời mỗi lệnh khác $0$.
+\end{enumerate}
+
+\subsection{Mô hình truyền dẫn Vĩ mô và đo lường tác động Tin tức}
+\begin{itemize}
+  \item \textbf{Truyền dẫn Vĩ mô (\code{run\_macro\_impact}):} Thực hiện hồi quy OLS $r^S_t = \alpha_d + \beta\, r^M_t + \varepsilon_t$ (tính $\beta$, $\alpha_{\text{annual}} = 250\,\alpha_d$, $R^2$), hệ số Spearman, và tương quan chéo theo độ trễ $\tau \in \{-5, \dots, +5\}$:
+  \begin{equation}
+    \rho(\tau) = \text{Corr}\!\left(r^M_{t - \tau},\; r^S_t\right).
+  \end{equation}
+  Với $\tau > 0$, $\rho(\tau)$ đo mức độ cổ phiếu Việt Nam phản ứng sau biến động quốc tế $\tau$ phiên do lệch múi giờ. Bộ mô phỏng cú sốc lọc các ngày có $|r^M_t| \ge \theta_{\text{shock}}$ ($\pm 3\%, \pm 5\%, \pm 10\%$) để thống kê xác suất tăng và lợi suất trung bình tại $T+0, T+1, T+2$.
+  \item \textbf{Đo lường tác động Tin tức (\code{fetch\_news.py}):} Xác định phiên gốc $T_0$ theo giờ cắt phiên 15:00 (bài đăng từ 15:00 trở đi tính $T_0$ là phiên giao dịch liền sau), lấy mốc chuẩn $\text{base} = \max(0, T_0 - 1)$ để tính phần trăm thay đổi giá tại $T_0, T+1, T+3, T+5$ và tỷ lệ đột biến thanh khoản $\text{vol\_surge} = \frac{V_{T_0}}{\frac{1}{5}\sum_{j=1}^{5} V_{T_0 - j}}$.
+\end{itemize}

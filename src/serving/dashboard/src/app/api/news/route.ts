@@ -13,6 +13,8 @@ export async function GET(request: Request) {
   const pageSize = searchParams.get('pageSize') || '12';
   const q = searchParams.get('q') || '';
   const source = searchParams.get('source') || 'ALL';
+  const infoType = searchParams.get('infoType') || 'ALL';
+  const days = searchParams.get('days') || 'ALL';
   const sort = searchParams.get('sort') || 'newest';
   const id = searchParams.get('id') || '';
 
@@ -33,6 +35,8 @@ export async function GET(request: Request) {
       '--pageSize', pageSize,
       '--q', q,
       '--source', source,
+      '--infoType', infoType,
+      '--days', days,
       '--sort', sort,
       '--docType', docType,
       '--year', year,

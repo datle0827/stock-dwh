@@ -1,0 +1,130 @@
+% ==============================================================================
+% preamble.tex - Cấu hình gói lệnh, font tiếng Việt, toán học, bảng biểu & TikZ
+% Tương thích cả pdfLaTeX (Overleaf mặc định) và XeLaTeX / LuaLaTeX
+% ==============================================================================
+\usepackage{iftex}
+
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+  \usepackage[vietnamese]{babel}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}{
+    \setmainfont{Times New Roman}
+  }{
+    \IfFontExistsTF{TeX Gyre Termes}{
+      \setmainfont{TeX Gyre Termes}
+    }{
+      \setmainfont{Latin Modern Roman}
+    }
+  }
+  \IfFontExistsTF{Consolas}{
+    \setmonofont{Consolas}[Scale=0.88]
+  }{
+    \setmonofont{Latin Modern Mono}[Scale=0.88]
+  }
+  \usepackage[vietnamese]{babel}
+\fi
+
+% Căn lề chuẩn báo cáo đồ án (A4)
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm]{geometry}
+
+% Giãn dòng & thụt đầu dòng
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{4pt}
+
+% Toán học & ký hiệu
+\usepackage{amsmath, amssymb, amsfonts, mathtools}
+
+% Bảng biểu nâng cao
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{float}
+\usepackage[table]{xcolor}
+
+% Màu sắc học thuật
+\definecolor{PrimaryNavy}{HTML}{0F2C59}
+\definecolor{AccentBlue}{HTML}{1D4ED8}
+\definecolor{MutedGray}{HTML}{475569}
+\definecolor{SoftBg}{HTML}{F8FAFC}
+\definecolor{SilverBg}{HTML}{EFF6FF}
+\definecolor{GoldBg}{HTML}{FEFCE8}
+\definecolor{BronzeBg}{HTML}{FFF7ED}
+\definecolor{ServeBg}{HTML}{F0FDF4}
+
+% Đồ họa & Sơ đồ vector TikZ
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, calc, babel}
+
+% Định dạng tiêu đề chương, mục & header/footer
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{PrimaryNavy}}
+  {\chaptertitlename\ \thechapter}{12pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{PrimaryNavy}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{AccentBlue}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{MutedGray}\textit{Đồ án: Vietnam Stock Data Lakehouse \& Quantitative Analytics (stock-dwh)}}
+\fancyhead[R]{\small\color{MutedGray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Hộp nổi bật (Insight / Note box)
+\usepackage[most]{tcolorbox}
+\newtcolorbox{insightbox}[1][]{
+  colback=SoftBg,
+  colframe=PrimaryNavy,
+  fonttitle=\bfseries,
+  title=#1,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+% Code listings (chỉ dùng ASCII trong code block để tương thích 100% pdfLaTeX)
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{SoftBg},
+  frame=single,
+  rulecolor=\color{MutedGray!40},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{MutedGray},
+  keywordstyle=\bfseries\color{AccentBlue},
+  commentstyle=\itshape\color{MutedGray},
+  stringstyle=\color{PrimaryNavy}
+}
+
+% Đường dẫn & Hyperlinks (đặt cuối preamble)
+\usepackage{url}
+\usepackage[hidelinks, unicode]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=PrimaryNavy,
+  citecolor=AccentBlue,
+  urlcolor=AccentBlue,
+  pdftitle={Xay dung he thong Data Lakehouse va Nen tang Phan tich Dinh luong Chung khoan Viet Nam},
+  pdfauthor={stock-dwh}
+}
+
+% Hỗ trợ gõ nhanh gạch dưới trong tên bảng/file
+\newcommand{\code}[1]{\texttt{#1}}

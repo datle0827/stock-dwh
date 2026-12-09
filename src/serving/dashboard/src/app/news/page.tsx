@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useTransition, useRef } from 'react';
 import Link from 'next/link';
+import QuantNavDropdown from '../../components/QuantNavDropdown';
 import {
   Search,
   Newspaper,
@@ -109,7 +110,8 @@ const splitTextIntoParagraphs = (text?: string): string[] => {
     const lines = text.split(/\n+/).map(p => p.trim()).filter(p => p.length > 0);
     if (lines.length > 1) return lines;
   }
-  const sentences = text.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [text];
+  // Do not split decimal/thousand separators like "1.000"
+  const sentences = text.match(/(?:[^.!?]|(?<=\d)\.(?=\d)|[!?](?!\s|$)|\.(?!\s|$))+[.!?]*(?:\s+|$)/g) || [text];
   const paragraphs: string[] = [];
   let current = '';
 
@@ -177,7 +179,9 @@ const cleanNewsText = (text?: string): string => {
   if (!text) return '';
   let t = text.replace(/^[A-Z0-9&/,\s]+:\s*Giá hiện tại\s*Thay đổi\s*Xem hồ sơ doanh nghiệp\s*/i, '');
   t = t.replace(/^(?:TIN MỚI|TIN NHANH|TIN VẮN|TIN NÓNG)\s*[-:–•]?\s*/i, '');
-  return t.trim();
+  t = t.replace(/(?:^|\s)[^\s|]+(?:\s+[^\s|]+){0,3}\s*\|\s*\d{2}[-/]\d{2}[-/]\d{4}(?:\s*-\s*\d{1,2}:\d{2}(?:\s*[AP]M)?)?\s*\|\s*[^|]{2,40}?\s*Chia sẻ\s*/gi, ' ');
+  t = t.replace(/\bNgày(?:\s+\d{1,2}){5,31}\s+Tháng\b[\s\S]*$/i, '');
+  return t.replace(/\s+/g, ' ').trim();
 };
 
 const isRecentNews = (publishedAtStr?: string): boolean => {
@@ -728,16 +732,17 @@ export default function NewsSearchPage() {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  // Common filters state
+  // Common filters state (cố định 12 mục / trang)
   const [searchQuery, setSearchQuery] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [selectedTicker, setSelectedTicker] = useState('ALL');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
-  const [pageSize, setPageSize] = useState(12);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // News specific filter
+  // News specific filters
   const [selectedSource, setSelectedSource] = useState('ALL');
+  const [selectedInfoType, setSelectedInfoType] = useState('ALL');
+  const [selectedDays, setSelectedDays] = useState('ALL');
 
   // Document specific filters
   const [selectedDocType, setSelectedDocType] = useState('ALL');
@@ -765,6 +770,17 @@ export default function NewsSearchPage() {
     setUrlInitialized(true);
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedArticle(null);
+        setSelectedDoc(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   // ── DATA FETCHING ─────────────────────────────────────────────────────────
 
   const fetchData = useCallback(async () => {
@@ -773,7 +789,7 @@ export default function NewsSearchPage() {
       const params = new URLSearchParams({
         type: searchMode,
         page: currentPage.toString(),
-        pageSize: pageSize.toString(),
+        pageSize: '12',
         ticker: selectedTicker || 'ALL',
         sort: sortOrder,
         q: appliedSearch,
@@ -781,6 +797,8 @@ export default function NewsSearchPage() {
 
       if (searchMode === 'news') {
         params.append('source', selectedSource || 'ALL');
+        params.append('infoType', selectedInfoType || 'ALL');
+        params.append('days', selectedDays || 'ALL');
       } else {
         params.append('docType', selectedDocType || 'ALL');
         params.append('year', selectedYear || 'ALL');
@@ -826,11 +844,12 @@ export default function NewsSearchPage() {
   }, [
     searchMode,
     currentPage,
-    pageSize,
     selectedTicker,
     sortOrder,
     appliedSearch,
     selectedSource,
+    selectedInfoType,
+    selectedDays,
     selectedDocType,
     selectedYear,
     selectedPeriod,
@@ -957,84 +976,73 @@ export default function NewsSearchPage() {
     <div className="min-h-screen bg-[#f8fafc] text-gray-800 font-sans pb-20 selection:bg-blue-100 selection:text-blue-900">
 
       {/* 1. TOP HEADER NAVIGATION */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm backdrop-blur-md bg-white/95">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2.5 group">
+          <div className="flex items-center gap-6 lg:gap-8">
+            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
               <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
                 <BarChart2 className="text-white w-5 h-5" />
               </div>
-              <span className="font-extrabold text-gray-900 text-lg tracking-tight hidden sm:inline">
+              <span className="font-extrabold text-gray-900 text-lg tracking-tight hidden sm:inline whitespace-nowrap">
                 Stock <span className="text-blue-600">Discovery</span>
               </span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-2 text-sm font-medium">
+            <nav className="hidden md:flex items-center gap-5 text-sm">
               <Link
                 href="/"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:text-blue-600 hover:bg-gray-50 transition-all"
+                className="text-gray-500 hover:text-gray-900 border-b-2 border-transparent py-5 transition-colors flex items-center gap-1.5 font-medium whitespace-nowrap"
               >
-                <BarChart2 className="w-4 h-4" />
+                <BarChart2 className="w-4 h-4 text-gray-400" />
                 <span>Phân tích Doanh nghiệp & BCTC</span>
               </Link>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-lg text-blue-600 bg-blue-50/80 font-bold border border-blue-100">
-                <Search className="w-4 h-4 text-blue-600" />
-                <span>Tra cứu Tin tức & Tài liệu</span>
-              </div>
               <Link
-                href="/quant"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:text-blue-600 hover:bg-gray-50 transition-all"
+                href="/news"
+                className="text-blue-600 border-b-2 border-blue-600 py-5 font-semibold flex items-center gap-1.5 whitespace-nowrap"
               >
-                <SlidersHorizontal className="w-4 h-4" />
-                <span>Mô hình Định lượng (Quant)</span>
+                <Search className="w-4 h-4" />
+                <span>Tra cứu Tin tức & Tài liệu</span>
               </Link>
+              <QuantNavDropdown />
             </nav>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors border border-gray-200"
-            >
-              <TrendingUp className="w-3.5 h-3.5 text-blue-600" />
-              <span>Bảng Giá & Kỹ Thuật</span>
-            </Link>
           </div>
         </div>
       </header>
 
       {/* 2. HERO SECTION & MODE TABS */}
-      <section className="bg-white border-b border-gray-200/80 pt-6 pb-6">
+      <section className="bg-white border-b border-gray-200/80 py-5">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight">
-                Cổng Tra Cứu Tin Tức & Báo Cáo
+              <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+                Tra cứu tin tức &amp; tài liệu
               </h1>
             </div>
 
             {/* MAIN MODE TABS (Tin tức vs Báo cáo tài chính PDF) */}
             <div className="flex items-center bg-gray-100 p-1 rounded-2xl border border-gray-200 self-start md:self-auto shadow-inner">
               <button
+                type="button"
                 onClick={() => handleTabSwitch('news')}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${searchMode === 'news'
+                className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer focus:outline-none ${searchMode === 'news'
                   ? 'bg-white text-blue-600 shadow-sm border border-gray-200'
                   : 'text-gray-600 hover:text-gray-900'
                   }`}
               >
                 <Newspaper className="w-4 h-4" />
-                <span>Tin tức & Sự kiện Thị trường</span>
+                <span>Tin tức &amp; Sự kiện thị trường</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => handleTabSwitch('document')}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${searchMode === 'document'
+                className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer focus:outline-none ${searchMode === 'document'
                   ? 'bg-white text-emerald-600 shadow-sm border border-gray-200'
                   : 'text-gray-600 hover:text-gray-900'
                   }`}
               >
                 <FileText className="w-4 h-4 text-emerald-600" />
-                <span>Tài liệu & Báo cáo PDF</span>
+                <span>Tài liệu &amp; Báo cáo PDF</span>
               </button>
             </div>
           </div>
@@ -1045,17 +1053,17 @@ export default function NewsSearchPage() {
       <div className="max-w-7xl mx-auto px-4 mt-6">
         <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-4">
 
-          {/* Row 1: Search Input & Ticker Filter */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          {/* Row 1: Search, Ticker & Contextual Filters */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
             {/* Search Box */}
-            <form onSubmit={handleSearchSubmit} className="md:col-span-6 relative">
+            <form onSubmit={handleSearchSubmit} className="lg:col-span-4 relative">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 placeholder={
                   searchMode === 'news'
-                    ? 'Tìm kiếm theo từ khóa trong tin tức...'
-                    : 'Tìm kiếm tiêu đề tài liệu, nghị quyết, BCTC...'
+                    ? 'Tìm theo từ khóa trong tin tức...'
+                    : 'Tìm tiêu đề tài liệu, nghị quyết, BCTC...'
                 }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -1081,12 +1089,12 @@ export default function NewsSearchPage() {
             </form>
 
             {/* Ticker Input / Filter */}
-            <div className="md:col-span-3 flex items-center gap-2">
-              <span className="text-xs font-semibold text-gray-500 shrink-0">Mã CP:</span>
+            <div className="lg:col-span-2 flex items-center gap-2">
+              <span className="text-xs font-semibold text-gray-500 shrink-0">Mã:</span>
               <div className="relative w-full">
                 <input
                   type="text"
-                  placeholder="Tất cả mã (VD: FPT)"
+                  placeholder="Tất cả (VD: FPT)"
                   value={selectedTicker === 'ALL' ? '' : selectedTicker}
                   onChange={(e) => setSelectedTicker(e.target.value.toUpperCase())}
                   onKeyDown={(e) => {
@@ -1108,9 +1116,64 @@ export default function NewsSearchPage() {
               </div>
             </div>
 
-            {/* Sort & Page Size */}
-            <div className="md:col-span-3 flex items-center gap-2 justify-end">
+            {/* Category, Source, Time Range & Sort Filters */}
+            <div className="lg:col-span-6 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-end">
+              {searchMode === 'news' && (
+                <>
+                  <select
+                    aria-label="Chuyên mục tin tức"
+                    value={selectedInfoType}
+                    onChange={(e) => {
+                      setSelectedInfoType(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="px-3 py-2.5 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  >
+                    <option value="ALL">Tất cả chủ đề</option>
+                    <option value="TIN_THI_TRUONG">Tin thị trường</option>
+                    <option value="TIN_DOANH_NGHIEP">Tin doanh nghiệp</option>
+                    <option value="TIN_VI_MO">Tin vĩ mô</option>
+                    <option value="TIN_CO_TUC">Cổ tức &amp; Phát hành</option>
+                    <option value="TIN_QUAN_TRI">Quản trị &amp; Giao dịch</option>
+                  </select>
+
+                  <select
+                    aria-label="Nguồn tin"
+                    value={selectedSource}
+                    onChange={(e) => {
+                      setSelectedSource(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="px-3 py-2.5 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  >
+                    <option value="ALL">Tất cả nguồn</option>
+                    {sources.map((s) => (
+                      <option key={s.name} value={s.name}>
+                        {s.name} ({s.count.toLocaleString('vi-VN')})
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Khoảng thời gian"
+                    value={selectedDays}
+                    onChange={(e) => {
+                      setSelectedDays(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="px-3 py-2.5 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  >
+                    <option value="ALL">Mọi lúc</option>
+                    <option value="7">7 ngày qua</option>
+                    <option value="30">30 ngày qua</option>
+                    <option value="90">3 tháng qua</option>
+                    <option value="365">1 năm qua</option>
+                  </select>
+                </>
+              )}
+
               <select
+                aria-label="Sắp xếp"
                 value={sortOrder}
                 onChange={(e) => {
                   setSortOrder(e.target.value as any);
@@ -1118,21 +1181,8 @@ export default function NewsSearchPage() {
                 }}
                 className="px-3 py-2.5 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               >
-                <option value="newest">Mới nhất trước ↓</option>
-                <option value="oldest">Cũ nhất trước ↑</option>
-              </select>
-
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-                className="px-3 py-2.5 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-              >
-                <option value="12">12 mục / trang</option>
-                <option value="24">24 mục / trang</option>
-                <option value="48">48 mục / trang</option>
+                <option value="newest">Mới nhất trước</option>
+                <option value="oldest">Cũ nhất trước</option>
               </select>
             </div>
           </div>
@@ -1251,30 +1301,30 @@ export default function NewsSearchPage() {
 
 
           {/* Row 3: Hot Ticker Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 text-xs no-scrollbar border-t border-gray-100">
-            <span className="text-xs font-semibold text-gray-500 shrink-0 flex items-center gap-1">
-              <Tag className="w-3 h-3 text-gray-400" /> Mã hot:
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 text-xs border-t border-gray-100">
+            <span className="text-xs font-semibold text-gray-500 shrink-0 flex items-center gap-1 mr-1">
+              <Tag className="w-3 h-3 text-gray-400" /> Mã nổi bật:
             </span>
             <button
               onClick={() => handleSelectTicker('ALL')}
-              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 transition-colors ${selectedTicker === 'ALL'
+              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${selectedTicker === 'ALL'
                 ? 'bg-blue-600 text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
             >
               Tất cả mã
             </button>
-            {topTickers.slice(0, 14).map((t) => (
+            {topTickers.slice(0, 10).map((t) => (
               <button
                 key={t.ticker}
                 onClick={() => handleSelectTicker(t.ticker)}
-                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 transition-colors flex items-center gap-1 ${selectedTicker === t.ticker
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 transition-colors flex items-center gap-1 cursor-pointer ${selectedTicker === t.ticker
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white border border-gray-200 text-gray-700 hover:border-blue-300 hover:text-blue-600'
                   }`}
               >
                 <span>{t.ticker}</span>
-                <span className="text-[10px] text-gray-600">{t.count}</span>
+                <span className={`text-[10px] ${selectedTicker === t.ticker ? 'text-blue-100' : 'text-gray-400'}`}>{t.count}</span>
               </button>
             ))}
           </div>
@@ -1406,7 +1456,7 @@ export default function NewsSearchPage() {
                     {/* Document Title */}
                     <h2
                       onClick={() => setSelectedDoc(doc)}
-                      className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-emerald-700 leading-snug line-clamp-3 cursor-pointer transition-colors"
+                      className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-emerald-700 leading-snug line-clamp-3 min-h-[3.75rem] cursor-pointer transition-colors"
                       title={doc.title}
                     >
                       {doc.title}
@@ -1533,9 +1583,8 @@ export default function NewsSearchPage() {
                           <Calendar className="w-3.5 h-3.5 text-gray-500" />
                           <span>{formatDate(item.published_at)}</span>
                           {isRecentNews(item.published_at) && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-50 text-rose-600 border border-rose-200 shadow-2xs">
-                              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                              <span>MỚI</span>
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                              MỚI
                             </span>
                           )}
                         </div>
@@ -1663,7 +1712,7 @@ export default function NewsSearchPage() {
       {/* 6. MODAL 1: DOCUMENT / PDF PREVIEW MODAL */}
       {selectedDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/75 backdrop-blur-sm animate-fade-in"
           onClick={() => setSelectedDoc(null)}
         >
           <div
@@ -1834,7 +1883,7 @@ export default function NewsSearchPage() {
       {/* 7. MODAL 2: FULL-ARTICLE NEWS READER MODAL */}
       {selectedArticle && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/75 backdrop-blur-sm animate-fade-in"
           onClick={() => setSelectedArticle(null)}
         >
           <div
@@ -1883,7 +1932,7 @@ export default function NewsSearchPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold text-gray-500 flex items-center gap-1">
                       <Activity className="w-3.5 h-3.5 text-blue-500" />
-                      Mã liên quan (Rê chuột xem phản ứng giá):
+                      Mã liên quan:
                     </span>
                     {selectedArticle.tickers.map((t) => (
                       <TickerImpactHoverChip
@@ -1900,15 +1949,14 @@ export default function NewsSearchPage() {
                 )}
 
                 {isRecentNews(selectedArticle.published_at) && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-600 border border-rose-200 shadow-2xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
-                    <span>Tin mới cập nhật</span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">
+                    Tin mới cập nhật
                   </span>
                 )}
               </div>
 
               {/* Title */}
-              <h1 className="text-xl sm:text-2xl font-black text-gray-950 leading-snug">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-950 leading-snug">
                 {cleanNewsText(selectedArticle.title)}
               </h1>
 
@@ -1930,13 +1978,13 @@ export default function NewsSearchPage() {
               <div className="pt-4 border-t border-gray-200 space-y-4">
                 <div className="flex items-center gap-2 text-xs font-bold text-gray-700 uppercase tracking-wider">
                   <FileText className="w-4 h-4 text-blue-600" />
-                  <span>Nội dung chi tiết bài viết</span>
+                  <span>Nội dung chi tiết</span>
                 </div>
 
                 {modalLoading ? (
                   <div className="py-12 flex flex-col items-center justify-center space-y-3">
                     <div className="w-7 h-7 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                    <span className="text-xs text-gray-400">Đang tải toàn văn từ Data Lake...</span>
+                    <span className="text-xs text-gray-400">Đang tải nội dung bài viết...</span>
                   </div>
                 ) : (
                   (() => {
@@ -2004,6 +2052,10 @@ export default function NewsSearchPage() {
         </div>
       )}
 
+      <footer className="max-w-7xl mx-auto px-4 mt-12 pt-5 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+        <span>Stock Discovery · Tin tức &amp; công bố thông tin thị trường chứng khoán Việt Nam</span>
+        <span>Thông tin chỉ mang tính chất tham khảo</span>
+      </footer>
     </div>
   );
 }

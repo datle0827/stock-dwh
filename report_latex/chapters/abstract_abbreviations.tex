@@ -1,0 +1,45 @@
+% ==============================================================================
+% chapters/abstract_abbreviations.tex - Tóm tắt đề tài & Danh mục từ viết tắt
+% ==============================================================================
+\chapter*{TÓM TẮT ĐỀ TÀI}
+\addcontentsline{toc}{chapter}{TÓM TẮT ĐỀ TÀI}
+
+Thị trường chứng khoán Việt Nam sở hữu khối lượng dữ liệu tài chính lớn nhưng các nguồn thông tin công khai (giá giao dịch, giao dịch khối ngoại, báo cáo tài chính, sự kiện doanh nghiệp, tin tức, tài liệu công bố, vĩ mô quốc tế) hiện phân mảnh ở nhiều định dạng và thiếu nền tảng kiểm chứng định lượng mang tính khoa học. Các sản phẩm phân tích phổ thông trên thị trường chủ yếu dừng lại ở mức hiển thị biểu đồ mô tả hoặc backtest cảm tính, dễ mắc sai lệch nhìn trước tương lai (\textit{look-ahead bias}) và tối ưu hóa quá khớp (\textit{overfitting}).
+
+Đồ án giải quyết song hành hai bài toán cốt lõi:
+\begin{enumerate}
+  \item \textbf{Bài toán Kỹ thuật dữ liệu (Data Engineering):} Thiết kế và triển khai kiến trúc \textbf{Medallion Data Lakehouse (Bronze -- Silver -- Gold)} trên định dạng \textbf{Delta Lake (ACID)} kết hợp động cơ OLAP in-memory \textbf{DuckDB Zero-Lock} và lưu trữ đối tượng \textbf{MinIO S3}, được điều phối tự động hằng ngày bằng \textbf{Apache Airflow} trên Docker.
+  \item \textbf{Bài toán Phân tích định lượng (Quantitative Analytics):} Xây dựng nền tảng \textbf{Quant Research Lab} tích hợp \textbf{5 mô hình giao dịch} (gồm 2 chiến lược phi tuyến khối lượng--biến động tự thiết kế), bộ \textbf{kiểm định giả thuyết thống kê} (Welch's one-sided $t$-test, Paired Alpha $t$-test, Binomial test), mô hình \textbf{truyền dẫn cú sốc vĩ mô liên thị trường (Lead-Lag \& Shock Event Study)} và \textbf{định lượng tác động tin tức theo cửa sổ sự kiện ($T_0 \dots T+5$)}.
+\end{enumerate}
+
+Kết quả vận hành thực tế đạt \textbf{12.600.479 bản ghi ở tầng Silver (15 bảng Delta)} và \textbf{12.659.834 bản ghi ở tầng Gold (19 bảng Delta)}, bao phủ \textbf{1.122 mã cổ phiếu} trên HOSE và HNX từ năm 2000 đến 12/2026. Toàn bộ bộ kiểm thử tự động chất lượng dữ liệu đều đạt trạng thái \textbf{PASSED}. Thực nghiệm đối đầu \textbf{450 tổ hợp} (30 mã VN30 $\times$ 15 biến thể tham số giai đoạn 2020--2026) chỉ ra một kết quả khoa học quan trọng: dù nhiều cấu hình cho lợi nhuận trung bình cao (như \code{MFI(10, 35/76)} đạt $+29{,}56\%$), chỉ \textbf{4{,}0\% (18/450)} tổ hợp đạt ý nghĩa thống kê về năng lực chọn thời điểm ($p_{\text{trend}} < 0{,}05$) và \textbf{0{,}2\% (1/450)} vượt trội có ý nghĩa thống kê so với Buy \& Hold sau phí giao dịch --- chứng minh vai trò thiết yếu của kiểm định giả thuyết thống kê trong nghiên cứu giao dịch định lượng.
+
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{DANH MỤC TỪ VIẾT TẮT}
+
+\begin{longtable}{@{}llp{6.5cm}@{}}
+  \toprule
+  \textbf{Từ viết tắt} & \textbf{Tiếng Anh} & \textbf{Diễn giải tiếng Việt} \\
+  \midrule
+  \endhead
+  ACID & Atomicity, Consistency, Isolation, Durability & Tính nguyên tử, nhất quán, cô lập, bền vững \\
+  ATR & Average True Range & Biên độ dao động thực trung bình \\
+  BCTC / VAS & Financial Statements / Vietnamese Accounting Standards & Báo cáo tài chính theo Chuẩn mực Kế toán VN \\
+  CAGR & Compound Annual Growth Rate & Tỷ lệ tăng trưởng kép hằng năm \\
+  CDC & Change Data Capture & Thu thập dữ liệu thay đổi tăng dần \\
+  DAG & Directed Acyclic Graph & Đồ thị có hướng không chu trình (Airflow) \\
+  DAX & Data Analysis Expressions & Ngôn ngữ biểu thức phân tích dữ liệu (Power BI) \\
+  DQ & Data Quality & Kiểm soát chất lượng dữ liệu \\
+  ETL / ELT & Extract -- Transform -- Load & Quy trình trích xuất, biến đổi và nạp dữ liệu \\
+  HOSE / HNX & Ho Chi Minh / Hanoi Stock Exchange & Sở Giao dịch Chứng khoán TP.HCM / Hà Nội \\
+  ICB & Industry Classification Benchmark & Chuẩn phân loại ngành \\
+  MDD & Maximum Drawdown & Mức sụt giảm vốn tối đa từ đỉnh xuống đáy \\
+  MFI & Money Flow Index & Chỉ số dòng tiền theo khối lượng \\
+  OHLCV & Open, High, Low, Close, Volume & Giá Mở, Cao, Thấp, Đóng cửa và Khối lượng \\
+  OLAP & Online Analytical Processing & Xử lý phân tích trực tuyến \\
+  OLS & Ordinary Least Squares & Hồi quy bình phương tối thiểu thông thường \\
+  RSI & Relative Strength Index & Chỉ số sức mạnh tương đối \\
+  SBV & State Bank of Vietnam & Ngân hàng Nhà nước Việt Nam \\
+  VWAP & Volume-Weighted Average Price & Giá bình quân gia quyền theo khối lượng \\
+  \bottomrule
+\end{longtable}

@@ -1204,14 +1204,8 @@ def main():
                     "dividendYield": _clean_avg(peers_df['dividend_yield'], low=-0.01, high=30, decimals=2),
                 }
 
-                top_df = peers_df.head(12)
-                if ticker not in top_df['ticker'].values:
-                    cur_rows = peers_df[peers_df['ticker'] == ticker]
-                    if not cur_rows.empty:
-                        top_df = pd.concat([top_df.head(11), cur_rows], ignore_index=True)
-
                 peer_rows = []
-                for _, pr in top_df.iterrows():
+                for _, pr in peers_df.iterrows():
                     peer_rows.append({
                         "ticker": pr['ticker'],
                         "companyName": pr['company_name'] or pr['ticker'],
@@ -1233,11 +1227,9 @@ def main():
                     })
                 peer_comparison["peers"] = peer_rows
 
-                # Price Correlation Matrix (Pearson r across 6m, 1y, 3y) for top 7 sector peers
+                # Price Correlation Upper-Triangle Matrix (Pearson r across 6m, 1y, 3y) for ALL sector peers
                 corr_by_period = {}
-                corr_tickers = [p["ticker"] for p in peer_rows[:7]]
-                if ticker not in corr_tickers and any(p["ticker"] == ticker for p in peer_rows):
-                    corr_tickers = [ticker] + [p["ticker"] for p in peer_rows if p["ticker"] != ticker][:6]
+                corr_tickers = [ticker] + [p["ticker"] for p in peer_rows if p["ticker"] != ticker]
 
                 if len(corr_tickers) >= 2:
                     c_ph = ','.join(['?'] * len(corr_tickers))
@@ -1267,34 +1259,37 @@ def main():
                             valid_tks = [t for t in corr_tickers if t in rets.columns and int(rets[t].notna().sum()) >= 15]
                             if len(valid_tks) < 2:
                                 continue
-                            corr_mat = rets[valid_tks].corr(min_periods=15).round(3)
-                            mat_rows = []
+                            corr_mat = rets[valid_tks].corr(min_periods=15).round(2)
+                            n_valid = len(valid_tks)
+                            upper_tri = []
                             top_peers = []
-                            for t1 in valid_tks:
-                                r_obj = {"ticker": t1}
-                                for t2 in valid_tks:
+                            for i in range(n_valid - 1):
+                                t1 = valid_tks[i]
+                                row_vals = []
+                                for j in range(i + 1, n_valid):
+                                    t2 = valid_tks[j]
                                     v = corr_mat.loc[t1, t2] if (t1 in corr_mat.index and t2 in corr_mat.columns) else None
                                     if v is not None and not pd.isna(v):
-                                        fv = float(v)
-                                        r_obj[t2] = fv if not (math.isnan(fv) or math.isinf(fv)) else None
+                                        fv = round(float(v), 2)
+                                        row_vals.append(fv if not (math.isnan(fv) or math.isinf(fv)) else None)
                                     else:
-                                        r_obj[t2] = None
-                                mat_rows.append(r_obj)
+                                        row_vals.append(None)
+                                upper_tri.append(row_vals)
                                 if t1 == ticker:
                                     cand = [
-                                        {"ticker": t2, "corr": round(r_obj[t2], 2)}
-                                        for t2 in valid_tks
-                                        if t2 != ticker and r_obj.get(t2) is not None and r_obj[t2] > 0
+                                        {"ticker": valid_tks[i + 1 + offset], "corr": rv}
+                                        for offset, rv in enumerate(row_vals)
+                                        if rv is not None and rv > 0
                                     ]
                                     cand.sort(key=lambda x: x["corr"], reverse=True)
-                                    top_peers = cand[:3]
+                                    top_peers = cand[:5]
 
                             corr_by_period[tf_key] = {
                                 "startDate": _fmt_dk(sub_piv.index[0]),
                                 "endDate": _fmt_dk(sub_piv.index[-1]),
                                 "sessions": int(len(sub_piv)),
                                 "tickers": valid_tks,
-                                "matrix": mat_rows,
+                                "upperTri": upper_tri,
                                 "topPeers": top_peers,
                             }
 
