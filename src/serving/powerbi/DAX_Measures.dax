@@ -104,39 +104,77 @@ DIVIDE([Total_Liabilities_BVND], [Total_Assets_BVND], 0)
 
 // ------------------------------------------------------------------------------
 // NHÓM 6: ĐỊNH GIÁ & CHỈ SỐ SINH LỜI (Dim_Financial_Indicators)
+// Lưu ý: Dùng bộ lọc loại ngoại lệ (P/E âm hoặc > 100, P/B <= 0 hoặc > 20)
+// hoặc MEDIAN để tránh bị méo trung bình thị trường bởi vài mã đột biến.
 // ------------------------------------------------------------------------------
 
 Avg_PE = 
-AVERAGE(Dim_Financial_Indicators[PE])
+CALCULATE(
+    AVERAGE(Dim_Financial_Indicators[PE]),
+    Dim_Financial_Indicators[PE] > 0 && Dim_Financial_Indicators[PE] <= 100
+)
+
+Median_PE = 
+CALCULATE(
+    MEDIAN(Dim_Financial_Indicators[PE]),
+    Dim_Financial_Indicators[PE] > 0 && Dim_Financial_Indicators[PE] <= 100
+)
 
 Avg_PB = 
-AVERAGE(Dim_Financial_Indicators[PB])
+CALCULATE(
+    AVERAGE(Dim_Financial_Indicators[PB]),
+    Dim_Financial_Indicators[PB] > 0 && Dim_Financial_Indicators[PB] <= 20
+)
 
 Avg_ROE = 
-AVERAGE(Dim_Financial_Indicators[ROE])
+CALCULATE(
+    AVERAGE(Dim_Financial_Indicators[ROE]),
+    NOT(ISBLANK(Dim_Financial_Indicators[ROE])) &&
+    Dim_Financial_Indicators[ROE] >= -100 && Dim_Financial_Indicators[ROE] <= 100
+)
 
 Avg_ROA = 
-AVERAGE(Dim_Financial_Indicators[ROA])
+CALCULATE(
+    AVERAGE(Dim_Financial_Indicators[ROA]),
+    NOT(ISBLANK(Dim_Financial_Indicators[ROA]))
+)
 
 Avg_Net_Margin = 
-AVERAGE(Dim_Financial_Indicators[NetMargin])
+CALCULATE(
+    AVERAGE(Dim_Financial_Indicators[NetMargin]),
+    NOT(ISBLANK(Dim_Financial_Indicators[NetMargin]))
+)
 
 Avg_Debt_To_Equity = 
-AVERAGE(Dim_Financial_Indicators[DebtToEquity])
+CALCULATE(
+    AVERAGE(Dim_Financial_Indicators[DebtToEquity]),
+    Dim_Financial_Indicators[DebtToEquity] >= 0 && Dim_Financial_Indicators[DebtToEquity] <= 20
+)
 
 
 // ------------------------------------------------------------------------------
 // NHÓM 7: CỔ TỨC & SỰ KIỆN DOANH NGHIỆP (Fact_Dividends & Fact_Corporate_Events)
+// Lưu ý: Không nên dùng SUM(CashDividend_VND) cho nhiều mã vì đơn vị là VNĐ/CP;
+// ưu tiên Avg_Cash_Dividend hoặc Max_Cash_Dividend khi xem nhiều doanh nghiệp.
 // ------------------------------------------------------------------------------
 
 Total_Cash_Dividend = 
 SUM(Fact_Dividends[CashDividend_VND])
 
 Avg_Cash_Dividend = 
-AVERAGE(Fact_Dividends[CashDividend_VND])
+CALCULATE(
+    AVERAGE(Fact_Dividends[CashDividend_VND]),
+    Fact_Dividends[CashDividend_VND] > 0
+)
+
+Max_Cash_Dividend = 
+MAX(Fact_Dividends[CashDividend_VND])
 
 Dividend_Paying_Tickers = 
-DISTINCTCOUNT(Fact_Dividends[Ticker])
+CALCULATE(
+    DISTINCTCOUNT(Fact_Dividends[Ticker]),
+    Fact_Dividends[CashDividend_VND] > 0
+)
 
 Total_Events_Count = 
 COUNTROWS(Fact_Corporate_Events)

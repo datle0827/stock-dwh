@@ -120,21 +120,21 @@ def transform_news(con=None):
                     ELSE 'TIN_CHUNG'
                 END AS info_type,
                 COALESCE(
-                    TRY_CAST(published_at AS TIMESTAMP),
+                    TRY_CAST(left(replace(trim(CAST(published_at AS VARCHAR)), 'T', ' '), 19) AS TIMESTAMP),
                     CASE 
                         WHEN regexp_matches(raw_file_path, 'dt=\d{{4}}-\d{{2}}-\d{{2}}') 
                             THEN CAST(regexp_extract(raw_file_path, 'dt=(\d{{4}}-\d{{2}}-\d{{2}})', 1) || ' 00:00:00' AS TIMESTAMP)
                         ELSE NULL
                     END,
-                    CURRENT_TIMESTAMP
+                    CAST(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh' AS TIMESTAMP)
                 ) AS published_at,
                 COALESCE(
                     CASE 
                         WHEN regexp_matches(raw_file_path, 'dt=\d{{4}}-\d{{2}}-\d{{2}}') 
                             THEN CAST(regexp_extract(raw_file_path, 'dt=(\d{{4}}-\d{{2}}-\d{{2}})', 1) || ' 00:00:00' AS TIMESTAMP)
-                        ELSE TRY_CAST(published_at AS TIMESTAMP)
+                        ELSE TRY_CAST(left(replace(trim(CAST(published_at AS VARCHAR)), 'T', ' '), 19) AS TIMESTAMP)
                     END,
-                    CURRENT_TIMESTAMP
+                    CAST(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh' AS TIMESTAMP)
                 ) AS crawled_at,
                 trim(regexp_replace(regexp_replace(replace(replace(replace(replace(coalesce(summary, ''), '&nbsp;', ' '), '&#160;', ' '), '&quot;', '"'), '&amp;', '&'), '<[^>]+>', '', 'g'), '\s+', ' ', 'g')) AS clean_summary,
                 trim(regexp_replace(replace(replace(replace(replace(coalesce(full_text, ''), '&nbsp;', ' '), '&#160;', ' '), '&quot;', '"'), '&amp;', '&'), '\s+', ' ', 'g')) AS clean_full_text,

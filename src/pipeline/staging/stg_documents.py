@@ -57,7 +57,13 @@ def transform_documents(con=None):
                     WHEN lower(title) LIKE '%bctc%' OR lower(title) LIKE '%tài chính%' OR lower(title) LIKE '%tai chinh%' THEN 'BCTC'
                     ELSE 'OTHER'
                 END AS doc_type,
-                TRY_CAST(regexp_extract(title, '(19\d\d|20\d\d)') AS INTEGER) AS fiscal_year,
+                CASE
+                    WHEN TRY_CAST(regexp_extract(title, '(20[0-2]\d)') AS INTEGER) BETWEEN 2000 AND 2026
+                        THEN TRY_CAST(regexp_extract(title, '(20[0-2]\d)') AS INTEGER)
+                    WHEN TRY_CAST(regexp_extract(title, '(199\d)') AS INTEGER) BETWEEN 1995 AND 1999
+                        THEN TRY_CAST(regexp_extract(title, '(199\d)') AS INTEGER)
+                    ELSE NULL
+                END AS fiscal_year,
                 CASE
                     WHEN lower(title) LIKE '%quý 1%' OR lower(title) LIKE '%quy 1%' OR lower(title) LIKE '%q1%' THEN 'Q1'
                     WHEN lower(title) LIKE '%quý 2%' OR lower(title) LIKE '%quy 2%' OR lower(title) LIKE '%q2%' THEN 'Q2'

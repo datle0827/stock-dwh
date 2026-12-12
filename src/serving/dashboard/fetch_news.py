@@ -548,8 +548,9 @@ def fetch_news_list(con, ticker="ALL", page=1, page_size=12, q="", source="ALL",
         conditions.append("upper(n.info_type) = ?")
         where_params.append(info_type_clean)
 
+    vn_now_sql = "CAST(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh' AS TIMESTAMP)"
     if has_days and days_int is not None:
-        conditions.append("n.published_at IS NOT NULL AND date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) BETWEEN 0 AND ?")
+        conditions.append(f"n.published_at IS NOT NULL AND date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) BETWEEN 0 AND ?")
         where_params.append(days_int)
 
     if has_q:
@@ -585,17 +586,17 @@ def fetch_news_list(con, ticker="ALL", page=1, page_size=12, q="", source="ALL",
     # - Trong quý (dưới 90 ngày): Thưởng +1 đến +2 điểm
     # - Cũ dần (1-2 năm): Phạt -2 đến -4.5 điểm
     # - Rất cũ (>2-3 năm): Phạt nặng -7 đến -10 điểm để không đẩy tin cũ lấn át tin mới
-    recency_decay_expr = """
+    recency_decay_expr = f"""
         CASE 
             WHEN n.published_at IS NULL THEN -10.0
-            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) <= 3   THEN 4.0
-            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) <= 14  THEN 3.0
-            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) <= 30  THEN 2.0
-            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) <= 90  THEN 1.0
-            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) <= 180 THEN 0.0
-            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) <= 365 THEN -2.0
-            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) <= 730 THEN -4.5
-            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), CURRENT_TIMESTAMP) <= 1095 THEN -7.0
+            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) <= 3   THEN 4.0
+            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) <= 14  THEN 3.0
+            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) <= 30  THEN 2.0
+            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) <= 90  THEN 1.0
+            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) <= 180 THEN 0.0
+            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) <= 365 THEN -2.0
+            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) <= 730 THEN -4.5
+            WHEN date_diff('day', CAST(n.published_at AS TIMESTAMP), {vn_now_sql}) <= 1095 THEN -7.0
             ELSE -10.0
         END
     """

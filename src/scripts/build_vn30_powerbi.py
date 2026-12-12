@@ -247,21 +247,6 @@ def build_powerbi_report():
         source_csv=os.path.join(data_dir, "Fact_Global_Macro.csv")
     )
 
-    # 1.10 Fact_Vietnam_Macro (GDP, CPI, FDI...)
-    print("10. Đang nạp Fact_Vietnam_Macro (90 dòng chỉ số vĩ mô VN)...")
-    df_vn_macro = pd.read_csv(os.path.join(data_dir, "Fact_Vietnam_Macro.csv")).fillna(0.0)
-    vn_macro_cols = [
-        {"name": "Year", "data_type": "Int64"},
-        {"name": "Indicator", "data_type": "String"},
-        {"name": "Value", "data_type": "Double"}
-    ]
-    builder.add_table(
-        name="Fact_Vietnam_Macro",
-        columns=vn_macro_cols,
-        rows=df_vn_macro.to_dict('records'),
-        source_csv=os.path.join(data_dir, "Fact_Vietnam_Macro.csv")
-    )
-
     # =========================================================
     # 2. ADD RELATIONSHIPS (STAR SCHEMA)
     # =========================================================

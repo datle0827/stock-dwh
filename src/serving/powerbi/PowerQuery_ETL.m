@@ -203,18 +203,7 @@ in
     #"Changed Type"
 
 
-// 16. Fact_Vietnam_Macro (Chỉ số vĩ mô Việt Nam theo năm: GDP, CPI, FDI, Tăng trưởng tín dụng)
-let
-    Source = Csv.Document(File.Contents("d:\Downloads\stock-dwh\src\serving\powerbi\data\Fact_Vietnam_Macro.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
-        {"Year", Int64.Type}, {"Indicator", type text}, {"Value", type number}
-    })
-in
-    #"Changed Type"
-
-
-// 17. Fact_Exchange_Rate (Tỷ giá ngoại tệ USD/VND, EUR/VND ngân hàng VCB)
+// 16. Fact_Exchange_Rate (Tỷ giá ngoại tệ USD/VND, EUR/VND ngân hàng VCB)
 let
     Source = Csv.Document(File.Contents("d:\Downloads\stock-dwh\src\serving\powerbi\data\Fact_Exchange_Rate.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),

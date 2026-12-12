@@ -9,7 +9,7 @@ Chạy toàn bộ các bước làm sạch & biến đổi dữ liệu từ tầ
 5. stg_financial_reports: Chuẩn hóa 6.6M chỉ số BCTC quý/năm (BS, IS, CF).
 6. stg_foreign_trading: Chuẩn hóa 1.9M phiên giao dịch khối ngoại mua/bán ròng.
 7. stg_corporate_events: Chuẩn hóa 30k sự kiện chia cổ tức, ĐHCĐ, phát hành.
-8. Macro & Indicators: stg_global_macro, stg_vietnam_macro, stg_exchange_rate, stg_interest_rate, stg_dividends, stg_market_index.
+8. Macro & Indicators: stg_global_macro, stg_exchange_rate, stg_interest_rate, stg_dividends, stg_market_index.
 """
 import os
 import sys
@@ -64,34 +64,69 @@ def transform_financial_reports(con):
     """)
 
     # Tổng hợp mart.fact_financial_summary từ staging.stg_financial_reports
+    # Hỗ trợ đồng thời cả 3 chuẩn BCTC VAS: Doanh nghiệp, Ngân hàng (VCB/BID...), Chứng khoán (SSI/VND...)
     db.safe_drop(con, "mart.fact_financial_summary")
     con.execute("""
         CREATE TABLE mart.fact_financial_summary AS
+        WITH base AS (
+            SELECT
+                ticker,
+                year,
+                quarter,
+                CASE WHEN quarter = 0 THEN 'FY/' || CAST(year AS VARCHAR)
+                     ELSE 'Q' || CAST(quarter AS VARCHAR) || '/' || CAST(year AS VARCHAR)
+                END AS period,
+                COALESCE(
+                    MAX(CASE WHEN report_type = 'IncomeStatement' AND item_id = 3 AND lower(item_name) LIKE '%doanh thu thuần%' THEN value END),
+                    MAX(CASE WHEN report_type = 'IncomeStatement' AND item_id = 112 AND lower(item_name) LIKE '%doanh thu hoạt động%' THEN value END),
+                    MAX(CASE WHEN report_type = 'IncomeStatement' AND item_id = 1 THEN value END),
+                    0.0
+                ) AS rev_raw,
+                COALESCE(
+                    MAX(CASE WHEN report_type = 'IncomeStatement' AND item_id IN (19, 13, 11)
+                              AND lower(item_name) LIKE '%lợi nhuận%' AND lower(item_name) LIKE '%sau thuế%'
+                              AND lower(item_name) NOT LIKE '%không kiểm soát%' AND lower(item_name) NOT LIKE '%cổ đông%'
+                              AND lower(item_name) NOT LIKE '%toàn diện%' THEN value END),
+                    MAX(CASE WHEN report_type = 'IncomeStatement' AND item_id = 21 THEN value END),
+                    0.0
+                ) AS np_raw,
+                COALESCE(MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 101 AND lower(item_name) LIKE '%ngắn hạn%' THEN value END), 0.0) AS ca_raw,
+                COALESCE(MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 102 AND (lower(item_name) LIKE '%dài hạn%' OR lower(item_name) LIKE '%cố định%') THEN value END), 0.0) AS nca_raw,
+                COALESCE(MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 2 THEN value END), 0.0) AS ta_raw,
+                COALESCE(
+                    MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id IN (301, 3) AND lower(item_name) LIKE '%nợ phải trả%' AND lower(item_name) NOT LIKE '%ngắn hạn%' AND lower(item_name) NOT LIKE '%dài hạn%' THEN value END),
+                    SUM(CASE WHEN report_type = 'BalanceSheet' AND item_id IN (301, 302, 303, 304, 305, 306, 307)
+                              AND lower(item_name) NOT LIKE '%vốn chủ sở hữu%' AND lower(item_name) NOT LIKE '%vốn và các quỹ%'
+                              AND lower(item_name) NOT LIKE '%nợ phải trả%' THEN value END),
+                    0.0
+                ) AS tl_raw,
+                COALESCE(
+                    MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id IN (302, 4, 401) AND lower(item_name) LIKE '%vốn chủ sở hữu%' THEN value END),
+                    MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 308 AND lower(item_name) LIKE '%vốn và các quỹ%' THEN value END),
+                    0.0
+                ) AS eq_raw,
+                COALESCE(
+                    MAX(CASE WHEN report_type IN ('CashFlowIndirect', 'CashFlowDirect') AND lower(item_name) LIKE '%lưu chuyển tiền thuần từ hoạt động kinh doanh%' AND lower(item_name) NOT LIKE '%trước%' THEN value END),
+                    0.0
+                ) AS ocf_raw
+            FROM staging.stg_financial_reports
+            WHERE quarter IS NOT NULL
+            GROUP BY ticker, year, quarter
+        )
         SELECT
             ticker,
             year,
             quarter,
-            CASE WHEN quarter = 0 THEN 'FY/' || CAST(year AS VARCHAR)
-                 ELSE 'Q' || CAST(quarter AS VARCHAR) || '/' || CAST(year AS VARCHAR)
-            END AS period,
-            ROUND(COALESCE(MAX(CASE WHEN report_type = 'IncomeStatement' AND item_id = 1 THEN value END), 0.0) / 1e9, 2) AS revenue_bvnd,
-            ROUND(COALESCE(
-                MAX(CASE WHEN report_type = 'IncomeStatement' AND item_id IN (19, 13) THEN value END),
-                MAX(CASE WHEN report_type = 'IncomeStatement' AND item_id = 21 THEN value END),
-                0.0
-            ) / 1e9, 2) AS net_profit_bvnd,
-            ROUND(COALESCE(MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 101 AND lower(item_name) LIKE '%ngắn hạn%' THEN value END), 0.0) / 1e9, 2) AS current_assets_bvnd,
-            ROUND(COALESCE(MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 102 AND (lower(item_name) LIKE '%dài hạn%' OR lower(item_name) LIKE '%cố định%') THEN value END), 0.0) / 1e9, 2) AS non_current_assets_bvnd,
-            ROUND(COALESCE(MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 2 THEN value END), 0.0) / 1e9, 2) AS total_assets_bvnd,
-            ROUND(COALESCE(MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 301 AND lower(item_name) LIKE '%nợ phải trả%' THEN value END), 0.0) / 1e9, 2) AS total_liabilities_bvnd,
-            ROUND(COALESCE(MAX(CASE WHEN report_type = 'BalanceSheet' AND item_id = 302 AND lower(item_name) LIKE '%vốn chủ sở hữu%' THEN value END), 0.0) / 1e9, 2) AS equity_bvnd,
-            ROUND(COALESCE(
-                MAX(CASE WHEN report_type IN ('CashFlowIndirect', 'CashFlowDirect') AND lower(item_name) LIKE '%lưu chuyển tiền thuần từ hoạt động kinh doanh%' AND lower(item_name) NOT LIKE '%trước%' THEN value END),
-                0.0
-            ) / 1e9, 2) AS operating_cash_flow_bvnd
-        FROM staging.stg_financial_reports
-        WHERE quarter IS NOT NULL
-        GROUP BY ticker, year, quarter
+            period,
+            ROUND(rev_raw / 1e9, 2) AS revenue_bvnd,
+            ROUND(np_raw / 1e9, 2) AS net_profit_bvnd,
+            ROUND(ca_raw / 1e9, 2) AS current_assets_bvnd,
+            ROUND(nca_raw / 1e9, 2) AS non_current_assets_bvnd,
+            ROUND(ta_raw / 1e9, 2) AS total_assets_bvnd,
+            ROUND(CASE WHEN tl_raw = 0 AND ta_raw > 0 AND eq_raw > 0 THEN ta_raw - eq_raw ELSE tl_raw END / 1e9, 2) AS total_liabilities_bvnd,
+            ROUND(eq_raw / 1e9, 2) AS equity_bvnd,
+            ROUND(ocf_raw / 1e9, 2) AS operating_cash_flow_bvnd
+        FROM base
         ORDER BY ticker, year, quarter;
     """)
     return con.execute("SELECT count(*) FROM staging.stg_financial_reports").fetchone()[0]
@@ -100,19 +135,32 @@ def transform_foreign_trading(con):
     db.safe_drop(con, "staging.stg_foreign_trading")
     con.execute("""
         CREATE TABLE staging.stg_foreign_trading AS
-        SELECT DISTINCT
-            symbol AS ticker,
-            CAST(strftime(TRY_CAST(date AS DATE), '%Y%m%d') AS INTEGER) AS date_key,
-            COALESCE(TRY_CAST(buyForeignQuantity AS BIGINT), 0) AS foreign_buy_vol,
-            COALESCE(TRY_CAST(buyForeignValue AS DOUBLE), 0.0) AS foreign_buy_val,
-            COALESCE(TRY_CAST(sellForeignQuantity AS BIGINT), 0) AS foreign_sell_vol,
-            COALESCE(TRY_CAST(sellForeignValue AS DOUBLE), 0.0) AS foreign_sell_val,
-            COALESCE(TRY_CAST((buyForeignQuantity - sellForeignQuantity) AS BIGINT), 0) AS net_vol,
-            COALESCE(TRY_CAST((buyForeignValue - sellForeignValue) AS DOUBLE), 0.0) AS net_val,
-            COALESCE(TRY_CAST(currentForeignRoom AS BIGINT), 0) AS room_left,
-            CAST(0.0 AS DOUBLE) AS ownership_pct
-        FROM raw.raw_foreign_trading
-        WHERE symbol IS NOT NULL AND date IS NOT NULL;
+        WITH ranked AS (
+            SELECT
+                symbol AS ticker,
+                CAST(strftime(TRY_CAST(date AS DATE), '%Y%m%d') AS INTEGER) AS date_key,
+                COALESCE(TRY_CAST(buyForeignQuantity AS BIGINT), 0) AS foreign_buy_vol,
+                COALESCE(TRY_CAST(buyForeignValue AS DOUBLE), 0.0) AS foreign_buy_val,
+                COALESCE(TRY_CAST(sellForeignQuantity AS BIGINT), 0) AS foreign_sell_vol,
+                COALESCE(TRY_CAST(sellForeignValue AS DOUBLE), 0.0) AS foreign_sell_val,
+                COALESCE(TRY_CAST((buyForeignQuantity - sellForeignQuantity) AS BIGINT), 0) AS net_vol,
+                COALESCE(TRY_CAST((buyForeignValue - sellForeignValue) AS DOUBLE), 0.0) AS net_val,
+                COALESCE(TRY_CAST(currentForeignRoom AS BIGINT), 0) AS room_left,
+                CAST(0.0 AS DOUBLE) AS ownership_pct,
+                ROW_NUMBER() OVER (
+                    PARTITION BY symbol, CAST(strftime(TRY_CAST(date AS DATE), '%Y%m%d') AS INTEGER)
+                    ORDER BY (COALESCE(TRY_CAST(buyForeignQuantity AS BIGINT), 0) + COALESCE(TRY_CAST(sellForeignQuantity AS BIGINT), 0)) DESC,
+                             ABS(COALESCE(TRY_CAST(buyForeignValue AS DOUBLE), 0.0)) DESC
+                ) AS rn
+            FROM raw.raw_foreign_trading
+            WHERE symbol IS NOT NULL AND TRY_CAST(date AS DATE) IS NOT NULL
+        )
+        SELECT
+            ticker, date_key, foreign_buy_vol, foreign_buy_val,
+            foreign_sell_vol, foreign_sell_val, net_vol, net_val,
+            room_left, ownership_pct
+        FROM ranked
+        WHERE rn = 1;
     """)
 
     db.safe_drop(con, "mart.fact_foreign_trading")
@@ -126,21 +174,35 @@ def transform_corporate_events(con):
     db.safe_drop(con, "staging.stg_corporate_events")
     con.execute("""
         CREATE TABLE staging.stg_corporate_events AS
-        SELECT DISTINCT
-            code AS ticker,
-            CAST(CASE
-                WHEN year(TRY_CAST(effectiveDate AS DATE)) > 2026 THEN COALESCE(TRY_CAST(disclosureDate AS DATE), TRY_CAST(effectiveDate AS DATE))
-                ELSE COALESCE(TRY_CAST(effectiveDate AS DATE), TRY_CAST(disclosureDate AS DATE))
-            END AS DATE) AS event_date,
-            COALESCE(typeDesc, type, 'Khác') AS event_type,
-            COALESCE(NULLIF(TRIM(note), ''), NULLIF(TRIM(typeDesc), ''), 'Thông tin sự kiện') AS event_desc,
-            COALESCE(TRY_CAST(dividend AS DOUBLE), 0.0) AS dividend,
-            COALESCE(TRY_CAST(ratio AS DOUBLE), 0.0) AS ratio,
-            'VNDirect' AS source
-        FROM raw.raw_corporate_events
-        WHERE code IS NOT NULL
-          AND COALESCE(locale, 'VN') = 'VN'
-          AND (effectiveDate IS NOT NULL OR disclosureDate IS NOT NULL);
+        WITH cleaned AS (
+            SELECT
+                code AS ticker,
+                CAST(CASE
+                    WHEN year(TRY_CAST(effectiveDate AS DATE)) > 2026 THEN COALESCE(TRY_CAST(disclosureDate AS DATE), TRY_CAST(effectiveDate AS DATE))
+                    ELSE COALESCE(TRY_CAST(effectiveDate AS DATE), TRY_CAST(disclosureDate AS DATE))
+                END AS DATE) AS event_date,
+                COALESCE(typeDesc, type, 'Khác') AS event_type,
+                COALESCE(NULLIF(TRIM(note), ''), NULLIF(TRIM(typeDesc), ''), 'Thông tin sự kiện') AS event_desc,
+                COALESCE(TRY_CAST(dividend AS DOUBLE), 0.0) AS dividend,
+                COALESCE(TRY_CAST(ratio AS DOUBLE), 0.0) AS ratio,
+                'VNDirect' AS source
+            FROM raw.raw_corporate_events
+            WHERE code IS NOT NULL
+              AND COALESCE(locale, 'VN') = 'VN'
+              AND (effectiveDate IS NOT NULL OR disclosureDate IS NOT NULL)
+        ),
+        ranked AS (
+            SELECT *,
+                ROW_NUMBER() OVER (
+                    PARTITION BY ticker, event_date, event_type, event_desc
+                    ORDER BY dividend DESC, ratio DESC
+                ) AS rn
+            FROM cleaned
+            WHERE event_date IS NOT NULL
+        )
+        SELECT ticker, event_date, event_type, event_desc, dividend, ratio, source
+        FROM ranked
+        WHERE rn = 1;
     """)
 
     db.safe_drop(con, "mart.fact_corporate_events")
@@ -155,48 +217,58 @@ def transform_macro_and_market(con):
     db.safe_drop(con, "staging.stg_global_macro")
     con.execute("""
         CREATE TABLE staging.stg_global_macro AS
-        SELECT DISTINCT
-            CAST(strftime(TRY_CAST("Date" AS DATE), '%Y%m%d') AS INTEGER) AS date_key,
-            TRY_CAST("Date" AS DATE) AS full_date,
-            symbol,
-            indicator_name,
-            CAST(close_price AS DOUBLE) AS close_price
-        FROM raw.raw_global_macro
-        WHERE symbol IS NOT NULL AND "Date" IS NOT NULL;
+        WITH ranked AS (
+            SELECT
+                CAST(strftime(TRY_CAST("Date" AS DATE), '%Y%m%d') AS INTEGER) AS date_key,
+                TRY_CAST("Date" AS DATE) AS full_date,
+                symbol,
+                indicator_name,
+                CAST(close_price AS DOUBLE) AS close_price,
+                ROW_NUMBER() OVER (
+                    PARTITION BY CAST(strftime(TRY_CAST("Date" AS DATE), '%Y%m%d') AS INTEGER), symbol
+                    ORDER BY close_price DESC NULLS LAST
+                ) AS rn
+            FROM raw.raw_global_macro
+            WHERE symbol IS NOT NULL AND TRY_CAST("Date" AS DATE) IS NOT NULL
+        )
+        SELECT date_key, full_date, symbol, indicator_name, close_price
+        FROM ranked
+        WHERE rn = 1;
     """)
     db.safe_drop(con, "mart.fact_global_macro")
     con.execute("CREATE TABLE mart.fact_global_macro AS SELECT * FROM staging.stg_global_macro;")
 
-    # Vietnam Macro
-    db.safe_drop(con, "staging.stg_vietnam_macro")
-    con.execute("""
-        CREATE TABLE staging.stg_vietnam_macro AS
-        SELECT DISTINCT
-            CAST(year AS INTEGER) AS year,
-            indicator,
-            CAST(value AS DOUBLE) AS value
-        FROM raw.raw_vietnam_macro
-        WHERE indicator IS NOT NULL AND year IS NOT NULL;
-    """)
-    db.safe_drop(con, "mart.fact_vietnam_macro")
-    con.execute("CREATE TABLE mart.fact_vietnam_macro AS SELECT * FROM staging.stg_vietnam_macro;")
-
-    # Exchange Rate
+    # Exchange Rate (khử trùng lặp theo khóa (date_key, currency, source), giữ bản cập nhật cuối ngày)
     db.safe_drop(con, "staging.stg_exchange_rate")
     con.execute("""
         CREATE TABLE staging.stg_exchange_rate AS
-        SELECT DISTINCT
-            COALESCE(
-                TRY_CAST(strftime(TRY_CAST(date_time AS DATE), '%Y%m%d') AS INTEGER),
-                TRY_CAST(strftime(TRY_CAST(dt AS DATE), '%Y%m%d') AS INTEGER)
-            ) AS date_key,
-            currency_code AS currency,
-            TRY_CAST(REPLACE(CAST(buy AS VARCHAR), ',', '') AS DOUBLE) AS buy,
-            TRY_CAST(REPLACE(CAST(transfer AS VARCHAR), ',', '') AS DOUBLE) AS transfer,
-            TRY_CAST(REPLACE(CAST(sell AS VARCHAR), ',', '') AS DOUBLE) AS sell,
-            'Vietcombank' AS source
-        FROM raw.raw_exchange_rate
-        WHERE currency_code IS NOT NULL AND (date_time IS NOT NULL OR dt IS NOT NULL);
+        WITH cleaned AS (
+            SELECT
+                COALESCE(
+                    TRY_CAST(strftime(TRY_CAST(date_time AS DATE), '%Y%m%d') AS INTEGER),
+                    TRY_CAST(strftime(TRY_CAST(dt AS DATE), '%Y%m%d') AS INTEGER)
+                ) AS date_key,
+                currency_code AS currency,
+                TRY_CAST(REPLACE(CAST(buy AS VARCHAR), ',', '') AS DOUBLE) AS buy,
+                TRY_CAST(REPLACE(CAST(transfer AS VARCHAR), ',', '') AS DOUBLE) AS transfer,
+                TRY_CAST(REPLACE(CAST(sell AS VARCHAR), ',', '') AS DOUBLE) AS sell,
+                'Vietcombank' AS source,
+                TRY_CAST(date_time AS TIMESTAMP) AS ts_order
+            FROM raw.raw_exchange_rate
+            WHERE currency_code IS NOT NULL AND (date_time IS NOT NULL OR dt IS NOT NULL)
+        ),
+        ranked AS (
+            SELECT *,
+                ROW_NUMBER() OVER (
+                    PARTITION BY date_key, currency, source
+                    ORDER BY ts_order DESC NULLS LAST, sell DESC NULLS LAST
+                ) AS rn
+            FROM cleaned
+            WHERE date_key IS NOT NULL
+        )
+        SELECT date_key, currency, buy, transfer, sell, source
+        FROM ranked
+        WHERE rn = 1;
     """)
     db.safe_drop(con, "mart.fact_exchange_rate")
     con.execute("""

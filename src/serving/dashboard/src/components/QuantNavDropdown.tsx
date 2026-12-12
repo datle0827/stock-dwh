@@ -21,7 +21,7 @@ const QUANT_MENU_ITEMS: {
   {
     id: 'matrix',
     label: 'Ma trận đối đầu',
-    desc: 'So sánh 5 mô hình trên rổ cổ phiếu',
+    desc: 'So sánh 5 chỉ báo kỹ thuật trên rổ cổ phiếu',
     Icon: Grid3X3,
   },
   {
@@ -78,7 +78,7 @@ export default function QuantNavDropdown({
         }`}
       >
         <SlidersHorizontal className={`w-4 h-4 ${isActivePage ? 'text-blue-600' : 'text-gray-400'}`} />
-        <span>Mô hình Định lượng</span>
+        <span>Chỉ báo Kỹ thuật</span>
         <ChevronDown
           className={`w-3.5 h-3.5 transition-transform duration-150 ${
             open ? 'rotate-180' : ''
@@ -89,7 +89,7 @@ export default function QuantNavDropdown({
       {open && (
         <div
           role="menu"
-          aria-label="Menu Mô hình Định lượng"
+          aria-label="Menu Chỉ báo Kỹ thuật"
           className="absolute right-0 xl:left-0 xl:right-auto top-full mt-1 w-64 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-50"
         >
           {QUANT_MENU_ITEMS.map(({ id, label, desc, Icon }) => {

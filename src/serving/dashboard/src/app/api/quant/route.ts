@@ -51,7 +51,8 @@ export async function POST(request: Request) {
       const params = JSON.stringify(body.params || {});
       const basket = body.basket || 'VN30';
       const startDate = body.startDate || 'all';
-      args.push(modelId, params, basket, startDate);
+      const endDate = body.endDate || 'all';
+      args.push(modelId, params, basket, startDate, endDate);
     } else if (action === 'macro_impact') {
       const ticker = body.ticker || 'GAS';
       const macroSymbol = body.macroSymbol || 'CL=F';
@@ -83,7 +84,8 @@ export async function POST(request: Request) {
     } else if (action === 'batch_matrix') {
       const basket = body.basket || 'VN30';
       const startDate = body.startDate || 'all';
-      args.push(basket, startDate);
+      const endDate = body.endDate || 'all';
+      args.push(basket, startDate, endDate);
     } else {
       return NextResponse.json({ error: `Unknown action ${action}` }, { status: 400 });
     }

@@ -22,8 +22,38 @@ import logging
 import os
 import re
 import argparse
-from datetime import date, datetime, timedelta
+import calendar
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+VN_TZ = timezone(timedelta(hours=7))
+
+
+def _now_vn() -> datetime:
+    """Trả về thời gian hiện tại theo múi giờ Việt Nam (UTC+7, naive wall-clock)."""
+    return datetime.now(VN_TZ).replace(tzinfo=None)
+
+
+def _parse_iso_to_vn(raw_val: str) -> datetime | None:
+    """Parse chuỗi ISO8601 về thời gian chuẩn Việt Nam (UTC+7, naive).
+    - Nếu chuỗi có offset (+07:00, Z, +00:00...): quy đổi chính xác sang UTC+7.
+    - Nếu chuỗi không có offset (các báo VN thường ghi sẵn giờ VN): giữ nguyên giờ VN.
+    """
+    if not raw_val:
+        return None
+    s = str(raw_val).strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is not None:
+            return dt.astimezone(VN_TZ).replace(tzinfo=None)
+        return dt
+    except Exception:
+        try:
+            return datetime.fromisoformat(s[:19])
+        except Exception:
+            return None
 from bs4 import BeautifulSoup
 from lxml import etree as lxml_et
 import aiohttp
@@ -309,8 +339,9 @@ def _parse_rss_entries(rss_url: str) -> list[dict]:
         pub_dt = None
         if getattr(e, "published_parsed", None):
             try:
-                from time import mktime
-                pub_dt = datetime.fromtimestamp(mktime(e.published_parsed))
+                # feedparser luôn chuẩn hóa published_parsed về UTC -> quy đổi chính xác sang giờ Việt Nam (UTC+7)
+                utc_ts = calendar.timegm(e.published_parsed)
+                pub_dt = datetime.fromtimestamp(utc_ts, tz=timezone.utc).astimezone(VN_TZ).replace(tzinfo=None)
             except Exception:
                 pass
         entries.append({
@@ -425,22 +456,17 @@ async def _scrape_article_async(
     og_img = soup.find("meta", property="og:image")
     image_url = og_img["content"].strip() if og_img and og_img.get("content") else entry.get("image_url", "")
 
-    # Published date
+    # Published date (luôn chuẩn hóa về giờ Việt Nam UTC+7, naive wall-clock)
     pub_dt = None
     for attr in ["article:published_time", "datePublished", "pubdate"]:
         tag_m = soup.find("meta", property=attr) or soup.find("meta", attrs={"name": attr})
         if tag_m and tag_m.get("content"):
-            try:
-                pub_dt = datetime.fromisoformat(tag_m["content"][:19])
+            pub_dt = _parse_iso_to_vn(tag_m["content"])
+            if pub_dt:
                 break
-            except Exception:
-                pass
 
     if not pub_dt and entry.get("pub_date_raw"):
-        try:
-            pub_dt = datetime.fromisoformat(entry["pub_date_raw"][:19])
-        except Exception:
-            pass
+        pub_dt = _parse_iso_to_vn(entry["pub_date_raw"])
 
     # Author
     author = ""
@@ -629,7 +655,7 @@ async def _crawl_daily_sources_async(
                     continue
 
                 nid = hashlib.sha1(res["url"].encode()).hexdigest()
-                pub_dt = res["_pub_dt_obj"] or datetime.now()
+                pub_dt = res["_pub_dt_obj"] or _now_vn()
                 detected = detect_tickers_with_score(res["title"], res["full_text"])
 
                 payload = {

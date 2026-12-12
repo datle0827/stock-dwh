@@ -35,6 +35,22 @@ CREATE TABLE IF NOT EXISTS mart.fact_foreign_trading (
     PRIMARY KEY (ticker, date_key)
 );
 
+CREATE TABLE IF NOT EXISTS mart.fact_financial_summary (
+    ticker                  VARCHAR,
+    year                    INTEGER,
+    quarter                 INTEGER,
+    period                  VARCHAR,
+    revenue_bvnd            DOUBLE,
+    net_profit_bvnd         DOUBLE,
+    current_assets_bvnd     DOUBLE,
+    non_current_assets_bvnd DOUBLE,
+    total_assets_bvnd       DOUBLE,
+    total_liabilities_bvnd  DOUBLE,
+    equity_bvnd             DOUBLE,
+    operating_cash_flow_bvnd DOUBLE,
+    PRIMARY KEY (ticker, year, quarter)
+);
+
 CREATE TABLE IF NOT EXISTS mart.fact_corporate_events (
     ticker     VARCHAR,
     event_date DATE,
@@ -43,7 +59,7 @@ CREATE TABLE IF NOT EXISTS mart.fact_corporate_events (
     dividend   DOUBLE,
     ratio      DOUBLE,
     source     VARCHAR,
-    PRIMARY KEY (ticker, event_date, event_desc)
+    PRIMARY KEY (ticker, event_date, event_type, event_desc)
 );
 
 CREATE TABLE IF NOT EXISTS mart.fact_exchange_rate (
@@ -67,6 +83,7 @@ CREATE TABLE IF NOT EXISTS mart.fact_news (
     published_at  TIMESTAMP,
     crawled_at    TIMESTAMP,
     summary       VARCHAR,
+    full_text     VARCHAR,
     url           VARCHAR,
     image_url     VARCHAR,
     sentiment     DOUBLE,
@@ -94,7 +111,9 @@ CREATE TABLE IF NOT EXISTS mart.fact_documents (
 );
 
 CREATE TABLE IF NOT EXISTS mart.bridge_news_ticker (
-    news_id VARCHAR, ticker VARCHAR,
+    news_id         VARCHAR,
+    ticker          VARCHAR,
+    relevance_score DOUBLE,
     PRIMARY KEY (news_id, ticker)
 );
 
@@ -107,21 +126,14 @@ CREATE TABLE IF NOT EXISTS mart.fact_global_macro (
     PRIMARY KEY (date_key, symbol)
 );
 
-CREATE TABLE IF NOT EXISTS mart.fact_vietnam_macro (
-    year      INTEGER,
-    indicator VARCHAR,
-    value     DOUBLE,
-    PRIMARY KEY (year, indicator)
-);
-
 CREATE TABLE IF NOT EXISTS mart.fact_dividends (
     ticker         VARCHAR,
     year           INTEGER,
     cash_dividend  DOUBLE,
     stock_dividend DOUBLE,
-    total_payments BIGINT,
-    total_assets   DECIMAL(2,1),
-    equity         DECIMAL(2,1)
+    total_assets   DOUBLE,
+    equity         DOUBLE,
+    PRIMARY KEY (ticker, year)
 );
 
 CREATE TABLE IF NOT EXISTS mart.fact_market_index (

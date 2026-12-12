@@ -402,8 +402,7 @@ def get_market_overview(con):
     macro_payload = {
         "global": [],
         "exchangeRates": {"date": None, "rates": [], "usdTrend": []},
-        "interestRates": {"date": None, "sbv": [], "vcb": []},
-        "vietnam": []
+        "interestRates": {"date": None, "sbv": [], "vcb": []}
     }
     try:
         global_summary_df = con.execute("""
@@ -535,30 +534,6 @@ def get_market_overview(con):
                     macro_payload["interestRates"]["sbv"].append(item)
                 else:
                     macro_payload["interestRates"]["vcb"].append(item)
-    except Exception:
-        pass
-
-    # VN Macro
-    try:
-        vn_df = con.execute("""
-            SELECT year, indicator, value
-            FROM mart.fact_vietnam_macro
-            WHERE year >= 2015
-            ORDER BY year ASC
-        """).df()
-        year_map = {}
-        for _, r in vn_df.iterrows():
-            yr = int(r['year'])
-            year_map.setdefault(yr, {"year": yr})
-            ind = r['indicator']
-            val = round(safe_float(r['value']), 2)
-            if 'GDP' in ind:
-                year_map[yr]['gdp'] = val
-            elif 'CPI' in ind or 'Inflation' in ind:
-                year_map[yr]['cpi'] = val
-            elif 'FDI' in ind:
-                year_map[yr]['fdi'] = round(val / 1e9, 2)
-        macro_payload["vietnam"] = [year_map[y] for y in sorted(year_map.keys())]
     except Exception:
         pass
 

@@ -61,7 +61,7 @@ def load_all_raw_to_db(con=None):
         cnt = con.execute("SELECT count(*) FROM raw.raw_financial_indicators").fetchone()[0]
         log.info(f"-> raw.raw_financial_indicators: {cnt:,} dòng ({time.time()-t0:.2f}s)")
 
-    # 4. raw.raw_global_macro, vietnam_macro, exchange_rates
+    # 4. raw.raw_global_macro, exchange_rates
     t0 = time.time()
     p_gmac = f"{raw_str}/macro/global_macro/global_macro_history.csv"
     if not os.path.exists(p_gmac):
@@ -70,15 +70,6 @@ def load_all_raw_to_db(con=None):
         con.execute(f"CREATE OR REPLACE TABLE raw.raw_global_macro AS SELECT * FROM read_csv_auto('{p_gmac}')")
         cnt = con.execute("SELECT count(*) FROM raw.raw_global_macro").fetchone()[0]
         log.info(f"-> raw.raw_global_macro: {cnt:,} dòng ({time.time()-t0:.2f}s)")
-
-    t0 = time.time()
-    p_vnmac = f"{raw_str}/macro/vietnam_macro/vietnam_macro_worldbank.csv"
-    if not os.path.exists(p_vnmac):
-        p_vnmac = f"{raw_str}/macro/vietnam_macro_worldbank.csv"
-    if os.path.exists(p_vnmac):
-        con.execute(f"CREATE OR REPLACE TABLE raw.raw_vietnam_macro AS SELECT * FROM read_csv_auto('{p_vnmac}')")
-        cnt = con.execute("SELECT count(*) FROM raw.raw_vietnam_macro").fetchone()[0]
-        log.info(f"-> raw.raw_vietnam_macro: {cnt:,} dòng ({time.time()-t0:.2f}s)")
 
     t0 = time.time()
     try:
@@ -113,12 +104,32 @@ def load_all_raw_to_db(con=None):
             cnt = con.execute("SELECT count(*) FROM raw.raw_corporate_events").fetchone()[0]
             log.info(f"-> raw.raw_corporate_events: {cnt:,} dòng (partition: {ev_dirs[-1].split('=')[-1]}) ({time.time()-t0:.2f}s)")
 
-    # 7. raw.raw_documents (223k documents metadata)
+    # 7. raw.raw_documents (226k+ documents metadata)
     t0 = time.time()
     doc_files = glob.glob(f"{raw_str}/documents/metadata/*.csv")
     if doc_files:
         con.execute(f"""
             CREATE OR REPLACE TABLE raw.raw_documents AS
+            WITH dedup_docs AS (
+                SELECT
+                    upper(trim(CAST(ticker AS VARCHAR))) AS ticker,
+                    trim(CAST(title AS VARCHAR)) AS title,
+                    TRY_CAST(published_date AS DATE) AS published_date,
+                    trim(CAST(document_url AS VARCHAR)) AS document_url
+                FROM read_csv_auto('{raw_str}/documents/metadata/*.csv', union_by_name=True, all_varchar=True)
+                WHERE document_url IS NOT NULL AND trim(CAST(document_url AS VARCHAR)) != ''
+                  AND ticker IS NOT NULL AND trim(CAST(ticker AS VARCHAR)) != ''
+                QUALIFY ROW_NUMBER() OVER (
+                    PARTITION BY upper(trim(CAST(ticker AS VARCHAR))), trim(CAST(document_url AS VARCHAR))
+                    ORDER BY TRY_CAST(published_date AS DATE) DESC NULLS LAST, length(trim(CAST(title AS VARCHAR))) DESC
+                ) = 1
+            ),
+            numbered AS (
+                SELECT
+                    *,
+                    row_number() OVER (PARTITION BY ticker ORDER BY published_date DESC NULLS LAST, document_url DESC) AS rn
+                FROM dedup_docs
+            )
             SELECT 
                 'DOC_' || ticker || '_' || 
                 CASE
@@ -133,7 +144,13 @@ def load_all_raw_to_db(con=None):
                     WHEN lower(title) LIKE '%bctc%' OR lower(title) LIKE '%tài chính%' OR lower(title) LIKE '%tai chinh%' THEN 'BCTC'
                     ELSE 'OTHER'
                 END || '_' || 
-                COALESCE(CAST(TRY_CAST(regexp_extract(title, '(19\\d\\d|20\\d\\d)') AS INTEGER) AS VARCHAR), 'NA') || '_' ||
+                COALESCE(CAST(CASE
+                    WHEN TRY_CAST(regexp_extract(title, '(20[0-2]\\d)') AS INTEGER) BETWEEN 2000 AND 2026
+                        THEN TRY_CAST(regexp_extract(title, '(20[0-2]\\d)') AS INTEGER)
+                    WHEN TRY_CAST(regexp_extract(title, '(199\\d)') AS INTEGER) BETWEEN 1995 AND 1999
+                        THEN TRY_CAST(regexp_extract(title, '(199\\d)') AS INTEGER)
+                    ELSE NULL
+                END AS VARCHAR), 'NA') || '_' ||
                 CASE
                     WHEN lower(title) LIKE '%quý 1%' OR lower(title) LIKE '%quy 1%' OR lower(title) LIKE '%q1%' THEN 'Q1'
                     WHEN lower(title) LIKE '%quý 2%' OR lower(title) LIKE '%quy 2%' OR lower(title) LIKE '%q2%' THEN 'Q2'
@@ -143,9 +160,9 @@ def load_all_raw_to_db(con=None):
                     WHEN lower(title) LIKE '%9 tháng%' OR lower(title) LIKE '%9 thang%' THEN '9T'
                     ELSE 'FY'
                 END || '_' ||
-                CAST(row_number() OVER (PARTITION BY ticker ORDER BY published_date DESC) AS VARCHAR) AS doc_id,
+                CAST(rn AS VARCHAR) AS doc_id,
                 ticker,
-                trim(title) AS title,
+                title,
                 'VIETSTOCK' AS source,
                 CASE 
                     WHEN lower(title) LIKE '%bctc%' OR lower(title) LIKE '%tài chính%' THEN 'BÁO CÁO TÀI CHÍNH'
@@ -174,7 +191,13 @@ def load_all_raw_to_db(con=None):
                     WHEN lower(title) LIKE '%bctc%' OR lower(title) LIKE '%tài chính%' OR lower(title) LIKE '%tai chinh%' THEN 'BCTC'
                     ELSE 'OTHER'
                 END AS doc_type,
-                TRY_CAST(regexp_extract(title, '(19\\d\\d|20\\d\\d)') AS INTEGER) AS fiscal_year,
+                CASE
+                    WHEN TRY_CAST(regexp_extract(title, '(20[0-2]\\d)') AS INTEGER) BETWEEN 2000 AND 2026
+                        THEN TRY_CAST(regexp_extract(title, '(20[0-2]\\d)') AS INTEGER)
+                    WHEN TRY_CAST(regexp_extract(title, '(199\\d)') AS INTEGER) BETWEEN 1995 AND 1999
+                        THEN TRY_CAST(regexp_extract(title, '(199\\d)') AS INTEGER)
+                    ELSE NULL
+                END AS fiscal_year,
                 CASE
                     WHEN lower(title) LIKE '%quý 1%' OR lower(title) LIKE '%quy 1%' OR lower(title) LIKE '%q1%' THEN 'Q1'
                     WHEN lower(title) LIKE '%quý 2%' OR lower(title) LIKE '%quy 2%' OR lower(title) LIKE '%q2%' THEN 'Q2'
@@ -193,13 +216,13 @@ def load_all_raw_to_db(con=None):
                     WHEN lower(document_url) LIKE '%.xls%' OR lower(document_url) LIKE '%.xlsx%' THEN 'EXCEL'
                     ELSE 'OTHER'
                 END AS file_format,
-                CAST(published_date AS DATE) AS published_date,
+                published_date,
                 CAST(published_date AS TIMESTAMP) AS crawled_at,
-                row_number() OVER (PARTITION BY ticker ORDER BY published_date DESC) AS file_info_id,
+                rn AS file_info_id,
                 document_url,
                 CAST(NULL AS VARCHAR) AS payload_path
-            FROM read_csv_auto('{raw_str}/documents/metadata/*.csv', union_by_name=True)
-            ORDER BY published_date DESC;
+            FROM numbered
+            ORDER BY published_date DESC NULLS LAST;
         """)
         cnt = con.execute("SELECT count(*) FROM raw.raw_documents").fetchone()[0]
         log.info(f"-> raw.raw_documents: {cnt:,} dòng ({time.time()-t0:.2f}s)")
@@ -349,7 +372,7 @@ def load_all_raw_to_db(con=None):
                 SELECT 
                     COALESCE(NULLIF(trim(news_id), ''), md5(coalesce(url, raw_file_path, title))) AS news_id,
                     title, summary, {ft_select} url, image_url, 
-                    CAST(published_at AS VARCHAR) AS published_at, 
+                    strftime(CAST(published_at AS TIMESTAMP), '%Y-%m-%dT%H:%M:%S') AS published_at, 
                     source, category, author, sentiment, 
                     raw_file_path, 
                     '[]' AS tickers

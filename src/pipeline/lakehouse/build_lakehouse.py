@@ -48,9 +48,9 @@ def build_bronze_layer():
         except Exception:
             pass
     
-    # Create Bronze directory structure matching raw domains
+    # Create Bronze directory structure matching raw domains (10 domains)
     domains = [
-        "market_prices", "foreign_trading", "financial_reports",
+        "market_prices", "market_indices", "foreign_trading", "financial_reports",
         "news", "documents", "events", "macro", "companies", "interest_rates"
     ]
     
@@ -141,7 +141,7 @@ def build_silver_layer(con):
     SILVER_PATH.mkdir(parents=True, exist_ok=True)
     
     staging_tables = [
-        # Cleaned Core Staging Tables (15 tables)
+        # Cleaned Core Staging Tables (14 tables)
         ("stg_company", None),
         ("stg_documents", None),
         ("stg_news", None),
@@ -151,7 +151,6 @@ def build_silver_layer(con):
         ("stg_exchange_rate", None),
         ("stg_interest_rate", None),
         ("stg_global_macro", None),
-        ("stg_vietnam_macro", None),
         ("stg_market_index", None),
         ("stg_stock_price", None),
         ("stg_foreign_trading", None),
@@ -184,7 +183,6 @@ def build_gold_layer(con):
         ("fact_exchange_rate", None),
         ("fact_interest_rate", None),
         ("fact_global_macro", None),
-        ("fact_vietnam_macro", None),
         ("fact_market_index", None),
         ("fact_financial_summary", None),
         ("bridge_news_ticker", None),
@@ -244,7 +242,7 @@ def run():
         from scripts.dev_tools.export_all_mart_tables import export_all
         log.info("--- [5/5] ĐỒNG BỘ DỮ LIỆU TẦNG SERVING (POWER BI) TỪ DELTA GOLD ---")
         if export_all():
-            log.info(" Đồng bộ 19 bảng tầng Serving (Power BI) thành công.")
+            log.info(" Đồng bộ 18 bảng tầng Serving (Power BI) thành công.")
     except Exception as e:
         log.warning(f"Lưu ý đồng bộ tầng Serving: {e}")
 

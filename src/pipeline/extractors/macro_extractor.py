@@ -3,7 +3,6 @@
 Cào dữ liệu Vĩ mô (Macro) và lưu ra file CSV:
 - Tỷ giá hối đoái (Vietcombank API) tích lũy theo phân vùng dt=YYYY-MM-DD
 - Vĩ mô toàn cầu (Yahoo Finance)
-- Chỉ số vĩ mô Việt Nam (World Bank API)
 """
 import os
 import time
@@ -20,9 +19,8 @@ from pipeline.config import path
 MACRO_ROOT = path("raw") / "macro"
 EXCHANGE_DIR = MACRO_ROOT / "exchange_rates"
 GLOBAL_MACRO_DIR = MACRO_ROOT / "global_macro"
-VN_MACRO_DIR = MACRO_ROOT / "vietnam_macro"
 
-for d in [EXCHANGE_DIR, GLOBAL_MACRO_DIR, VN_MACRO_DIR]:
+for d in [EXCHANGE_DIR, GLOBAL_MACRO_DIR]:
     d.mkdir(parents=True, exist_ok=True)
 
 
@@ -137,41 +135,6 @@ def fetch_global_macro():
         log.error(f"Lỗi khi lấy dữ liệu Yahoo Finance: {e}")
 
 
-def fetch_vietnam_macro():
-    """Lấy số liệu Vĩ mô Việt Nam (GDP, CPI, FDI) từ World Bank API"""
-    log.info("Đang lấy Lịch sử Vĩ mô Việt Nam (GDP, CPI) từ Ngân hàng Thế giới (World Bank)...")
-    
-    indicators = {
-        'NY.GDP.MKTP.KD.ZG': 'GDP Growth (%)',
-        'FP.CPI.TOTL.ZG': 'Inflation/CPI (%)',
-        'BX.KLT.DINV.CD.WD': 'FDI Net Inflows (USD)'
-    }
-    
-    all_data = []
-    for ind_code, ind_name in indicators.items():
-        url = f"http://api.worldbank.org/v2/country/vnm/indicator/{ind_code}?format=json&per_page=30"
-        try:
-            res = requests.get(url, timeout=10)
-            if res.status_code == 200:
-                data = res.json()
-                if len(data) > 1 and isinstance(data[1], list):
-                    for row in data[1]:
-                        if row.get('value') is not None:
-                            all_data.append({
-                                'year': row['date'],
-                                'indicator': ind_name,
-                                'value': row['value']
-                            })
-        except Exception as e:
-            log.error(f"Lỗi lấy {ind_name} từ World Bank: {e}")
-            
-    if all_data:
-        df = pd.DataFrame(all_data)
-        out_file = VN_MACRO_DIR / "vietnam_macro_worldbank.csv"
-        df.to_csv(out_file, index=False)
-        log.info(f"Đã lưu {len(df)} dòng dữ liệu Vĩ mô Việt Nam ra {out_file}")
-
-
 def run(backfill: bool = False, start_date: str = None, end_date: str = None):
     """Điểm kích hoạt chính cho pipeline extractor."""
     log.info("=== Bắt đầu chạy Macro Extractor ===")
@@ -182,7 +145,6 @@ def run(backfill: bool = False, start_date: str = None, end_date: str = None):
         fetch_vietcombank_exchange_rates(lookback_days=7)
 
     fetch_global_macro()
-    fetch_vietnam_macro()
     log.info("=== Hoàn tất Macro Extractor ===")
 
 

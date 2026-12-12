@@ -68,18 +68,22 @@ with DAG(
             bash_command=f"{cd_command} python -m pipeline.extractors.interest_rates",
         )
 
-    # ─── BƯỚC 4: SỰ KIỆN DOANH NGHIỆP & TIN TỨC (VNDIRECT / CAFEF) ───────────
-    with TaskGroup("events_news_group", tooltip="Cào sự kiện doanh nghiệp & tin tức") as events_news_group:
+    # ─── BƯỚC 4: SỰ KIỆN DOANH NGHIỆP, TÀI LIỆU PDF & TIN TỨC ────────────────
+    with TaskGroup("events_news_group", tooltip="Cào sự kiện doanh nghiệp, tài liệu PDF (CDC) & tin tức") as events_news_group:
         extract_corporate_events = BashOperator(
             task_id='extract_corporate_events',
             bash_command=f"{cd_command} python -m pipeline.extractors.corporate_events",
+        )
+        extract_documents = BashOperator(
+            task_id='extract_documents',
+            bash_command=f"{cd_command} python -m pipeline.extractors.documents",
         )
         extract_news = BashOperator(
             task_id='extract_news',
             bash_command=f"{cd_command} python -m pipeline.extractors.news",
         )
 
-    # ─── BƯỚC 5: TẦNG STAGING: LÀM SẠCH VÀ CHUẨN HÓA TOÀN BỘ 15 BẢNG ─────────
+    # ─── BƯỚC 5: TẦNG STAGING: LÀM SẠCH VÀ CHUẨN HÓA TOÀN BỘ 14 BẢNG ─────────
     run_staging = BashOperator(
         task_id='run_staging_transform',
         bash_command=f"{cd_command} python -m pipeline.staging.run_staging",

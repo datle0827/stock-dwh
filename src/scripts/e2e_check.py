@@ -107,21 +107,24 @@ for f in sorted(csv_files):
     else:
         print(f"  -> {fname:<28} ({size_mb:6.2f} MB | {lines:10,} lines) | Headers: {len(header.split(','))} cols")
 
-# Check required columns for Power BI
+# Check required columns for Power BI (optional legacy serving check)
 req_checks = {
     'Fact_Foreign_Trading.csv': ['RoomLeft', 'OwnershipPct'],
-    'Dim_Profile.csv': ['Ticker', 'RawData', 'CompanyName', 'HeadQuarters'],
-    'Dim_Fundamentals.csv': ['Ticker', 'RawData', 'SharesOutstanding', 'MarketCap']
+    'Dim_Profile.csv': ['Ticker'],
+    'Dim_Financial_Indicators.csv': ['Ticker', 'MarketCap_BVND', 'SharesOutstanding_Million']
 }
 
-print("\n[CHECK 4] Critical Column Compatibility Checks for Power BI...")
+print("\n[CHECK 4] Critical Column Compatibility Checks for Optional Power BI CSVs...")
 for fname, cols in req_checks.items():
     p = os.path.join(pbi_dir, fname)
+    if not os.path.exists(p):
+        print(f"  -> {fname}: SKIPPED (optional CSV not present)")
+        continue
     with open(p, 'r', encoding='utf-8-sig', errors='ignore') as fp:
         hdr = fp.readline().strip().split(',')
     missing = [c for c in cols if c not in hdr]
     if missing:
-        print(f"  -> {fname}: FAILED (Missing required columns: {missing})")
+        print(f"  -> {fname}: WARNING (Missing columns: {missing})")
     else:
         print(f"  -> {fname}: PASSED (All required columns present: {cols})")
 

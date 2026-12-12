@@ -334,24 +334,6 @@ def export_all():
     macro_count = con.execute("SELECT count(*) FROM mart.fact_global_macro").fetchone()[0]
     print(f"  -> {macro_csv} ({macro_count:,} rows)")
 
-    # -------------------------------------------------------------
-    # 10. Fact_Vietnam_Macro (GDP, CPI, FDI...)
-    # -------------------------------------------------------------
-    print("10. Exporting Fact_Vietnam_Macro (Chỉ số kinh tế Việt Nam)...")
-    vn_macro_csv = os.path.join(data_dir, "Fact_Vietnam_Macro.csv")
-    con.execute(f"""
-        COPY (
-            SELECT 
-                year AS Year,
-                indicator AS Indicator,
-                COALESCE(value, 0.0) AS Value
-            FROM mart.fact_vietnam_macro
-            ORDER BY year DESC, indicator
-        ) TO '{vn_macro_csv.replace(chr(92), "/")}' (HEADER, DELIMITER ',')
-    """)
-    vn_macro_count = con.execute("SELECT count(*) FROM mart.fact_vietnam_macro").fetchone()[0]
-    print(f"  -> {vn_macro_csv} ({vn_macro_count:,} rows)")
-
     # Helper cleaning functions to prevent multiline CSV corruption in Power BI
     def clean_html_text(text):
         if not text or pd.isna(text):
