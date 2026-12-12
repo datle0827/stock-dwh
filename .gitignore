@@ -75,3 +75,11 @@ next-env.d.ts
 # ==========================================
 .DS_Store
 Thumbs.db
+
+# ==========================================
+# Báo cáo LaTeX, Dev Scripts & Tests (chỉ lưu local, không đẩy GitHub)
+# ==========================================
+report_latex/
+src/scripts/dev_tools/
+src/tests/
+
