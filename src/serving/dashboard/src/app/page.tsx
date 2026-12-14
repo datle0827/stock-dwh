@@ -5,6 +5,7 @@ import Link from 'next/link';
 import QuantNavDropdown from '../components/QuantNavDropdown';
 import MiniSparkline from '../components/MiniSparkline';
 import SourceLogo, { detectNewsSentiment } from '../components/SourceLogo';
+import { cleanNewsArticleText, formatNewsArticleContent } from '../lib/newsCleaner';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, ComposedChart, PieChart, Pie, Cell, Legend, ReferenceLine, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from 'recharts';
@@ -54,46 +55,8 @@ const parseRateTermMonths = (term?: string) => {
   return m ? parseInt(m[1], 10) : 999;
 };
 
-const cleanNewsCopy = (raw?: string, titleToStrip?: string) => {
-  if (!raw) return '';
-  let t = String(raw).trim();
-  // Strip crawler headers: "Author | 02-12-2026 - 19:15 PM | Category Chia sẻ" & calendar noise
-  t = t.replace(/^[A-Z0-9&/,\s]+:\s*Giá hiện tại\s*Thay đổi\s*Xem hồ sơ doanh nghiệp\s*/i, '');
-  t = t.replace(/(?:^|\s)(?:TIN MỚI|TIN NHANH|TIN VẮN|TIN NÓNG)\s*[-:–•|]?\s*/gi, ' ');
-  t = t.replace(/(?:^|\s)[^\s|]+(?:\s+[^\s|]+){0,3}\s*\|\s*\d{2}[-/]\d{2}[-/]\d{4}(?:\s*-\s*\d{1,2}:\d{2}(?:\s*[AP]M)?)?\s*\|\s*[^|]{2,40}?\s*Chia sẻ\s*/gi, ' ');
-  t = t.replace(/\bNgày(?:\s+\d{1,2}){5,31}\s+Tháng\b[\s\S]*$/i, '');
-  t = t.replace(/\s+/g, ' ').trim();
-  if (titleToStrip) {
-    const cleanTitle = cleanNewsCopy(titleToStrip);
-    if (cleanTitle) {
-      if (t.toLowerCase().startsWith(cleanTitle.toLowerCase())) {
-        t = t.slice(cleanTitle.length).replace(/^[\s\-:–—.|…]+/, '').trim() || t;
-      } else {
-        const titleWords = cleanTitle.split(/\s+/).filter(Boolean);
-        const textWords = t.split(/\s+/).filter(Boolean);
-        let matched = 0;
-        const maxCmp = Math.min(titleWords.length, textWords.length);
-        while (matched < maxCmp && titleWords[matched].toLowerCase() === textWords[matched].toLowerCase()) {
-          matched++;
-        }
-        if (
-          matched < maxCmp &&
-          matched >= 4 &&
-          textWords[matched].length >= 2 &&
-          titleWords[matched].toLowerCase().startsWith(textWords[matched].toLowerCase())
-        ) {
-          matched++;
-        }
-        const minNeeded = Math.max(4, Math.ceil(titleWords.length * 0.55));
-        if (titleWords.length >= 4 && matched >= minNeeded && matched < textWords.length) {
-          const remainder = textWords.slice(matched).join(' ').replace(/^[\s\-:–—.|…]+/, '').trim();
-          if (remainder) t = remainder;
-        }
-      }
-    }
-  }
-  return t;
-};
+const cleanNewsCopy = (raw?: string, titleToStrip?: string) =>
+  cleanNewsArticleText(raw, titleToStrip, false);
 
 const formatPercent = (val?: number | string | null) => {
   if (val === undefined || val === null || val === '') return '0.00%';
@@ -166,45 +129,8 @@ const splitTextIntoParagraphs = (text?: string): string[] => {
   return paragraphs.length > 0 ? paragraphs : [text];
 };
 
-const getArticleFormattedContent = (title?: string, summary?: string, fullText?: string) => {
-  const t = cleanNewsCopy(title).trim();
-  const s = cleanNewsCopy(summary, t).trim();
-  let body = cleanNewsCopy(fullText, t).trim();
-
-  if (!body) {
-    return { sapo: s, paragraphs: [] };
-  }
-
-  // 1. Bỏ tiêu đề bị lặp ở đầu nội dung (nếu có)
-  if (t && body.toLowerCase().startsWith(t.toLowerCase())) {
-    body = body.slice(t.length).trim();
-  }
-
-  // 2. Tách sapo (đoạn dẫn dắt/tóm tắt)
-  let sapo = s;
-  if (s && body) {
-    const sNorm = s.toLowerCase().replace(/['"“”«»\s]+/g, ' ').trim();
-    const bNorm = body.toLowerCase().replace(/['"“”«»\s]+/g, ' ').trim();
-    
-    // Nếu body và s hoàn toàn giống nhau hoặc body chỉ là một phần lặp lại của s
-    if (sNorm === bNorm || sNorm.includes(bNorm)) {
-      sapo = s;
-      body = '';
-    } else if (bNorm.startsWith(sNorm)) {
-      sapo = s;
-      body = body.slice(s.length).replace(/^[:\s\-–—]+/, '').trim();
-    }
-  }
-
-  // 3. Tách các đoạn văn còn lại
-  const rawParas = splitTextIntoParagraphs(body);
-  const paragraphs = rawParas.filter(p => {
-    const pt = p.trim().toLowerCase();
-    return pt !== t.toLowerCase() && pt !== s.toLowerCase() && pt.length > 0;
-  });
-
-  return { sapo, paragraphs };
-};
+const getArticleFormattedContent = (title?: string, summary?: string, fullText?: string) =>
+  formatNewsArticleContent(title, summary, fullText);
 
 // Reusable Tooltip for Market Center & Financial Terminal widgets
 const MarketTip = ({
@@ -801,6 +727,22 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-4">
               {(data?.macroPayload?.global || []).slice(0, 6).map((item: any) => {
                 const isUp = (item.changePct || 0) >= 0;
+                const fallbackUnits: Record<string, string> = {
+                  '^GSPC': 'điểm',
+                  '^DJI': 'điểm',
+                  '^IXIC': 'điểm',
+                  '^HSI': 'điểm',
+                  '^N225': 'điểm',
+                  'GC=F': 'USD/oz',
+                  'SI=F': 'USD/oz',
+                  'CL=F': 'USD/thùng',
+                  'USDVND=X': 'VNĐ',
+                  'EURVND=X': 'VNĐ',
+                  'GBPVND=X': 'VNĐ',
+                  'JPYVND=X': 'VNĐ',
+                  'CNYVND=X': 'VNĐ',
+                };
+                const unit = item.unit || fallbackUnits[item.symbol] || '';
                 const sparkPoints = (item.trend || []).map((pt: any) => ({
                   value: Number(pt.val),
                   label: pt.date ? formatDisplayDate(pt.date) : '',
@@ -811,8 +753,15 @@ export default function Dashboard() {
                       <div className="text-xs font-medium text-gray-600 truncate mb-1" title={item.name}>
                         {item.name}
                       </div>
-                      <div className="text-base font-semibold text-gray-900 font-mono">
-                        {Number(item.price || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
+                      <div className="flex items-baseline gap-1 flex-wrap">
+                        <span className="text-base font-semibold text-gray-900 font-mono">
+                          {Number(item.price || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
+                        </span>
+                        {unit && (
+                          <span className="text-[11px] font-medium text-gray-500">
+                            {unit}
+                          </span>
+                        )}
                       </div>
                       <div className={`flex items-center gap-1 text-xs font-medium font-mono mt-0.5 ${isUp ? 'text-emerald-600' : 'text-rose-600'}`}>
                         {isUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
@@ -825,6 +774,7 @@ export default function Dashboard() {
                         stroke={isUp ? '#16a34a' : '#dc2626'}
                         height={34}
                         name={item.name}
+                        unit={unit ? ` ${unit}` : ''}
                       />
                     </div>
                   </div>
@@ -3233,22 +3183,6 @@ export default function Dashboard() {
                         Nội dung chi tiết đang được cập nhật.
                       </p>
                     )}
-
-                    {/* Gợi ý mở bài gốc từ nguồn báo chí */}
-                    {selectedArticle.url && (
-                      <div className="mt-4 p-3 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-gray-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <span>Thông tin tổng hợp từ các cơ quan báo chí tài chính.</span>
-                        <a
-                          href={selectedArticle.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-bold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1"
-                        >
-                          <span>Xem bài viết & phóng sự ảnh gốc</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                    )}
                   </div>
                 </div>
               );
@@ -3256,18 +3190,27 @@ export default function Dashboard() {
 
             {/* Modal Footer */}
             <div className="px-6 py-3.5 border-t border-gray-100 bg-gray-50 flex items-center justify-between text-xs text-gray-500">
-              <span>Chuyên mục: <strong>{selectedArticle.category || 'Tin thị trường'}</strong></span>
-              {selectedArticle.url && (
-                <a
-                  href={selectedArticle.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+              <span>Chuyên mục: <strong className="text-gray-700">{selectedArticle.category || 'Tin thị trường'}</strong></span>
+              <div className="flex items-center gap-2.5">
+                {selectedArticle.url && (
+                  <a
+                    href={selectedArticle.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors"
+                  >
+                    <span>Xem bài viết gốc</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedArticle(null)}
+                  className="px-3.5 py-1.5 bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
                 >
-                  <span>Mở bài viết gốc</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
+                  Đóng
+                </button>
+              </div>
             </div>
           </div>
         </div>

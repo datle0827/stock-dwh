@@ -442,6 +442,21 @@ def get_market_overview(con):
                 "val": round(safe_float(r['close_price']), 2)
             })
 
+        GLOBAL_UNIT_MAP = {
+            "^GSPC": "điểm",
+            "^DJI": "điểm",
+            "^IXIC": "điểm",
+            "^HSI": "điểm",
+            "^N225": "điểm",
+            "GC=F": "USD/oz",
+            "SI=F": "USD/oz",
+            "CL=F": "USD/thùng",
+            "USDVND=X": "VNĐ",
+            "EURVND=X": "VNĐ",
+            "GBPVND=X": "VNĐ",
+            "JPYVND=X": "VNĐ",
+            "CNYVND=X": "VNĐ",
+        }
         for _, r in global_summary_df.iterrows():
             sym = r['symbol']
             p_latest = safe_float(r['latest_price'], 0.0)
@@ -450,6 +465,7 @@ def get_market_overview(con):
             item = {
                 "symbol": sym,
                 "name": r['indicator_name'],
+                "unit": GLOBAL_UNIT_MAP.get(sym, ""),
                 "price": round(p_latest, 2),
                 "prevPrice": round(p_prev, 2),
                 "changePct": round(pct, 2),

@@ -22,6 +22,7 @@ import os
 import json
 import re
 import math
+from datetime import datetime, timedelta
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -64,6 +65,14 @@ def format_date_str(dk):
         return f"{s[6:8]}/{s[4:6]}/{s[:4]}"
     return s
 
+def _subtract_warmup_date(sd_int, calendar_days=240):
+    """Steps back `calendar_days` (~160 trading sessions) before `sd_int` to warm up MA100/RSI/BB/MFI/VWAP."""
+    try:
+        dt = datetime.strptime(str(int(sd_int)), "%Y%m%d") - timedelta(days=calendar_days)
+        return int(dt.strftime("%Y%m%d"))
+    except Exception:
+        return max(19900101, int(sd_int) - 10000)
+
 class NpEncoder(json.JSONEncoder):
     """Custom JSON encoder for NumPy and Pandas data types."""
     def default(self, obj):
@@ -88,65 +97,54 @@ STRATEGY_REGISTRY = {
         "id": "ma_cross",
         "name": "MA Crossover (Đường xu hướng cắt nhau)",
         "category": "Trend Following (Bám theo xu hướng)",
-        "description": "Chiến lược kinh điển mua khi đường trung bình động ngắn hạn vượt lên trên đường trung bình dài hạn (Golden Cross), và bán khi cắt xuống (Death Cross).",
+        "description": "Chiến lược bám xu hướng: Mua khi đường trung bình ngắn hạn cắt lên đường dài hạn (Golden Cross), Bán khi cắt xuống (Death Cross). Không chặn chốt lời cứng để giữ trọn sóng tăng, bảo vệ cắt lỗ cố định -7%.",
         "params": [
-            {"id": "fast_period", "label": "MA Nhanh", "type": "int", "default": 5, "min": 2, "max": 50, "tooltip": "Số phiên tính trung bình ngắn hạn (thường là 5, 10, 20 phiên)"},
-            {"id": "slow_period", "label": "MA Chậm", "type": "int", "default": 20, "min": 5, "max": 200, "tooltip": "Số phiên tính trung bình trung/dài hạn (thường là 20, 50, 100 phiên)"},
-            {"id": "stop_loss", "label": "Cắt lỗ (%)", "type": "float", "default": 7.0, "min": 1.0, "max": 20.0, "tooltip": "Ngưỡng cắt lỗ tự động để bảo vệ vốn khi thị trường đi ngược kỳ vọng"},
-            {"id": "take_profit", "label": "Chốt lời (%)", "type": "float", "default": 20.0, "min": 2.0, "max": 50.0, "tooltip": "Ngưỡng chốt lời kỳ vọng khi đã đạt biên lợi nhuận mục tiêu"}
+            {"id": "fast_period", "label": "MA Nhanh", "type": "int", "default": 5, "min": 1, "max": 50, "tooltip": "Số phiên tính trung bình ngắn hạn (1 = Giá đóng cửa cắt MA Chậm; mặc định 5)"},
+            {"id": "slow_period", "label": "MA Chậm", "type": "int", "default": 20, "min": 2, "max": 200, "tooltip": "Số phiên tính trung bình trung/dài hạn (luôn lớn hơn MA Nhanh; thường là 20, 50, 100 phiên)"}
         ]
     },
     "rsi_pullback": {
         "id": "rsi_pullback",
-        "name": "RSI Mean-Reversion (Bắt đáy Quá bán / Đỉnh Quá mua)",
+        "name": "RSI Mean-Reversion (Chuẩn Wilder's RMA)",
         "category": "Mean Reversion (Đảo chiều hồi quy)",
-        "description": "Chiến lược dao động đo quán tính giá: Mua khi cổ phiếu bị bán tháo quá mức (RSI hồi phục từ vùng quá bán), Bán khi vào vùng quá mua.",
+        "description": "Chỉ số sức mạnh tương đối RSI theo chuẩn Wilder's RMA (khớp TradingView/FireAnt): Mua khi RSI cắt ngược lên thoát vùng quá bán, Bán khi RSI quay đầu cắt xuống khỏi vùng quá mua (quản trị rủi ro chuẩn SL -7% / TP +20%).",
         "params": [
-            {"id": "period", "label": "Chu kỳ RSI", "type": "int", "default": 14, "min": 5, "max": 30, "tooltip": "Chu kỳ tính toán chỉ số sức mạnh tương đối RSI (mặc định 14 phiên)"},
-            {"id": "oversold", "label": "Vùng Quá Bán", "type": "int", "default": 30, "min": 15, "max": 40, "tooltip": "Ngưỡng kích hoạt tín hiệu Mua khi RSI cắt lên từ dưới ngưỡng này"},
-            {"id": "overbought", "label": "Vùng Quá Mua", "type": "int", "default": 70, "min": 60, "max": 85, "tooltip": "Ngưỡng kích hoạt tín hiệu Bán khi RSI chạm hoặc vượt ngưỡng này"},
-            {"id": "stop_loss", "label": "Cắt lỗ (%)", "type": "float", "default": 7.0, "min": 1.0, "max": 20.0, "tooltip": "Cắt lỗ nếu cổ phiếu tiếp tục rơi sâu sau điểm vào lệnh"},
-            {"id": "take_profit", "label": "Chốt lời (%)", "type": "float", "default": 20.0, "min": 2.0, "max": 50.0, "tooltip": "Ngưỡng chốt lời kỳ vọng chuẩn hóa chung giữa các chỉ báo"}
+            {"id": "period", "label": "Chu kỳ RSI", "type": "int", "default": 14, "min": 5, "max": 30, "tooltip": "Chu kỳ Wilder's RMA tính chỉ số sức mạnh tương đối RSI (chuẩn 14 phiên)"},
+            {"id": "oversold", "label": "Vùng Quá Bán", "type": "int", "default": 30, "min": 15, "max": 40, "tooltip": "Mua khi RSI cắt từ dưới ngưỡng này hướng lên"},
+            {"id": "overbought", "label": "Vùng Quá Mua", "type": "int", "default": 70, "min": 60, "max": 85, "tooltip": "Bán khi RSI quay đầu cắt từ trên ngưỡng này xuống dưới"}
         ]
     },
     "bollinger_bands": {
         "id": "bollinger_bands",
         "name": "Bollinger Bands Rebound (Bật nảy dải biên độ)",
         "category": "Volatility Reversal (Biến động & Hồi quy)",
-        "description": "Chỉ báo xác định độ lệch chuẩn của biến động giá: Mua khi giá chạm hoặc đâm thủng dải dưới rồi bật ngược trở lại, Bán khi chạm dải trên.",
+        "description": "Dải Bollinger chuẩn độ lệch chuẩn tổng thể (khớp TradingView): Mua khi giá xuyên dải dưới rồi đóng cửa bật vào trong dải, Bán khi giá chạm dải trên rồi quay đầu đóng cửa trở lại trong dải (quản trị rủi ro chuẩn SL -7% / TP +20%).",
         "params": [
-            {"id": "period", "label": "Chu kỳ BB", "type": "int", "default": 20, "min": 10, "max": 50, "tooltip": "Chu kỳ tính SMA trung tâm của dải Bollinger"},
-            {"id": "std_dev", "label": "Độ lệch chuẩn (σ)", "type": "float", "default": 2.0, "min": 1.0, "max": 3.0, "tooltip": "Hệ số nhân độ lệch chuẩn (2.0 bao quát 95% biến động giá)"},
-            {"id": "stop_loss", "label": "Cắt lỗ (%)", "type": "float", "default": 7.0, "min": 1.0, "max": 20.0, "tooltip": "Cắt lỗ nếu phá vỡ đáy dải Bollinger thất bại"},
-            {"id": "take_profit", "label": "Chốt lời (%)", "type": "float", "default": 20.0, "min": 2.0, "max": 50.0, "tooltip": "Ngưỡng chốt lời kỳ vọng chuẩn hóa chung giữa các chỉ báo"}
+            {"id": "period", "label": "Chu kỳ BB", "type": "int", "default": 20, "min": 10, "max": 50, "tooltip": "Chu kỳ tính đường SMA trung tâm và độ lệch chuẩn dải Bollinger"},
+            {"id": "std_dev", "label": "Độ lệch chuẩn (σ)", "type": "float", "default": 2.0, "min": 1.0, "max": 3.0, "tooltip": "Hệ số nhân độ lệch chuẩn (chuẩn 2.0σ)"}
         ]
     },
     "mfi_nonlinear": {
         "id": "mfi_nonlinear",
-        "name": "MFI Dòng Tiền × Nén Biến Động (Volume-Weighted Squeeze)",
+        "name": "MFI Dòng Tiền × Độ Lệch Giá (Volume-Weighted Z-Score)",
         "category": "Non-Linear Volume (Đảo chiều có Khối lượng)",
-        "description": "Kết hợp chỉ số dòng tiền MFI (RSI có trọng số khối lượng) và độ lệch chuẩn phi tuyến Z-Score để bắt nhịp đảo chiều có lực cầu thực sự xác nhận.",
+        "description": "Kết hợp chỉ số dòng tiền MFI có trọng số khối lượng với độ lệch giá Z-Score (≤ -0.8σ), nến xanh xác nhận và lực cầu vượt ngưỡng trung bình 20 phiên để lọc nhiễu bắt đáy (quản trị rủi ro chuẩn SL -7% / TP +20%).",
         "params": [
             {"id": "period", "label": "Chu kỳ MFI", "type": "int", "default": 14, "min": 7, "max": 28, "tooltip": "Số phiên tính dòng tiền MFI theo giá điển hình × khối lượng"},
-            {"id": "oversold", "label": "MFI Quá Bán", "type": "int", "default": 32, "min": 15, "max": 45, "tooltip": "Vùng dòng tiền cạn kiệt lực bán và bắt đầu đảo chiều vào hàng"},
-            {"id": "overbought", "label": "MFI Quá Mua", "type": "int", "default": 78, "min": 65, "max": 90, "tooltip": "Vùng hưng phấn cực độ để chốt lời bảo vệ thành quả"},
-            {"id": "vol_mult", "label": "Xác nhận Vol", "type": "float", "default": 1.1, "min": 0.7, "max": 2.5, "tooltip": "Yêu cầu lực cầu tối thiểu so với trung bình 20 phiên"},
-            {"id": "stop_loss", "label": "Cắt lỗ (%)", "type": "float", "default": 7.0, "min": 1.0, "max": 20.0, "tooltip": "Ngưỡng cắt lỗ chuẩn hóa chung giữa các chỉ báo"},
-            {"id": "take_profit", "label": "Chốt lời (%)", "type": "float", "default": 20.0, "min": 2.0, "max": 50.0, "tooltip": "Ngưỡng chốt lời kỳ vọng chuẩn hóa chung giữa các chỉ báo"}
+            {"id": "oversold", "label": "MFI Quá Bán", "type": "int", "default": 28, "min": 15, "max": 45, "tooltip": "Ngưỡng MFI quá bán thực tế (không cộng ẩn): chỉ mua khi MFI vừa ở dưới ngưỡng này rồi bật tăng"},
+            {"id": "overbought", "label": "MFI Quá Mua", "type": "int", "default": 78, "min": 65, "max": 90, "tooltip": "Bán khi MFI quay đầu cắt xuống khỏi vùng quá mua hoặc Z-Score đạt cực trị"},
+            {"id": "vol_mult", "label": "Xác nhận Vol", "type": "float", "default": 1.1, "min": 0.7, "max": 2.5, "tooltip": "Yêu cầu lực cầu tối thiểu so với trung bình 20 phiên"}
         ]
     },
     "vwap_keltner_breakout": {
         "id": "vwap_keltner_breakout",
-        "name": "VWAP × Keltner Breakout (Đột Phá Giá Trọng Số Khối Lượng)",
-        "category": "Non-Linear Adaptive (Đột phá & Trailing Stop)",
-        "description": "Kết hợp giá trung bình trọng số khối lượng (Rolling VWAP) với kênh biến động ATR thích nghi và Trailing Stop phi tuyến để bắt trọn các nhịp tăng mạnh có dòng tiền.",
+        "name": "Rolling VWAP × Keltner Breakout (Đột Phá Kênh ATR)",
+        "category": "Non-Linear Breakout (Đột phá & Trailing Stop)",
+        "description": "Chiến lược đột phá thuận xu hướng: Mua khi giá phá vỡ đóng cửa vượt kênh trên Rolling VWAP + k×ATR (Wilder ATR) kèm bùng nổ khối lượng; Thoát khi gãy đường giá vốn Rolling VWAP hoặc chạm Trailing Stop -7% (SL cố định -7%, không chặn TP).",
         "params": [
-            {"id": "period", "label": "Chu kỳ VWAP/ATR", "type": "int", "default": 20, "min": 10, "max": 50, "tooltip": "Số phiên tính giá vốn dòng tiền VWAP và biên độ ATR"},
-            {"id": "atr_mult", "label": "Hệ số Kênh ATR", "type": "float", "default": 0.8, "min": 0.2, "max": 2.5, "tooltip": "Độ rộng kênh bứt phá phía trên đường VWAP"},
-            {"id": "vol_mult", "label": "Hệ số Bùng nổ Vol", "type": "float", "default": 1.25, "min": 0.8, "max": 3.0, "tooltip": "Khối lượng bứt phá phải vượt N lần trung bình 20 phiên"},
-            {"id": "trailing_stop", "label": "Trailing Stop (%)", "type": "float", "default": 7.0, "min": 3.0, "max": 20.0, "tooltip": "Ngưỡng cắt lời/lỗ trượt từ đỉnh trong suốt sóng tăng"},
-            {"id": "stop_loss", "label": "Cắt lỗ (%)", "type": "float", "default": 7.0, "min": 1.0, "max": 20.0, "tooltip": "Ngưỡng cắt lỗ chuẩn hóa chung giữa các chỉ báo"},
-            {"id": "take_profit", "label": "Chốt lời (%)", "type": "float", "default": 20.0, "min": 2.0, "max": 50.0, "tooltip": "Ngưỡng chốt lời kỳ vọng chuẩn hóa chung giữa các chỉ báo"}
+            {"id": "period", "label": "Chu kỳ VWAP/ATR", "type": "int", "default": 20, "min": 10, "max": 50, "tooltip": "Số phiên tính giá vốn dòng tiền Rolling VWAP và biên độ Wilder ATR"},
+            {"id": "atr_mult", "label": "Hệ số Kênh ATR", "type": "float", "default": 1.5, "min": 0.5, "max": 3.0, "tooltip": "Hệ số chính xác cho kênh đột phá VWAP + k×ATR (mặc định 1.5×ATR)"},
+            {"id": "vol_mult", "label": "Hệ số Bùng nổ Vol", "type": "float", "default": 1.3, "min": 0.8, "max": 3.0, "tooltip": "Khối lượng phiên đột phá phải đạt tối thiểu N lần trung bình 20 phiên"}
         ]
     }
 }
@@ -386,6 +384,47 @@ def _np_ema(arr, span):
         out[i] = v
     return out
 
+def _np_rma(arr, period):
+    """Wilder's Moving Average (RMA, alpha = 1/period) matching TradingView ta.rma / TA-Lib ATR."""
+    n = len(arr)
+    out = np.full(n, np.nan, dtype=np.float64)
+    if period <= 0 or n < period:
+        return out
+    v = float(np.mean(arr[:period]))
+    out[period - 1] = v
+    inv_p = 1.0 / period
+    keep = (period - 1.0) * inv_p
+    for i in range(period, n):
+        v = v * keep + float(arr[i]) * inv_p
+        out[i] = v
+    return out
+
+def _np_wilder_rsi(closes, period):
+    """Standard Wilder's RSI (1978) matching TradingView ta.rsi & FireAnt."""
+    n = len(closes)
+    rsi = np.full(n, 50.0, dtype=np.float64)
+    if period <= 0 or n <= period:
+        return rsi
+    delta = np.diff(closes)
+    up = np.maximum(delta, 0.0)
+    down = np.maximum(-delta, 0.0)
+    avg_g = float(np.mean(up[:period]))
+    avg_l = float(np.mean(down[:period]))
+
+    def _calc(g, l):
+        if l <= 1e-12:
+            return 100.0 if g > 1e-12 else 50.0
+        return 100.0 - (100.0 / (1.0 + g / l))
+
+    rsi[period] = _calc(avg_g, avg_l)
+    inv_p = 1.0 / period
+    keep = (period - 1.0) * inv_p
+    for k in range(period, n - 1):
+        avg_g = avg_g * keep + float(up[k]) * inv_p
+        avg_l = avg_l * keep + float(down[k]) * inv_p
+        rsi[k + 1] = _calc(avg_g, avg_l)
+    return rsi
+
 def _fast_welch_ttest_greater(in_rets, out_rets):
     """
     Welch's 2-sample t-test (1-sided right-tailed):
@@ -437,13 +476,14 @@ CONSENSUS_SHORT_LABELS = {
 }
 
 # Canonical standard parameters shared across Tab I (default), Tab II (Matrix standard preset), and Tab III (Screener)
-# Unified risk management across all 5 models: Stop-Loss -7.0%, Take-Profit +20.0% (controlled ceteris paribus comparison)
+# Trend-Following strategies (MA Cross, VWAP Keltner Breakout) use TP = 0 (unlimited, let winners run);
+# Mean-Reversion strategies (RSI, Bollinger, MFI) use SL -7% / TP +20%.
 DEFAULT_MODEL_PARAMS = {
-    "ma_cross": {"fast_period": 5, "slow_period": 20, "stop_loss": 7.0, "take_profit": 20.0},
+    "ma_cross": {"fast_period": 5, "slow_period": 20, "stop_loss": 7.0, "take_profit": 0.0},
     "rsi_pullback": {"period": 14, "oversold": 30, "overbought": 70, "stop_loss": 7.0, "take_profit": 20.0},
     "bollinger_bands": {"period": 20, "std_dev": 2.0, "stop_loss": 7.0, "take_profit": 20.0},
-    "mfi_nonlinear": {"period": 14, "oversold": 32, "overbought": 78, "vol_mult": 1.1, "stop_loss": 7.0, "take_profit": 20.0},
-    "vwap_keltner_breakout": {"period": 20, "atr_mult": 0.8, "vol_mult": 1.25, "trailing_stop": 7.0, "stop_loss": 7.0, "take_profit": 20.0},
+    "mfi_nonlinear": {"period": 14, "oversold": 28, "overbought": 78, "vol_mult": 1.1, "stop_loss": 7.0, "take_profit": 20.0},
+    "vwap_keltner_breakout": {"period": 20, "atr_mult": 1.5, "vol_mult": 1.3, "trailing_stop": 7.0, "stop_loss": 7.0, "take_profit": 0.0},
 }
 
 def _fmt_vnd(price):
@@ -454,7 +494,7 @@ def _fmt_vnd(price):
 
 
 def _compute_model_signals(closes, highs, lows, opens, volumes, vol_ma20, model_id="ma_cross", params=None, need_candlesticks=False):
-    """Vectorized indicator & raw BUY/SELL signal generator shared across single backtest and 5-model consensus."""
+    """Vectorized indicator & raw BUY/SELL signal generator shared across single backtest and 5-indicator consensus."""
     merged = {**DEFAULT_MODEL_PARAMS.get(model_id, {}), **(params or {})}
     params = merged
     n = len(closes)
@@ -467,16 +507,16 @@ def _compute_model_signals(closes, highs, lows, opens, volumes, vol_ma20, model_
     default_trailing_stop_pct = None
 
     if model_id == "ma_cross":
-        fast_p = int(params.get("fast_period", 5))
-        slow_p = int(params.get("slow_period", 20))
-        indicator1_name = f"MA {fast_p}"
+        fast_p = max(1, int(params.get("fast_period", 5)))
+        slow_p = max(fast_p + 1, int(params.get("slow_period", 20)))
+        indicator1_name = "Giá đóng cửa" if fast_p == 1 else f"MA {fast_p}"
         indicator2_name = f"MA {slow_p}"
 
-        ma_f = _np_sma(closes, fast_p)
+        ma_f = closes if fast_p == 1 else _np_sma(closes, fast_p)
         ma_s = _np_sma(closes, slow_p)
 
         if need_candlesticks:
-            indicator1 = [round(float(v), 2) if not np.isnan(v) else None for v in ma_f]
+            indicator1 = [None] * n if fast_p == 1 else [round(float(v), 2) if not np.isnan(v) else None for v in ma_f]
             indicator2 = [round(float(v), 2) if not np.isnan(v) else None for v in ma_s]
 
         valid_mask = (~np.isnan(ma_f)) & (~np.isnan(ma_s))
@@ -494,31 +534,19 @@ def _compute_model_signals(closes, highs, lows, opens, volumes, vol_ma20, model_
         indicator1_name = f"RSI({period})"
         indicator2_name = f"Ngưỡng ({int(oversold)}/{int(overbought)})"
 
-        delta = np.diff(closes, prepend=closes[0])
-        gains = _np_sma(np.maximum(delta, 0.0), period)
-        losses = _np_sma(np.maximum(-delta, 0.0), period)
-        with np.errstate(divide='ignore', invalid='ignore'):
-            valid_gl = (~np.isnan(gains)) & (~np.isnan(losses))
-            rs = np.where(valid_gl & (losses > 1e-12), gains / losses, np.nan)
-            rsi = np.where(
-                ~valid_gl,
-                50.0,
-                np.where(
-                    losses <= 1e-12,
-                    np.where(gains > 1e-12, 100.0, 50.0),
-                    100.0 - (100.0 / (1.0 + rs)),
-                ),
-            )
+        # Standard Wilder's RMA RSI (matches TradingView / FireAnt)
+        rsi = _np_wilder_rsi(closes, period)
 
         if need_candlesticks:
             indicator1 = [round(float(v), 2) for v in rsi]
             indicator2 = [None] * len(rsi)
 
         prev_rsi = np.roll(rsi, 1)
+        # Symmetric crossover: buy rebounding out of oversold, sell turning down out of overbought
         buy_signals = (prev_rsi <= oversold) & (rsi > oversold)
-        sell_signals = rsi >= overbought
-        buy_signals[:min(n, period)] = False
-        sell_signals[:min(n, period)] = False
+        sell_signals = (prev_rsi >= overbought) & (rsi < overbought)
+        buy_signals[:min(n, period + 1)] = False
+        sell_signals[:min(n, period + 1)] = False
 
     elif model_id == "bollinger_bands":
         period = int(params.get("period", 20))
@@ -526,10 +554,10 @@ def _compute_model_signals(closes, highs, lows, opens, volumes, vol_ma20, model_
         indicator1_name = "Dải Trên (Upper)"
         indicator2_name = "Dải Dưới (Lower)"
 
+        # Population std (ddof=0) matching TradingView standard Bollinger Bands
         mid = _np_sma(closes, period)
         sq_sma = _np_sma(closes * closes, period)
-        var = np.maximum(0.0, sq_sma - mid * mid)
-        sig = np.sqrt(var * (period / max(1, period - 1)))
+        sig = np.sqrt(np.maximum(0.0, sq_sma - mid * mid))
         upper = mid + std_mult * sig
         lower = mid - std_mult * sig
 
@@ -539,19 +567,21 @@ def _compute_model_signals(closes, highs, lows, opens, volumes, vol_ma20, model_
 
         prev_closes = np.roll(closes, 1)
         prev_lower = np.roll(lower, 1)
-        valid = (~np.isnan(lower)) & (~np.isnan(prev_lower))
+        prev_upper = np.roll(upper, 1)
+        valid = (~np.isnan(lower)) & (~np.isnan(prev_lower)) & (~np.isnan(upper)) & (~np.isnan(prev_upper))
+        # Symmetric band re-entry: buy bouncing back inside Lower Band, sell rejecting back inside Upper Band
         buy_signals = (prev_closes <= prev_lower) & (closes > lower) & valid
-        sell_signals = (closes >= upper) & (~np.isnan(upper))
-        buy_signals[0] = False
-        sell_signals[0] = False
+        sell_signals = (prev_closes >= prev_upper) & (closes < upper) & valid
+        buy_signals[:min(n, period + 1)] = False
+        sell_signals[:min(n, period + 1)] = False
 
     elif model_id == "mfi_nonlinear":
         period = int(params.get("period", 14))
-        oversold = float(params.get("oversold", 32))
+        oversold = float(params.get("oversold", 28))
         overbought = float(params.get("overbought", 78))
         vol_mult = float(params.get("vol_mult", 1.1))
-        indicator1_name = "SMA(20) Trung Tâm"
-        indicator2_name = "Biên Hỗ Trợ (-1.5σ)"
+        indicator1_name = f"MFI({period})"
+        indicator2_name = f"Ngưỡng ({int(oversold)}/{int(overbought)})"
 
         tp = (highs + lows + closes) / 3.0
         tp_diff = np.diff(tp, prepend=tp[0])
@@ -576,26 +606,27 @@ def _compute_model_signals(closes, highs, lows, opens, volumes, vol_ma20, model_
             z_score = np.where(std20 > 1e-8, (closes - mid20) / std20, 0.0)
 
         if need_candlesticks:
-            lower_band = mid20 - 1.5 * std20
-            indicator1 = [round(float(v), 2) if not np.isnan(v) else None for v in mid20]
-            indicator2 = [round(float(v), 2) if not np.isnan(v) else None for v in lower_band]
+            indicator1 = [round(float(v), 2) for v in mfi]
+            indicator2 = [None] * len(mfi)
 
         prev_mfi = np.roll(mfi, 1)
         prev_c = np.roll(closes, 1)
+        prev_z = np.roll(z_score, 1)
         vol_ok = np.where(~np.isnan(vol_ma20) & (vol_ma20 > 0), volumes >= vol_mult * vol_ma20, True)
-        bull_bounce = (closes > prev_c) & (closes >= opens) & (mfi > prev_mfi + 1.0)
-        oversold_zone = (prev_mfi <= oversold + 6) | (z_score <= -1.1)
-        buy_signals = bull_bounce & oversold_zone & vol_ok
-        sell_signals = (mfi >= overbought) | ((z_score >= 1.8) & (mfi < prev_mfi))
-        buy_signals[:min(n, max(period, 20))] = False
-        sell_signals[:min(n, period)] = False
+        # Strict confluence (no hidden +6 offset): MFI genuinely oversold + price stretched below SMA20 + green bounce + volume
+        bull_bounce = (closes > prev_c) & (closes >= opens) & (mfi > prev_mfi)
+        oversold_confluence = (prev_mfi <= oversold) & (prev_z <= -0.8)
+        buy_signals = bull_bounce & oversold_confluence & vol_ok
+        sell_signals = ((prev_mfi >= overbought) & (mfi < overbought)) | ((prev_z >= 2.0) & (mfi < prev_mfi) & (closes < prev_c))
+        buy_signals[:min(n, max(period, 20) + 1)] = False
+        sell_signals[:min(n, max(period, 20) + 1)] = False
 
     elif model_id == "vwap_keltner_breakout":
         period = int(params.get("period", 20))
-        atr_mult = float(params.get("atr_mult", 0.8))
-        vol_mult = float(params.get("vol_mult", 1.25))
+        atr_mult = float(params.get("atr_mult", 1.5))
+        vol_mult = float(params.get("vol_mult", 1.3))
         default_trailing_stop_pct = 0.07
-        indicator1_name = f"Kênh Chốt Lời VWAP+{atr_mult}ATR"
+        indicator1_name = f"Kênh Đột Phá VWAP+{atr_mult}ATR"
         indicator2_name = f"Rolling VWAP({period})"
 
         tp = (highs + lows + closes) / 3.0
@@ -607,20 +638,25 @@ def _compute_model_signals(closes, highs, lows, opens, volumes, vol_ma20, model_
         prev_c = np.roll(closes, 1)
         tr = np.maximum(highs - lows, np.maximum(np.abs(highs - prev_c), np.abs(lows - prev_c)))
         tr[0] = highs[0] - lows[0]
-        atr = _np_sma(tr, period)
+        # Standard Wilder's ATR (matches TradingView / Keltner Channel)
+        atr = _np_rma(tr, period)
 
-        upper_k = vwap + (atr_mult + 0.7) * atr
-        support_k = vwap - atr_mult * 0.5 * atr
+        # Exact upper breakout channel = VWAP + atr_mult * ATR (zero hidden offset)
+        upper_k = vwap + atr_mult * atr
 
         if need_candlesticks:
             indicator1 = [round(float(v), 2) if not np.isnan(v) else None for v in upper_k]
             indicator2 = [round(float(v), 2) if not np.isnan(v) else None for v in vwap]
 
-        valid = (~np.isnan(upper_k)) & (~np.isnan(support_k))
+        prev_upper_k = np.roll(upper_k, 1)
+        prev_vwap = np.roll(vwap, 1)
+        valid = (~np.isnan(upper_k)) & (~np.isnan(prev_upper_k)) & (~np.isnan(vwap)) & (~np.isnan(prev_vwap))
         vol_ok = np.where(~np.isnan(vol_ma20) & (vol_ma20 > 0), volumes >= vol_mult * vol_ma20, True)
-        vwap_stable = vwap >= np.roll(vwap, 5) * 0.985
-        buy_signals = valid & vwap_stable & (np.roll(lows, 1) <= np.roll(support_k, 1)) & (closes > prev_c) & (closes >= opens) & vol_ok
-        sell_signals = valid & ((closes >= upper_k) | ((closes < vwap - 1.2 * atr) & (closes < prev_c)))
+        vwap_rising = vwap >= np.roll(vwap, 5)
+        # True Breakout BUY: close crosses above Upper Keltner with rising Rolling VWAP & volume expansion
+        buy_signals = valid & vwap_rising & (prev_c <= prev_upper_k) & (closes > upper_k) & (closes >= opens) & vol_ok
+        # Breakdown SELL: close crosses down below Rolling VWAP (loses volume-weighted support)
+        sell_signals = valid & (prev_c >= prev_vwap) & (closes < vwap)
         buy_signals[:min(n, period + 5)] = False
         sell_signals[:min(n, period + 5)] = False
 
@@ -628,7 +664,7 @@ def _compute_model_signals(closes, highs, lows, opens, volumes, vol_ma20, model_
 
 
 def _compute_5model_consensus(pre, lookback=10, override_model_id=None, override_signal=None):
-    """Counts how many of the 5 standard models signal BUY or SELL within the last `lookback` sessions."""
+    """Counts how many of the 5 standard indicators signal BUY or SELL within the last `lookback` sessions."""
     closes = pre['closes']
     highs = pre['highs']
     lows = pre['lows']
@@ -702,14 +738,16 @@ def _compute_5model_consensus(pre, lookback=10, override_model_id=None, override
     }
 
 
-def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=True, initial_capital=100_000_000, pre=None):
+def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=True, initial_capital=100_000_000, pre=None, eval_start_idx=0):
     """
     Realistic Vietnam-market quantitative strategy evaluation on an in-memory DataFrame or pre-extracted NumPy dict.
+    - Indicator warm-up: indicators & signals computed on full pre-window history, then simulation runs cleanly from eval_start_idx
     - Next-session ATO execution: signal observed at close[i-1] fills at open[i] (zero same-bar close look-ahead)
     - T+2 settlement guard: shares bought at session T cannot exit until i - entry_idx >= 2
     - Round-lot 100 shares (when affordable)
     - 0.40% round-trip fee & tax (0.15% buy brokerage + 0.15% sell brokerage + 0.10% VN personal income tax)
-    - Net-of-fee trade returnPct & isWin = (net PnL > 0)
+    - Clean mark-to-market accounting at period end (no artificial forced close violating T+2)
+    - ATO-aligned (open-to-open) Welch t-test & per-session classification metrics
     """
     params = {**DEFAULT_MODEL_PARAMS.get(model_id, {}), **(params or {})}
 
@@ -721,20 +759,21 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
         opens = pre['opens']
         dates = pre['dates']
         date_keys = pre['date_keys']
-        n = pre['n']
+        n_full = pre['n']
     else:
-        n = len(df)
-        if n < 15:
+        n_full = len(df)
+        if n_full < 15:
             return {"error": "Không đủ phiên giao dịch để tính toán chỉ báo (cần tối thiểu 15 phiên)."}
         closes = df['close'].to_numpy(dtype=np.float64)
         highs = df['high'].to_numpy(dtype=np.float64) if 'high' in df.columns else closes
         lows = df['low'].to_numpy(dtype=np.float64) if 'low' in df.columns else closes
         opens = df['open'].to_numpy(dtype=np.float64) if 'open' in df.columns else closes
-        volumes = df['volume'].to_numpy(dtype=np.float64) if 'volume' in df.columns else np.ones(n, dtype=np.float64)
+        volumes = df['volume'].to_numpy(dtype=np.float64) if 'volume' in df.columns else np.ones(n_full, dtype=np.float64)
         dates = df['date'].values if 'date' in df.columns else [format_date_str(dk) for dk in df['date_key'].values]
         date_keys = df['date_key'].values
 
-    if n < 15:
+    eval_start_idx = max(0, int(eval_start_idx or 0))
+    if (n_full - eval_start_idx) < 15:
         return {"error": "Không đủ phiên giao dịch để tính toán chỉ báo (cần tối thiểu 15 phiên)."}
 
     sl_val = params.get("stop_loss", 7.0)
@@ -750,12 +789,28 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
     last_vol_ma = float(vol_ma20[-1]) if not np.isnan(vol_ma20[-1]) and vol_ma20[-1] > 0 else float(np.mean(volumes[-20:]) or 1.0)
     latest_vol_ratio = round(float(volumes[-1] / last_vol_ma), 2) if last_vol_ma > 0 else 1.0
 
+    # Compute indicators & signals on FULL warmed-up history before slicing to evaluation window
     buy_signals, sell_signals, indicator1, indicator2, indicator1_name, indicator2_name, default_ts = _compute_model_signals(
         closes, highs, lows, opens, volumes, vol_ma20,
         model_id=model_id, params=params, need_candlesticks=need_candlesticks
     )
     if trailing_stop_pct is None and default_ts is not None:
         trailing_stop_pct = default_ts
+
+    if eval_start_idx > 0:
+        closes = closes[eval_start_idx:]
+        highs = highs[eval_start_idx:]
+        lows = lows[eval_start_idx:]
+        opens = opens[eval_start_idx:]
+        volumes = volumes[eval_start_idx:]
+        dates = dates[eval_start_idx:]
+        date_keys = date_keys[eval_start_idx:]
+        buy_signals = buy_signals[eval_start_idx:]
+        sell_signals = sell_signals[eval_start_idx:]
+        if need_candlesticks:
+            indicator1 = indicator1[eval_start_idx:]
+            indicator2 = indicator2[eval_start_idx:]
+    n = len(closes)
 
     # Realistic Trade Simulation: Next-Session ATO Execution + T+2 Settlement + Round-Lot 100 + 0.40% Fee/Tax
     in_position = False
@@ -774,7 +829,7 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
 
     port_vals = np.zeros(n)
     bench_vals = closes * benchmark_shares
-    was_in_pos = np.zeros(n, dtype=bool)
+    held_after_ato = np.zeros(n, dtype=bool)
 
     opens_list = opens.tolist()
     closes_list = closes.tolist()
@@ -785,8 +840,6 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
     tp_bound = take_profit_pct if take_profit_pct else None
 
     for i in range(n):
-        # Position carried from prior session close into session i (zero look-ahead)
-        was_in_pos[i] = in_position
         current_open = opens_list[i] if opens_list[i] and opens_list[i] > 0 else closes_list[i]
         current_price = closes_list[i]
         sig_type = None
@@ -822,7 +875,7 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
             sig_text = pending_exit_reason
             pending_exit_reason = None
 
-        elif not in_position and pending_buy and i < n - 1:
+        elif not in_position and pending_buy:
             exec_price = current_open
             cost_per_share = exec_price * 1.0015  # 0.15% buy brokerage
             raw_shares = int(cash // cost_per_share) if cost_per_share > 0 else 0
@@ -843,40 +896,16 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
         else:
             pending_buy = False
 
-        # 2. End-of-session i evaluation (queue orders for session i+1 ATO; enforce T+2 settlement)
+        # Exact ATO-aligned position state carried from open[i] to open[i+1] (strictly causal: decided at close[i-1])
+        held_after_ato[i] = in_position
+
+        # 2. End-of-session i evaluation (queue orders for session i+1 ATO; enforce T+2 settlement; no forced final-bar sell)
         if in_position:
             if current_price > peak_price:
                 peak_price = current_price
 
-            if i == n - 1:
-                # Close open position at final session close for clean mark-to-market accounting
-                gross_revenue = shares * current_price
-                net_revenue = gross_revenue * 0.9975
-                cash += net_revenue
-                pnl_val = net_revenue - entry_cost_total
-                net_trade_return = pnl_val / entry_cost_total if entry_cost_total > 0 else 0.0
-
-                trades.append({
-                    "entryIdx": int(entry_idx),
-                    "exitIdx": int(i),
-                    "entryDate": dates[entry_idx],
-                    "entryPrice": round(entry_price, 2),
-                    "exitDate": dates[i],
-                    "exitPrice": round(current_price, 2),
-                    "returnPct": round(net_trade_return * 100, 2),
-                    "pnl": round(pnl_val, 0),
-                    "durationDays": int(i - entry_idx),
-                    "exitReason": "Đóng vị thế kết thúc kỳ",
-                    "isWin": bool(pnl_val > 0)
-                })
-                in_position = False
-                shares = 0
-                entry_cost_total = 0.0
-                peak_price = 0.0
-                sig_type = "SELL"
-                sig_text = "Đóng vị thế kết thúc kỳ"
-            elif (i - entry_idx) >= 2:
-                # T+2 settlement satisfied: shares available to sell next session
+            if i < n - 1 and (i - entry_idx) >= 2:
+                # T+2 settlement satisfied: shares available to sell at next session's ATO
                 unrealized_pnl = (current_price - entry_price) / entry_price if entry_price > 0 else 0.0
                 drawdown_from_peak = (current_price - peak_price) / peak_price if peak_price > 0 else 0.0
 
@@ -889,8 +918,8 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
                 elif sell_list[i]:
                     pending_exit_reason = "Tín hiệu Bán chỉ báo"
         else:
-            if buy_list[i] and i < n - 2:
-                # Signal observed at close[i] -> queue buy for open[i+1] (only if room for >=1 session)
+            if buy_list[i] and i < n - 1:
+                # Signal observed at close[i] -> queue buy for open[i+1]
                 pending_buy = True
 
         port_val = cash + (shares * current_price if in_position else 0.0)
@@ -907,7 +936,7 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
                 "inPosition": in_position
             })
 
-            candlestick_items.append({
+            item_obj = {
                 "idx": int(i),
                 "date": current_date,
                 "dateKey": current_dk,
@@ -920,7 +949,24 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
                 "ind2": indicator2[i],
                 "signal": sig_type,
                 "signalText": sig_text
-            })
+            }
+            if buy_list[i]:
+                item_obj["rawBuy"] = True
+            if sell_list[i]:
+                item_obj["rawSell"] = True
+            candlestick_items.append(item_obj)
+
+    open_position = None
+    if in_position and shares > 0:
+        cur_p = float(closes[-1])
+        open_position = {
+            "entryIdx": int(entry_idx),
+            "entryDate": dates[entry_idx],
+            "entryPrice": round(entry_price, 2),
+            "currentPrice": round(cur_p, 2),
+            "unrealizedPct": round((cur_p - entry_price) / entry_price * 100, 2) if entry_price > 0 else 0.0,
+            "holdingDays": int((n - 1) - entry_idx)
+        }
 
     final_portfolio = port_vals[-1]
     final_benchmark = bench_vals[-1]
@@ -953,6 +999,20 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
         for idx, dd in enumerate(drawdowns):
             equity_curve[idx]["drawdown"] = round(float(dd), 2)
 
+    # Exact ATO-aligned Open-to-Open returns for Welch t-test & Binary Classification
+    eff_opens = np.where(opens > 0, opens, closes)
+    o2o_returns = np.diff(eff_opens) / np.where(eff_opens[:-1] > 0, eff_opens[:-1], 1.0)
+    held_mask = held_after_ato[:-1]  # True iff position is held from open[i] to open[i+1]
+    in_rets = o2o_returns[held_mask]
+    out_rets = o2o_returns[~held_mask]
+    trend_t_stat, trend_p_val, trend_mean_in_d, trend_mean_out_d = _fast_welch_ttest_greater(in_rets, out_rets)
+    trend_in_days = int(np.sum(held_mask))
+    trend_out_days = int(np.sum(~held_mask))
+    trend_edge_annual = round((trend_mean_in_d - trend_mean_out_d) * 250.0 / 100.0 * 100.0, 2)
+    is_trend_sig = bool(trend_p_val < 0.05 and trend_mean_in_d > trend_mean_out_d)
+
+    has_exposure = (total_trades > 0) or (trend_in_days > 0) or in_position
+
     # Sharpe ratio & Information Ratio (standard sample std ddof=1, consistent with client window calc)
     port_returns = np.diff(port_vals) / np.where(port_vals[:-1] > 0, port_vals[:-1], 1.0)
     bench_returns = np.diff(bench_vals) / np.where(bench_vals[:-1] > 0, bench_vals[:-1], 1.0)
@@ -962,7 +1022,7 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
     rf_daily = 0.05 / 250.0
     excess_returns = port_returns - rf_daily
     std_excess = float(np.std(excess_returns, ddof=1)) if len(excess_returns) > 1 else 0.0
-    if total_trades == 0 or port_std < 1e-8 or std_excess < 1e-8:
+    if (not has_exposure) or port_std < 1e-8 or std_excess < 1e-8:
         sharpe_ratio = 0.0
     else:
         sharpe_ratio = float(np.mean(excess_returns) / std_excess * np.sqrt(250))
@@ -971,27 +1031,16 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
     tracking_error = float(np.std(active_returns, ddof=1) * np.sqrt(250)) if len(active_returns) > 1 else 0.0
     info_ratio = float(np.mean(active_returns) * 250 / tracking_error) if tracking_error > 1e-8 else 0.0
 
-    # Downside Deviation & Sortino Ratio (rf = 5%/yr)
-    if total_trades == 0 or port_std < 1e-8:
+    # Textbook Target Semi-Deviation & Sortino Ratio (rf = 5%/yr): sqrt(mean(min(r - rf, 0)^2)) * sqrt(250)
+    if (not has_exposure) or port_std < 1e-8 or len(excess_returns) <= 1:
         sortino_ratio = 0.0
     else:
-        downside_excess = excess_returns[excess_returns < 0]
-        downside_dev_annual = float(np.std(downside_excess, ddof=1) * np.sqrt(250)) if len(downside_excess) > 1 else 0.0
+        downside_sq = np.minimum(excess_returns, 0.0) ** 2
+        downside_dev_annual = float(np.sqrt(np.mean(downside_sq)) * np.sqrt(250))
         sortino_ratio = float(np.mean(excess_returns) * 250 / downside_dev_annual) if downside_dev_annual > 1e-8 else (2.0 if sharpe_ratio > 0 else 0.0)
 
     # Calmar Ratio = CAGR / Max Drawdown
-    calmar_ratio = float(cagr / max_drawdown) if max_drawdown > 1e-6 and total_trades > 0 else 0.0
-
-    # Textbook Daily Statistical Hypothesis Tests:
-    # 1. Welch 2-Sample t-test (Trend Capture: Held sessions vs Out-of-Market cash sessions)
-    held_mask = was_in_pos[1:]
-    in_rets = bench_returns[held_mask]
-    out_rets = bench_returns[~held_mask]
-    trend_t_stat, trend_p_val, trend_mean_in_d, trend_mean_out_d = _fast_welch_ttest_greater(in_rets, out_rets)
-    trend_in_days = int(np.sum(held_mask))
-    trend_out_days = int(np.sum(~held_mask))
-    trend_edge_annual = round((trend_mean_in_d - trend_mean_out_d) * 250.0 / 100.0 * 100.0, 2)
-    is_trend_sig = bool(trend_p_val < 0.05 and trend_mean_in_d > trend_mean_out_d)
+    calmar_ratio = float(cagr / max_drawdown) if max_drawdown > 1e-6 and has_exposure else 0.0
 
     # 2. Paired t-test vs Buy & Hold (Daily active return d_t = r_strategy - r_stock)
     alpha_t_stat, alpha_p_val = _fast_paired_ttest_greater(active_returns)
@@ -1002,10 +1051,10 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
     t_stat, p_val = _fast_ttest_1samp_zero(trade_rets)
     binom_p_val = _fast_binom_p(winning_trades, total_trades)
 
-    # 4. Per-Session Binary Classification Metrics (Accuracy, Precision, Recall, F1)
-    n_eval = len(bench_returns)
+    # 4. Per-Session Binary Classification Metrics (ATO-aligned Open-to-Open)
+    n_eval = len(o2o_returns)
     if n_eval > 0:
-        up_mask = bench_returns > 0
+        up_mask = o2o_returns > 0
         down_mask = ~up_mask
         cls_tp = int(np.sum(held_mask & up_mask))
         cls_fp = int(np.sum(held_mask & down_mask))
@@ -1046,6 +1095,12 @@ def run_backtest_core(df, model_id="ma_cross", params=None, need_candlesticks=Tr
         "modelName": m_name,
         "indicator1Name": indicator1_name,
         "indicator2Name": indicator2_name,
+        "riskParams": {
+            "stopLoss": stop_loss_pct,
+            "takeProfit": take_profit_pct,
+            "trailingStop": trailing_stop_pct
+        },
+        "openPosition": open_position,
         "metrics": {
             "strategyReturn": round(strat_return, 2),
             "benchmarkReturn": round(bench_return, 2),
@@ -1112,14 +1167,16 @@ def run_backtest(ticker="FPT", model_id="ma_cross", params=None, start_date=None
     try:
         where_clauses = ["ticker = ?"]
         query_params = [ticker]
+        sd_int = None
 
         if start_date and str(start_date).lower() != 'all':
             try:
                 sd_int = int(str(start_date).replace("-", ""))
+                warmup_sd = _subtract_warmup_date(sd_int, calendar_days=240)
                 where_clauses.append("date_key >= ?")
-                query_params.append(sd_int)
+                query_params.append(warmup_sd)
             except Exception:
-                pass
+                sd_int = None
 
         if end_date and str(end_date).lower() != 'all':
             try:
@@ -1140,8 +1197,15 @@ def run_backtest(ticker="FPT", model_id="ma_cross", params=None, start_date=None
         if df.empty or len(df) < 15:
             return {"error": f"Không đủ dữ liệu lịch sử giá cho mã {ticker} trong khoảng thời gian đã chọn (cần tối thiểu 15 phiên)."}
 
+        eval_start_idx = 0
+        if sd_int is not None:
+            dks = df['date_key'].to_numpy()
+            eval_start_idx = int(np.searchsorted(dks, sd_int, side='left'))
+            if (len(df) - eval_start_idx) < 15:
+                return {"error": f"Không đủ dữ liệu lịch sử giá cho mã {ticker} trong khoảng thời gian đã chọn (cần tối thiểu 15 phiên)."}
+
         df['date'] = df['ds'].apply(format_date_str)
-        res = run_backtest_core(df, model_id=model_id, params=params, need_candlesticks=True, initial_capital=initial_capital)
+        res = run_backtest_core(df, model_id=model_id, params=params, need_candlesticks=True, initial_capital=initial_capital, eval_start_idx=eval_start_idx)
         res["ticker"] = ticker
         return res
     finally:
@@ -1154,20 +1218,22 @@ def run_backtest(ticker="FPT", model_id="ma_cross", params=None, start_date=None
 # ═════════════════════════════════════════════════════════════════════════════
 
 def run_compare_models(ticker="FPT", start_date=None, end_date=None):
-    """Fetches stock data ONCE from DuckDB and computes all 4 models in-memory (< 0.25s)."""
+    """Fetches stock data ONCE from DuckDB (with warm-up buffer) and computes all 5 models in-memory (< 0.25s)."""
     con = None
     try:
         con = get_db_con()
         where_clauses = ["ticker = ?"]
         query_params = [ticker]
+        sd_int = None
 
         if start_date and str(start_date).lower() != 'all':
             try:
                 sd_int = int(str(start_date).replace("-", ""))
+                warmup_sd = _subtract_warmup_date(sd_int, calendar_days=240)
                 where_clauses.append("date_key >= ?")
-                query_params.append(sd_int)
+                query_params.append(warmup_sd)
             except Exception:
-                pass
+                sd_int = None
 
         if end_date and str(end_date).lower() != 'all':
             try:
@@ -1188,11 +1254,17 @@ def run_compare_models(ticker="FPT", start_date=None, end_date=None):
         if df.empty or len(df) < 15:
             return {"error": f"Không đủ dữ liệu lịch sử giá cho mã {ticker} (cần tối thiểu 15 phiên)."}
 
+        eval_start_idx = 0
+        if sd_int is not None:
+            eval_start_idx = int(np.searchsorted(df['date_key'].to_numpy(), sd_int, side='left'))
+            if (len(df) - eval_start_idx) < 15:
+                return {"error": f"Không đủ dữ liệu lịch sử giá cho mã {ticker} (cần tối thiểu 15 phiên)."}
+
         df['date'] = df['ds'].apply(format_date_str)
 
         results = []
         for m_id, s in STRATEGY_REGISTRY.items():
-            bt = run_backtest_core(df, model_id=m_id, need_candlesticks=False)
+            bt = run_backtest_core(df, model_id=m_id, need_candlesticks=False, eval_start_idx=eval_start_idx)
             if "error" in bt:
                 continue
             m = bt["metrics"]
@@ -1231,18 +1303,19 @@ def run_compare_models(ticker="FPT", start_date=None, end_date=None):
 # ═════════════════════════════════════════════════════════════════════════════
 
 def run_cycle_backtest(ticker="FPT", model_id="ma_cross"):
-    """Fetches full history ONCE and slices by economic cycles in memory (< 0.20s)."""
+    """Fetches history ONCE (with pre-2020 warm-up buffer) and evaluates 4 economic cycles cleanly (< 0.20s)."""
     con = None
     try:
         con = get_db_con()
+        warmup_2020 = _subtract_warmup_date(20200101, calendar_days=240)
         sql = """
             SELECT date_key, open, high, low, close, volume,
                    CAST(date_key AS VARCHAR) AS ds
             FROM mart.fact_stock_price
-            WHERE ticker = ? AND date_key >= 20200101
+            WHERE ticker = ? AND date_key >= ?
             ORDER BY date_key ASC
         """
-        df = con.execute(sql, [ticker]).df()
+        df = con.execute(sql, [ticker, warmup_2020]).df()
         if df.empty or len(df) < 15:
             return {"error": f"Không đủ dữ liệu cho mã {ticker} từ năm 2020 đến nay."}
 
@@ -1250,10 +1323,14 @@ def run_cycle_backtest(ticker="FPT", model_id="ma_cross"):
 
         results = []
         for c in ECONOMIC_CYCLES:
-            sub_df = df[(df['date_key'] >= c["start"]) & (df['date_key'] <= c["end"])]
+            warmup_c = _subtract_warmup_date(c["start"], calendar_days=240)
+            sub_df = df[(df['date_key'] >= warmup_c) & (df['date_key'] <= c["end"])].reset_index(drop=True)
             if len(sub_df) < 15:
                 continue
-            bt = run_backtest_core(sub_df.reset_index(drop=True), model_id=model_id, need_candlesticks=False)
+            eval_idx = int(np.searchsorted(sub_df['date_key'].to_numpy(), c["start"], side='left'))
+            if (len(sub_df) - eval_idx) < 15:
+                continue
+            bt = run_backtest_core(sub_df, model_id=model_id, need_candlesticks=False, eval_start_idx=eval_idx)
             if "error" in bt:
                 continue
             m = bt["metrics"]
@@ -1307,13 +1384,31 @@ def _classify_verdict(is_trend_sig, is_alpha_sig, trend_p_val, alpha_p_val, stra
     return "poor", "Chưa đạt"
 
 
+def _rank_eval_tuple(verdict, total_trades, is_trend_sig, is_alpha_sig, sharpe, alpha, trend_p):
+    """Shared ranking key matching Tab II Matrix so Auto-Best Screener picks the exact same winning preset."""
+    vr = 2 if verdict == "top" else (1 if verdict == "ok" else 0)
+    has_trades = 1 if int(total_trades or 0) > 0 else 0
+    return (
+        vr,
+        has_trades,
+        1 if is_trend_sig else 0,
+        1 if is_alpha_sig else 0,
+        round(float(sharpe), 3),
+        round(float(alpha), 2),
+        round(-float(trend_p), 4),
+    )
+
+
 def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", start_date=None, end_date=None, limit_stocks=50):
     """
     Executes 1 SINGLE batch SQL query for the entire basket, then evaluates in memory (< 0.35s).
-    Supports all baskets: VN30, TOP50, NGAN_HANG, BAT_DONG_SAN, CHUNG_KHOAN, THEP, DAU_KHI, CONG_NGHE, BAN_LE, HOSE, ALL.
+    Supports auto_best=True (picks best of the 3 Matrix parameter presets per stock for the selected indicator)
+    or fixed/custom indicator params across all stocks.
     """
     if params is None:
         params = {}
+    auto_best = bool(params.get("auto_best", False))
+    clean_params = {k: v for k, v in params.items() if k != "auto_best"}
     con = None
     try:
         con = get_db_con()
@@ -1330,7 +1425,7 @@ def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", st
         elif b_upper == "VN30":
             tickers_df = con.execute("SELECT ticker, company_name, industry, exchange FROM mart.dim_company WHERE is_vn30 = true ORDER BY ticker ASC").df()
         elif b_upper == "TOP50":
-            tickers_df = con.execute("SELECT ticker, company_name, industry, exchange FROM mart.dim_company ORDER BY is_vn30 DESC, ticker ASC LIMIT 50").df()
+            tickers_df = con.execute("SELECT ticker, company_name, industry, exchange FROM mart.dim_company ORDER BY is_vn30 DESC, charter_capital DESC NULLS LAST, ticker ASC LIMIT 50").df()
         elif b_upper in ["NGAN_HANG", "BANK"]:
             tickers_df = con.execute("""
                 SELECT ticker, company_name, industry, exchange FROM mart.dim_company
@@ -1418,7 +1513,8 @@ def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", st
             except Exception:
                 pass
 
-        # 1 Single SQL query for all target tickers
+        # 1 Single SQL query for all target tickers (with 240-calendar-day indicator warm-up buffer)
+        warmup_sd = _subtract_warmup_date(sd_int, calendar_days=240)
         placeholders = ','.join(['?'] * len(target_tickers))
         end_clause = " AND date_key <= ?" if ed_int is not None else ""
         sql = f"""
@@ -1428,18 +1524,27 @@ def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", st
             WHERE ticker IN ({placeholders}) AND date_key >= ?{end_clause}
             ORDER BY ticker, date_key ASC
         """
-        q_args = [*target_tickers, sd_int] + ([ed_int] if ed_int is not None else [])
+        q_args = [*target_tickers, warmup_sd] + ([ed_int] if ed_int is not None else [])
         all_prices_df = con.execute(sql, q_args).df()
         if all_prices_df.empty:
             return {"error": "Không tìm thấy dữ liệu giá cho danh mục này."}
 
         all_prices_df['date'] = all_prices_df['ds'].apply(format_date_str)
 
-        results = []
-        dist = {"buy": 0, "hold": 0, "sell": 0}
+        prepared_tickers = []
+        eval_min_dk = None
+        eval_max_dk = None
         for t, grp in all_prices_df.groupby('ticker'):
-            if len(grp) < 15:
+            dks_arr = grp['date_key'].to_numpy()
+            eval_idx = int(np.searchsorted(dks_arr, sd_int, side='left'))
+            if (len(grp) - eval_idx) < 15:
                 continue
+            cur_min_dk = int(dks_arr[eval_idx])
+            cur_max_dk = int(dks_arr[-1])
+            if eval_min_dk is None or cur_min_dk < eval_min_dk:
+                eval_min_dk = cur_min_dk
+            if eval_max_dk is None or cur_max_dk > eval_max_dk:
+                eval_max_dk = cur_max_dk
             closes_arr = grp['close'].to_numpy(dtype=np.float64)
             vols_arr = grp['volume'].to_numpy(dtype=np.float64)
             pre = {
@@ -1449,29 +1554,69 @@ def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", st
                 'opens': grp['open'].to_numpy(dtype=np.float64),
                 'volumes': vols_arr,
                 'dates': grp['date'].values,
-                'date_keys': grp['date_key'].values,
+                'date_keys': dks_arr,
                 'n': len(grp),
                 'vol_ma20': _np_sma(vols_arr, 20),
             }
-            bt = run_backtest_core(grp, model_id=model_id, params=params, need_candlesticks=False, pre=pre)
-            if "error" in bt:
-                continue
+            prepared_tickers.append((t, grp, pre, eval_idx))
+
+        def _eval_basket_with_params(run_params):
+            rows_out = []
+            for t, grp, pre, eval_idx in prepared_tickers:
+                bt = run_backtest_core(
+                    grp, model_id=model_id, params=run_params,
+                    need_candlesticks=False, pre=pre, eval_start_idx=eval_idx
+                )
+                if "error" in bt:
+                    continue
+                m = bt["metrics"]
+                strat_ret = float(m["strategyReturn"])
+                alpha = round(strat_ret - float(m["benchmarkReturn"]), 2)
+                sharpe = float(m["sharpeRatio"])
+                trend_p = float(m.get("trendPValue", 1.0))
+                alpha_p = float(m.get("alphaPValue", 1.0))
+                is_trend_sig = bool(m.get("isTrendSignificant", False))
+                is_alpha_sig = bool(m.get("isAlphaSignificant", False))
+                verdict, verdict_label = _classify_verdict(
+                    is_trend_sig, is_alpha_sig, trend_p, alpha_p, strat_ret, alpha, sharpe, int(m.get("totalTrades", 0))
+                )
+                rows_out.append((t, pre, bt, verdict, verdict_label, strat_ret, alpha, sharpe, is_trend_sig, is_alpha_sig))
+            return rows_out
+
+        selected_preset_meta = None
+        if auto_best:
+            presets = MATRIX_PARAM_PRESETS.get(model_id, [])
+            best_score = (-999.0, -999.0, -999.0, -999.0, -999.0)
+            chosen_rows = []
+            for p_meta in presets:
+                cand_rows = _eval_basket_with_params(p_meta["params"])
+                if not cand_rows:
+                    continue
+                n_c = len(cand_rows)
+                top_pct = (sum(1 for r in cand_rows if r[3] == "top") / n_c) * 100.0
+                sig_pct = (sum(1 for r in cand_rows if r[8]) / n_c) * 100.0
+                avg_sh = float(np.mean([r[7] for r in cand_rows]))
+                avg_al = float(np.mean([r[6] for r in cand_rows]))
+                avg_rt = float(np.mean([r[5] for r in cand_rows]))
+                # Exact same basket-level ranking order as Tab II Matrix paramSummary
+                score = (round(top_pct, 1), round(sig_pct, 1), round(avg_sh, 2), round(avg_al, 2), round(avg_rt, 2))
+                if score > best_score:
+                    best_score = score
+                    selected_preset_meta = p_meta
+                    chosen_rows = cand_rows
+            active_params = dict(selected_preset_meta["params"]) if selected_preset_meta else {**DEFAULT_MODEL_PARAMS.get(model_id, {})}
+        else:
+            active_params = {**DEFAULT_MODEL_PARAMS.get(model_id, {}), **clean_params}
+            chosen_rows = _eval_basket_with_params(clean_params)
+
+        results = []
+        dist = {"buy": 0, "hold": 0, "sell": 0}
+        override_consensus = bool(auto_best or bool(clean_params))
+        for t, pre, bt, verdict, verdict_label, strat_ret, alpha, sharpe, is_trend_sig, is_alpha_sig in chosen_rows:
             m = bt["metrics"]
             sig = bt["latestSignal"]
-            alpha = round(float(m["strategyReturn"]) - float(m["benchmarkReturn"]), 2)
-            sharpe = float(m["sharpeRatio"])
-            win_rate = float(m["winRate"])
             is_buy = sig.startswith("MUA")
             is_sell = sig.startswith("BÁN")
-            strat_ret = float(m["strategyReturn"])
-            trend_p = float(m.get("trendPValue", 1.0))
-            alpha_p = float(m.get("alphaPValue", 1.0))
-            is_trend_sig = bool(m.get("isTrendSignificant", False))
-            is_alpha_sig = bool(m.get("isAlphaSignificant", False))
-
-            verdict, verdict_label = _classify_verdict(
-                is_trend_sig, is_alpha_sig, trend_p, alpha_p, strat_ret, alpha, sharpe, int(m.get("totalTrades", 0))
-            )
 
             if is_buy:
                 dist["buy"] += 1
@@ -1483,8 +1628,8 @@ def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", st
             consensus = _compute_5model_consensus(
                 pre,
                 lookback=10,
-                override_model_id=model_id if params else None,
-                override_signal=sig if params else None,
+                override_model_id=model_id if override_consensus else None,
+                override_signal=sig if override_consensus else None,
             )
 
             results.append({
@@ -1492,6 +1637,7 @@ def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", st
                 "companyName": comp_dict.get(t, t),
                 "industry": ind_dict.get(t, "Chưa phân loại") or "Chưa phân loại",
                 "exchange": exch_dict.get(t, "HOSE") or "HOSE",
+                "params": active_params,
                 "latestPrice": bt["lastPrice"],
                 "latestSignal": sig,
                 "signalDate": bt["signalDate"],
@@ -1531,9 +1677,20 @@ def run_multi_stock_screener(model_id="ma_cross", params=None, basket="VN30", st
         results.sort(key=lambda x: (x["sharpeRatio"], x["returnPct"]), reverse=True)
         return {
             "modelId": model_id,
+            "autoBest": auto_best,
+            "selectedPreset": (
+                {
+                    "key": selected_preset_meta["key"],
+                    "label": selected_preset_meta["label"],
+                    "regime": selected_preset_meta["regime"],
+                    "params": dict(selected_preset_meta["params"]),
+                }
+                if selected_preset_meta is not None
+                else None
+            ),
             "basket": basket,
-            "startDate": format_date_str(str(all_prices_df['date_key'].min())),
-            "endDate": format_date_str(str(all_prices_df['date_key'].max())),
+            "startDate": format_date_str(str(eval_min_dk if eval_min_dk is not None else all_prices_df['date_key'].min())),
+            "endDate": format_date_str(str(eval_max_dk if eval_max_dk is not None else all_prices_df['date_key'].max())),
             "count": len(results),
             "distribution": dist,
             "screenerResults": results
@@ -2138,9 +2295,9 @@ def run_peer_correlation(sector_code="THEP", start_date=None, end_date=None, cus
 
 MATRIX_PARAM_PRESETS = {
     "ma_cross": [
-        {"key": "ma_5_20", "label": "MA(5/20)", "regime": "Ngắn hạn", "params": {"fast_period": 5, "slow_period": 20, "stop_loss": 7.0, "take_profit": 20.0}},
-        {"key": "ma_10_50", "label": "MA(10/50)", "regime": "Trung hạn", "params": {"fast_period": 10, "slow_period": 50, "stop_loss": 7.0, "take_profit": 20.0}},
-        {"key": "ma_20_100", "label": "MA(20/100)", "regime": "Dài hạn", "params": {"fast_period": 20, "slow_period": 100, "stop_loss": 7.0, "take_profit": 20.0}},
+        {"key": "ma_5_20", "label": "MA(5/20)", "regime": "Ngắn hạn", "params": {"fast_period": 5, "slow_period": 20, "stop_loss": 7.0, "take_profit": 0.0}},
+        {"key": "ma_10_50", "label": "MA(10/50)", "regime": "Trung hạn", "params": {"fast_period": 10, "slow_period": 50, "stop_loss": 7.0, "take_profit": 0.0}},
+        {"key": "ma_20_100", "label": "MA(20/100)", "regime": "Dài hạn", "params": {"fast_period": 20, "slow_period": 100, "stop_loss": 7.0, "take_profit": 0.0}},
     ],
     "rsi_pullback": [
         {"key": "rsi_7", "label": "RSI(7, 25/75)", "regime": "Nhạy ngắn hạn", "params": {"period": 7, "oversold": 25, "overbought": 75, "stop_loss": 7.0, "take_profit": 20.0}},
@@ -2153,14 +2310,14 @@ MATRIX_PARAM_PRESETS = {
         {"key": "bb_20_25", "label": "BB(20, 2.5σ)", "regime": "Biên cực trị", "params": {"period": 20, "std_dev": 2.5, "stop_loss": 7.0, "take_profit": 20.0}},
     ],
     "mfi_nonlinear": [
-        {"key": "mfi_10", "label": "MFI(10, 35/76)", "regime": "Bắt cầu nhanh", "params": {"period": 10, "oversold": 35, "overbought": 76, "vol_mult": 1.05, "stop_loss": 7.0, "take_profit": 20.0}},
-        {"key": "mfi_14", "label": "MFI(14, 32/78)", "regime": "Chuẩn dòng tiền", "params": {"period": 14, "oversold": 32, "overbought": 78, "vol_mult": 1.1, "stop_loss": 7.0, "take_profit": 20.0}},
-        {"key": "mfi_20", "label": "MFI(20, 30/82)", "regime": "Hấp thụ sâu", "params": {"period": 20, "oversold": 30, "overbought": 82, "vol_mult": 1.25, "stop_loss": 7.0, "take_profit": 20.0}},
+        {"key": "mfi_10", "label": "MFI(10, 30/75)", "regime": "Bắt cầu nhanh", "params": {"period": 10, "oversold": 30, "overbought": 75, "vol_mult": 1.05, "stop_loss": 7.0, "take_profit": 20.0}},
+        {"key": "mfi_14", "label": "MFI(14, 28/78)", "regime": "Chuẩn dòng tiền", "params": {"period": 14, "oversold": 28, "overbought": 78, "vol_mult": 1.1, "stop_loss": 7.0, "take_profit": 20.0}},
+        {"key": "mfi_20", "label": "MFI(20, 25/80)", "regime": "Hấp thụ sâu", "params": {"period": 20, "oversold": 25, "overbought": 80, "vol_mult": 1.2, "stop_loss": 7.0, "take_profit": 20.0}},
     ],
     "vwap_keltner_breakout": [
-        {"key": "vwap_fast", "label": "VWAP(14, 0.5ATR)", "regime": "Đột phá sớm", "params": {"period": 14, "atr_mult": 0.5, "vol_mult": 1.15, "trailing_stop": 7.0, "stop_loss": 7.0, "take_profit": 20.0}},
-        {"key": "vwap_std", "label": "VWAP(20, 0.8ATR)", "regime": "Kênh chuẩn", "params": {"period": 20, "atr_mult": 0.8, "vol_mult": 1.25, "trailing_stop": 7.0, "stop_loss": 7.0, "take_profit": 20.0}},
-        {"key": "vwap_wide", "label": "VWAP(30, 1.1ATR)", "regime": "Siêu đột phá", "params": {"period": 30, "atr_mult": 1.1, "vol_mult": 1.4, "trailing_stop": 7.0, "stop_loss": 7.0, "take_profit": 20.0}},
+        {"key": "vwap_fast", "label": "VWAP(14, 1.2ATR)", "regime": "Đột phá sớm", "params": {"period": 14, "atr_mult": 1.2, "vol_mult": 1.2, "trailing_stop": 7.0, "stop_loss": 7.0, "take_profit": 0.0}},
+        {"key": "vwap_std", "label": "VWAP(20, 1.5ATR)", "regime": "Kênh chuẩn", "params": {"period": 20, "atr_mult": 1.5, "vol_mult": 1.3, "trailing_stop": 7.0, "stop_loss": 7.0, "take_profit": 0.0}},
+        {"key": "vwap_wide", "label": "VWAP(30, 1.8ATR)", "regime": "Siêu đột phá", "params": {"period": 30, "atr_mult": 1.8, "vol_mult": 1.4, "trailing_stop": 7.0, "stop_loss": 7.0, "take_profit": 0.0}},
     ],
 }
 
@@ -2360,6 +2517,7 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
             except Exception:
                 pass
 
+        warmup_sd = _subtract_warmup_date(sd_int, calendar_days=240)
         placeholders = ','.join(['?'] * len(target_tickers))
         end_clause = " AND date_key <= ?" if ed_int is not None else ""
         sql = f"""
@@ -2369,7 +2527,7 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
             WHERE ticker IN ({placeholders}) AND date_key >= ?{end_clause}
             ORDER BY ticker, date_key ASC
         """
-        q_args = [*target_tickers, sd_int] + ([ed_int] if ed_int is not None else [])
+        q_args = [*target_tickers, warmup_sd] + ([ed_int] if ed_int is not None else [])
         all_prices_df = con.execute(sql, q_args).df()
         if all_prices_df.empty:
             return {"error": "Không tìm thấy dữ liệu giá cho danh mục này."}
@@ -2379,7 +2537,7 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
         model_ids = list(STRATEGY_REGISTRY.keys())
         model_names = {m: STRATEGY_REGISTRY[m]['name'].split(' (')[0] for m in model_ids}
 
-        # Build flat paramGrid metadata (12 variants)
+        # Build flat paramGrid metadata (15 variants)
         param_grid = []
         for m_id in model_ids:
             for p_meta in MATRIX_PARAM_PRESETS.get(m_id, []):
@@ -2402,6 +2560,8 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
         total_stat_sig = 0
         total_alpha_sig = 0
         total_top_verdict = 0
+        eval_min_dk = None
+        eval_max_dk = None
 
         def _cell_rank(c):
             vr = 2 if c["verdict"] == "top" else (1 if c["verdict"] == "ok" else 0)
@@ -2417,8 +2577,17 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
             )
 
         for ticker, grp in all_prices_df.groupby('ticker'):
-            if len(grp) < 25:
+            dks_arr = grp['date_key'].to_numpy()
+            eval_idx = int(np.searchsorted(dks_arr, sd_int, side='left'))
+            eval_len = len(grp) - eval_idx
+            if eval_len < 20:
                 continue
+            cur_min_dk = int(dks_arr[eval_idx])
+            cur_max_dk = int(dks_arr[-1])
+            if eval_min_dk is None or cur_min_dk < eval_min_dk:
+                eval_min_dk = cur_min_dk
+            if eval_max_dk is None or cur_max_dk > eval_max_dk:
+                eval_max_dk = cur_max_dk
             closes_arr = grp['close'].to_numpy(dtype=np.float64)
             vols_arr = grp['volume'].to_numpy(dtype=np.float64)
             pre = {
@@ -2428,7 +2597,7 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
                 'opens': grp['open'].to_numpy(dtype=np.float64),
                 'volumes': vols_arr,
                 'dates': grp['date'].values,
-                'date_keys': grp['date_key'].values,
+                'date_keys': dks_arr,
                 'n': len(grp),
                 'vol_ma20': _np_sma(vols_arr, 20),
             }
@@ -2441,7 +2610,7 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
                 "ticker": ticker,
                 "companyName": comp_name_map.get(ticker, ticker),
                 "industry": industry,
-                "sessions": len(grp),
+                "sessions": int(eval_len),
                 "models": {},     # best variant per modelId
                 "variants": {}    # flat key -> eval dict for all param configs
             }
@@ -2456,7 +2625,7 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
                 best_m_rank = (-999, -999, -999, -999, -999.0, -999.0, -999.0)
 
                 for p_meta in presets:
-                    bt = run_backtest_core(grp, model_id=m_id, params=p_meta["params"], need_candlesticks=False, pre=pre)
+                    bt = run_backtest_core(grp, model_id=m_id, params=p_meta["params"], need_candlesticks=False, pre=pre, eval_start_idx=eval_idx)
                     if "error" in bt:
                         continue
                     cell_eval = _build_cell_eval(bt, p_meta)
@@ -2626,8 +2795,8 @@ def run_batch_matrix(basket="VN30", start_date=None, end_date=None):
 
         return {
             "basket": basket,
-            "startDate": format_date_str(str(all_prices_df['date_key'].min())),
-            "endDate": format_date_str(str(all_prices_df['date_key'].max())),
+            "startDate": format_date_str(str(eval_min_dk if eval_min_dk is not None else all_prices_df['date_key'].min())),
+            "endDate": format_date_str(str(eval_max_dk if eval_max_dk is not None else all_prices_df['date_key'].max())),
             "modelIds": model_ids,
             "modelNames": model_names,
             "paramGrid": param_grid,

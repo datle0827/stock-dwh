@@ -107,50 +107,50 @@ const STRATEGIES_LIST: StrategyMeta[] = [
     name: "MA Crossover (Đường trung bình ngắn & dài cắt nhau)",
     shortName: "MA Crossover",
     category: "Xu hướng",
-    simpleExplanation: "Mua khi đường MA ngắn hạn vượt lên trên đường MA dài hạn (Golden Cross). Bán khi MA ngắn cắt xuống dưới MA dài.",
+    simpleExplanation: "Bám xu hướng: Mua khi đường MA ngắn hạn cắt lên MA dài hạn (Golden Cross); Bán khi cắt xuống. Không chặn chốt lời cứng để giữ trọn sóng tăng, bảo vệ cắt lỗ cố định -7%.",
     guideText: "Đường xanh lá (MA ngắn) cắt lên trên đường vàng cam (MA dài) báo hiệu mua; cắt xuống dưới là tín hiệu bán.",
-    ind1Label: "Đường MA Nhanh",
-    ind2Label: "Đường MA Chậm"
+    ind1Label: "MA5 (Nhanh)",
+    ind2Label: "MA20 (Chậm)"
   },
   {
     id: "rsi_pullback",
-    name: "RSI Đảo Chiều (Bắt đáy quá bán / Chốt lời quá mua)",
+    name: "RSI Đảo Chiều (Chuẩn Wilder's RMA)",
     shortName: "RSI Đảo chiều",
     category: "Đảo chiều",
-    simpleExplanation: "Báo MUA khi cổ phiếu giảm quá đà vào vùng quá bán rồi bật tăng trở lại. Báo BÁN khi giá tăng nóng chạm vùng quá mua.",
-    guideText: "Khi RSI xuống dưới ngưỡng quá bán rồi bật hồi sẽ phát tín hiệu mua; vượt ngưỡng quá mua sẽ phát tín hiệu bán.",
-    ind1Label: "Chỉ số RSI",
-    ind2Label: "Ngưỡng Quá Bán / Quá Mua"
+    simpleExplanation: "Chỉ số RSI chuẩn Wilder's RMA (khớp TradingView/FireAnt): Mua khi RSI cắt ngược lên thoát vùng quá bán; Bán khi RSI quay đầu cắt xuống khỏi vùng quá mua.",
+    guideText: "Khi RSI xuống dưới ngưỡng quá bán rồi cắt lên sẽ phát tín hiệu mua; quay đầu cắt xuống dưới ngưỡng quá mua sẽ phát tín hiệu bán.",
+    ind1Label: "RSI(14) Wilder",
+    ind2Label: "Ngưỡng 30/70"
   },
   {
     id: "bollinger_bands",
-    name: "Bollinger Bands (Bật nảy từ dải biên độ dưới)",
+    name: "Bollinger Bands (Bật nảy dải biên độ)",
     shortName: "Bollinger Bands",
     category: "Biên độ",
-    simpleExplanation: "Dải biên độ bao quanh đường giá. Mua khi giá đâm thủng dải dưới rồi nảy ngược lên lại. Bán khi giá chạm dải trên.",
-    guideText: "Khi giá chạm dải dưới và nảy lên cho tín hiệu mua phục hồi; chạm dải trên cho tín hiệu bán.",
-    ind1Label: "Dải Trên (Kháng cự)",
-    ind2Label: "Dải Dưới (Hỗ trợ)"
+    simpleExplanation: "Dải biên độ chuẩn tổng thể (khớp TradingView): Mua khi giá xuyên dải dưới rồi đóng cửa bật vào trong dải; Bán khi giá chạm dải trên rồi quay đầu đóng cửa trở lại trong dải.",
+    guideText: "Khi giá chạm dải dưới và nảy vào trong cho tín hiệu mua phục hồi; quay đầu từ dải trên cho tín hiệu bán.",
+    ind1Label: "Dải Trên BB(+2σ)",
+    ind2Label: "Dải Dưới BB(-2σ)"
   },
   {
     id: "mfi_nonlinear",
-    name: "MFI Dòng Tiền × Nén Biến Động (Volume-Weighted Squeeze)",
-    shortName: "MFI × Nén biến động",
+    name: "MFI Dòng Tiền × Độ Lệch Giá (Volume-Weighted Z-Score)",
+    shortName: "MFI × Độ lệch giá",
     category: "Dòng tiền MFI",
-    simpleExplanation: "Đo sức mạnh dòng tiền có trọng số khối lượng (MFI) kết hợp độ lệch chuẩn Z-Score để bắt nhịp đảo chiều tăng có lực cầu thực sự hấp thụ.",
-    guideText: "MFI kết hợp giá và khối lượng để nhận diện lực cầu bắt đáy khi biên độ nén bật trở lại.",
-    ind1Label: "SMA(20) Trung Tâm",
-    ind2Label: "Biên Hỗ Trợ (-1.5σ)"
+    simpleExplanation: "Hội tụ chặt: chỉ báo dòng tiền có trọng số khối lượng MFI ở vùng quá bán + giá lệch dưới SMA20 (Z ≤ -0.8σ) + nến xanh hồi phục kèm thanh khoản xác nhận.",
+    guideText: "Đường MFI (trục phải 0–100) kết hợp giá và khối lượng xác nhận lực cầu bắt đáy khi dòng tiền cạn lực bán và bật tăng trở lại.",
+    ind1Label: "MFI(14) Dòng tiền",
+    ind2Label: "Ngưỡng 28/78"
   },
   {
     id: "vwap_keltner_breakout",
-    name: "VWAP × Keltner Breakout (Giá Trọng Số Khối Lượng)",
+    name: "Rolling VWAP × Keltner Breakout (Đột Phá Kênh ATR)",
     shortName: "VWAP × Keltner",
-    category: "Thích nghi",
-    simpleExplanation: "Mua khi giá hồi về vùng hỗ trợ Rolling VWAP (giá vốn dòng tiền) rồi bật tăng kèm đột biến khối lượng; chốt lời ở kênh trên ATR hoặc Trailing Stop.",
-    guideText: "Rolling VWAP thể hiện giá vốn bình quân theo khối lượng; kênh trên ATR đóng vai trò vùng chốt lời.",
-    ind1Label: "Kênh Chốt Lời VWAP+ATR",
-    ind2Label: "Rolling VWAP"
+    category: "Đột phá",
+    simpleExplanation: "Đột phá thuận xu hướng: Mua khi giá phá vỡ đóng cửa vượt kênh trên Rolling VWAP + k×ATR (Wilder ATR) kèm bùng nổ khối lượng; thoát khi gãy Rolling VWAP hoặc Trailing Stop -7%.",
+    guideText: "Kênh trên VWAP+ATR là ngưỡng bứt phá theo dòng tiền; Rolling VWAP đóng vai trò đường hỗ trợ giữ xu hướng.",
+    ind1Label: "Kênh Đột Phá VWAP+1.5ATR",
+    ind2Label: "Rolling VWAP(20)"
   }
 ];
 
@@ -165,65 +165,103 @@ interface ParamField {
 }
 
 const DEFAULT_STRATEGY_PARAMS: Record<string, Record<string, number>> = {
-  ma_cross: { fast_period: 5, slow_period: 20, stop_loss: 7.0, take_profit: 20.0 },
+  ma_cross: { fast_period: 5, slow_period: 20, stop_loss: 7.0, take_profit: 0.0 },
   rsi_pullback: { period: 14, oversold: 30, overbought: 70, stop_loss: 7.0, take_profit: 20.0 },
   bollinger_bands: { period: 20, std_dev: 2.0, stop_loss: 7.0, take_profit: 20.0 },
-  mfi_nonlinear: { period: 14, oversold: 32, overbought: 78, vol_mult: 1.1, stop_loss: 7.0, take_profit: 20.0 },
-  vwap_keltner_breakout: { period: 20, atr_mult: 0.8, vol_mult: 1.25, trailing_stop: 7.0, stop_loss: 7.0, take_profit: 20.0 }
+  mfi_nonlinear: { period: 14, oversold: 28, overbought: 78, vol_mult: 1.1, stop_loss: 7.0, take_profit: 20.0 },
+  vwap_keltner_breakout: { period: 20, atr_mult: 1.5, vol_mult: 1.3, trailing_stop: 7.0, stop_loss: 7.0, take_profit: 0.0 }
 };
 
 const SCREENER_PARAM_LABEL: Record<string, string> = {
   ma_cross: 'MA(5/20)',
   rsi_pullback: 'RSI(14, 30/70)',
-  bollinger_bands: 'BB(20, 2.0σ)',
-  mfi_nonlinear: 'MFI(14, 32/78, Vol≥1.1x)',
-  vwap_keltner_breakout: 'VWAP(20, 0.8ATR, Vol≥1.25x)'
+  bollinger_bands: 'Bollinger Bands(20, ±2σ)',
+  mfi_nonlinear: 'MFI(14, 28/78, Vol≥1.1x)',
+  vwap_keltner_breakout: 'Rolling VWAP(20) × Keltner(1.5ATR)'
 };
+
+const SCREENER_PRESETS: Record<string, { label: string; params: Record<string, number> }[]> = {
+  ma_cross: [
+    { label: 'MA(5/20)', params: { fast_period: 5, slow_period: 20, stop_loss: 7.0, take_profit: 0.0 } },
+    { label: 'MA(10/50)', params: { fast_period: 10, slow_period: 50, stop_loss: 7.0, take_profit: 0.0 } },
+    { label: 'MA(20/100)', params: { fast_period: 20, slow_period: 100, stop_loss: 7.0, take_profit: 0.0 } }
+  ],
+  rsi_pullback: [
+    { label: 'RSI(7, 25/75)', params: { period: 7, oversold: 25, overbought: 75, stop_loss: 7.0, take_profit: 20.0 } },
+    { label: 'RSI(14, 30/70)', params: { period: 14, oversold: 30, overbought: 70, stop_loss: 7.0, take_profit: 20.0 } },
+    { label: 'RSI(21, 35/65)', params: { period: 21, oversold: 35, overbought: 65, stop_loss: 7.0, take_profit: 20.0 } }
+  ],
+  bollinger_bands: [
+    { label: 'BB(14, ±1.5σ)', params: { period: 14, std_dev: 1.5, stop_loss: 7.0, take_profit: 20.0 } },
+    { label: 'BB(20, ±2.0σ)', params: { period: 20, std_dev: 2.0, stop_loss: 7.0, take_profit: 20.0 } },
+    { label: 'BB(20, ±2.5σ)', params: { period: 20, std_dev: 2.5, stop_loss: 7.0, take_profit: 20.0 } }
+  ],
+  mfi_nonlinear: [
+    { label: 'MFI(10, 30/75)', params: { period: 10, oversold: 30, overbought: 75, vol_mult: 1.05, stop_loss: 7.0, take_profit: 20.0 } },
+    { label: 'MFI(14, 28/78)', params: { period: 14, oversold: 28, overbought: 78, vol_mult: 1.1, stop_loss: 7.0, take_profit: 20.0 } },
+    { label: 'MFI(20, 25/80)', params: { period: 20, oversold: 25, overbought: 80, vol_mult: 1.2, stop_loss: 7.0, take_profit: 20.0 } }
+  ],
+  vwap_keltner_breakout: [
+    { label: 'VWAP(14, 1.2ATR)', params: { period: 14, atr_mult: 1.2, vol_mult: 1.2, trailing_stop: 7.0, stop_loss: 7.0, take_profit: 0.0 } },
+    { label: 'VWAP(20, 1.5ATR)', params: { period: 20, atr_mult: 1.5, vol_mult: 1.3, trailing_stop: 7.0, stop_loss: 7.0, take_profit: 0.0 } },
+    { label: 'VWAP(30, 1.8ATR)', params: { period: 30, atr_mult: 1.8, vol_mult: 1.4, trailing_stop: 7.0, stop_loss: 7.0, take_profit: 0.0 } }
+  ]
+};
+
+function formatStrategyShortLabel(modelId: string, p: Record<string, number>): string {
+  if (modelId === 'ma_cross') {
+    const fast = p.fast_period ?? 5;
+    const slow = p.slow_period ?? 20;
+    return fast === 1 ? `Giá cắt MA(${slow})` : `MA(${fast}/${slow})`;
+  }
+  if (modelId === 'rsi_pullback') {
+    return `RSI(${p.period ?? 14}, ${p.oversold ?? 30}/${p.overbought ?? 70})`;
+  }
+  if (modelId === 'bollinger_bands') {
+    return `Bollinger Bands(${p.period ?? 20}, ±${p.std_dev ?? 2}σ)`;
+  }
+  if (modelId === 'mfi_nonlinear') {
+    return `MFI(${p.period ?? 14}, ${p.oversold ?? 28}/${p.overbought ?? 78}, Vol≥${p.vol_mult ?? 1.1}x)`;
+  }
+  if (modelId === 'vwap_keltner_breakout') {
+    return `Rolling VWAP(${p.period ?? 20}) × Keltner(${p.atr_mult ?? 1.5}ATR, Vol≥${p.vol_mult ?? 1.3}x)`;
+  }
+  return SCREENER_PARAM_LABEL[modelId] || modelId;
+}
 
 const STRATEGY_PARAM_FIELDS: Record<string, ParamField[]> = {
   ma_cross: [
-    { id: 'fast_period', label: 'MA Nhanh (phiên)', min: 2, max: 50, step: 1, tooltip: 'Số phiên tính trung bình ngắn hạn (thường dùng MA 5 hoặc MA 10)', unit: 'phiên' },
-    { id: 'slow_period', label: 'MA Chậm (phiên)', min: 5, max: 200, step: 1, tooltip: 'Số phiên tính trung bình dài hạn (thường dùng MA 20, 50 hoặc 100)', unit: 'phiên' },
-    { id: 'stop_loss', label: 'Cắt lỗ (%)', min: 1, max: 20, step: 0.5, tooltip: 'Mức sụt giảm tối đa từ giá mua trước khi tự động bán cắt lỗ (mặc định chung 7%)', unit: '%' },
-    { id: 'take_profit', label: 'Chốt lời (%)', min: 2, max: 50, step: 1, tooltip: 'Biên độ lãi kỳ vọng để chốt lời bảo vệ thành quả (mặc định chung 20%)', unit: '%' }
+    { id: 'fast_period', label: 'MA Nhanh (phiên)', min: 1, max: 50, step: 1, tooltip: 'Số phiên trung bình ngắn hạn (chọn 1 = Giá đóng cửa cắt MA Chậm; mặc định 5 = MA5 cắt MA20)', unit: 'phiên' },
+    { id: 'slow_period', label: 'MA Chậm (phiên)', min: 2, max: 200, step: 1, tooltip: 'Số phiên trung bình dài hạn (luôn > MA Nhanh; mặc định MA20, có thể thử MA50 hoặc MA100)', unit: 'phiên' }
   ],
   rsi_pullback: [
-    { id: 'period', label: 'Chu kỳ RSI (phiên)', min: 5, max: 30, step: 1, tooltip: 'Số phiên tính toán chỉ báo RSI (mặc định 14)', unit: 'phiên' },
-    { id: 'oversold', label: 'Vùng Quá Bán', min: 15, max: 40, step: 1, tooltip: 'Khi RSI giảm dưới ngưỡng này rồi bật lên sẽ kích hoạt MUA', unit: 'điểm' },
-    { id: 'overbought', label: 'Vùng Quá Mua', min: 60, max: 85, step: 1, tooltip: 'Khi RSI chạm hoặc vượt ngưỡng này sẽ kích hoạt BÁN', unit: 'điểm' },
-    { id: 'stop_loss', label: 'Cắt lỗ (%)', min: 1, max: 20, step: 0.5, tooltip: 'Ngưỡng cắt lỗ chuẩn hóa chung giữa các chỉ báo (7%)', unit: '%' },
-    { id: 'take_profit', label: 'Chốt lời (%)', min: 2, max: 50, step: 1, tooltip: 'Biên độ lãi kỳ vọng chuẩn hóa chung giữa các chỉ báo (20%)', unit: '%' }
+    { id: 'period', label: 'Chu kỳ RSI (phiên)', min: 5, max: 30, step: 1, tooltip: 'Số phiên tính RSI theo chuẩn Wilder RMA (mặc định 14, khớp TradingView/FireAnt)', unit: 'phiên' },
+    { id: 'oversold', label: 'Vùng Quá Bán', min: 15, max: 40, step: 1, tooltip: 'Khi RSI cắt từ dưới ngưỡng này hướng lên sẽ kích hoạt MUA', unit: 'điểm' },
+    { id: 'overbought', label: 'Vùng Quá Mua', min: 60, max: 85, step: 1, tooltip: 'Khi RSI quay đầu cắt từ trên ngưỡng này xuống dưới sẽ kích hoạt BÁN', unit: 'điểm' }
   ],
   bollinger_bands: [
-    { id: 'period', label: 'Chu kỳ BB (phiên)', min: 10, max: 50, step: 1, tooltip: 'Chu kỳ tính đường SMA trung tâm của dải Bollinger', unit: 'phiên' },
-    { id: 'std_dev', label: 'Độ lệch chuẩn (σ)', min: 1.0, max: 3.0, step: 0.1, tooltip: 'Độ rộng của dải trên và dưới (2.0 bao quát 95% biến động giá)', unit: 'σ' },
-    { id: 'stop_loss', label: 'Cắt lỗ (%)', min: 1, max: 20, step: 0.5, tooltip: 'Ngưỡng cắt lỗ chuẩn hóa chung giữa các chỉ báo (7%)', unit: '%' },
-    { id: 'take_profit', label: 'Chốt lời (%)', min: 2, max: 50, step: 1, tooltip: 'Biên độ lãi kỳ vọng chuẩn hóa chung giữa các chỉ báo (20%)', unit: '%' }
+    { id: 'period', label: 'Chu kỳ BB (phiên)', min: 10, max: 50, step: 1, tooltip: 'Chu kỳ tính đường SMA trung tâm và độ lệch chuẩn dải Bollinger (mặc định 20)', unit: 'phiên' },
+    { id: 'std_dev', label: 'Độ lệch chuẩn (σ)', min: 1.0, max: 3.0, step: 0.1, tooltip: 'Độ rộng của dải trên và dưới theo chuẩn độ lệch chuẩn tổng thể (khớp TradingView)', unit: 'σ' }
   ],
   mfi_nonlinear: [
-    { id: 'period', label: 'Chu kỳ MFI (phiên)', min: 7, max: 28, step: 1, tooltip: 'Chu kỳ tính dòng tiền có trọng số khối lượng MFI', unit: 'phiên' },
-    { id: 'oversold', label: 'MFI Quá Bán', min: 15, max: 45, step: 1, tooltip: 'Ngưỡng dòng tiền cạn lực bán', unit: 'điểm' },
-    { id: 'overbought', label: 'MFI Quá Mua', min: 65, max: 90, step: 1, tooltip: 'Ngưỡng chốt lời khi dòng tiền hưng phấn', unit: 'điểm' },
-    { id: 'vol_mult', label: 'Xác nhận Vol', min: 0.7, max: 2.5, step: 0.05, tooltip: 'Lực cầu tối thiểu so với trung bình 20 phiên', unit: 'x' },
-    { id: 'stop_loss', label: 'Cắt lỗ (%)', min: 1, max: 20, step: 0.5, tooltip: 'Ngưỡng cắt lỗ chuẩn hóa chung giữa các chỉ báo (7%)', unit: '%' },
-    { id: 'take_profit', label: 'Chốt lời (%)', min: 2, max: 50, step: 1, tooltip: 'Biên độ lãi kỳ vọng chuẩn hóa chung giữa các chỉ báo (20%)', unit: '%' }
+    { id: 'period', label: 'Chu kỳ MFI (phiên)', min: 7, max: 28, step: 1, tooltip: 'Chu kỳ tính dòng tiền có trọng số khối lượng MFI (mặc định 14)', unit: 'phiên' },
+    { id: 'oversold', label: 'MFI Quá Bán', min: 15, max: 45, step: 1, tooltip: 'Ngưỡng MFI quá bán thực tế (mặc định 28): yêu cầu MFI dưới mức này kết hợp Z-Score ≤ -0.8σ', unit: 'điểm' },
+    { id: 'overbought', label: 'MFI Quá Mua', min: 65, max: 90, step: 1, tooltip: 'Bán khi MFI quay đầu cắt xuống dưới ngưỡng quá mua (mặc định 78)', unit: 'điểm' },
+    { id: 'vol_mult', label: 'Xác nhận Vol', min: 0.7, max: 2.5, step: 0.05, tooltip: 'Lực cầu tối thiểu so với trung bình 20 phiên (mặc định 1.1x)', unit: 'x' }
   ],
   vwap_keltner_breakout: [
-    { id: 'period', label: 'Chu kỳ VWAP/ATR', min: 10, max: 50, step: 1, tooltip: 'Chu kỳ tính giá vốn dòng tiền VWAP và biên độ ATR', unit: 'phiên' },
-    { id: 'atr_mult', label: 'Hệ số Kênh ATR', min: 0.2, max: 2.5, step: 0.1, tooltip: 'Độ rộng kênh hỗ trợ/chốt lời theo biến động ATR', unit: 'ATR' },
-    { id: 'vol_mult', label: 'Xác nhận Vol', min: 0.8, max: 2.5, step: 0.05, tooltip: 'Khối lượng nến bật tăng phải ≥ N × MA20(Vol)', unit: 'x' },
-    { id: 'trailing_stop', label: 'Trailing Stop (%)', min: 3, max: 20, step: 0.5, tooltip: 'Ngưỡng chốt lời trượt phi tuyến theo đỉnh (mặc định 7%)', unit: '%' },
-    { id: 'stop_loss', label: 'Cắt lỗ (%)', min: 1, max: 20, step: 0.5, tooltip: 'Ngưỡng cắt lỗ chuẩn hóa chung giữa các chỉ báo (7%)', unit: '%' },
-    { id: 'take_profit', label: 'Chốt lời (%)', min: 2, max: 50, step: 1, tooltip: 'Biên độ lãi kỳ vọng chuẩn hóa chung giữa các chỉ báo (20%)', unit: '%' }
+    { id: 'period', label: 'Chu kỳ VWAP/ATR', min: 10, max: 50, step: 1, tooltip: 'Chu kỳ tính giá vốn dòng tiền Rolling VWAP và biên độ Wilder ATR (mặc định 20)', unit: 'phiên' },
+    { id: 'atr_mult', label: 'Hệ số Kênh ATR', min: 0.5, max: 3.0, step: 0.1, tooltip: 'Hệ số cho kênh đột phá VWAP + k×ATR (mặc định 1.5×ATR)', unit: 'ATR' },
+    { id: 'vol_mult', label: 'Xác nhận Vol', min: 0.8, max: 2.5, step: 0.05, tooltip: 'Khối lượng phiên đột phá phải ≥ N × MA20(Vol) (mặc định 1.3x)', unit: 'x' }
   ]
 };
 
 const MODEL_HOVER_TIPS: Record<string, string> = {
-  ma_cross: 'MA Crossover (Xu hướng): Mua khi MA ngắn cắt lên MA dài (Golden Cross); Bán khi cắt xuống hoặc chạm Cắt lỗ/Chốt lời.',
-  rsi_pullback: 'RSI Mean-Reversion (Đảo chiều): Mua khi RSI bật hồi phục từ vùng Quá bán; Bán khi RSI vào vùng Quá mua.',
-  bollinger_bands: 'Bollinger Bands (Biên độ σ): Mua khi giá chạm/thủng dải dưới rồi bật lại; Bán khi giá chạm dải trên.',
-  mfi_nonlinear: 'MFI × Nén Biến Động Phi Tuyến: Mua khi chỉ số dòng tiền có trọng số khối lượng (MFI) đảo chiều tăng từ vùng quá bán/nén Z-Score kèm xác nhận lực cầu.',
-  vwap_keltner_breakout: 'VWAP × Keltner Breakout: Mua khi giá bật tăng từ vùng giá vốn dòng tiền Rolling VWAP kèm khối lượng xác nhận; chốt lời ở kênh trên ATR hoặc Trailing Stop.'
+  ma_cross: 'MA Crossover (Xu hướng): Mua khi MA ngắn cắt lên MA dài; Bán khi cắt xuống hoặc Cắt lỗ -7% (không chặn chốt lời cố định).',
+  rsi_pullback: 'RSI Wilder RMA (Đảo chiều): Mua khi RSI cắt lên khỏi vùng Quá bán; Bán khi RSI quay đầu cắt xuống khỏi vùng Quá mua (SL -7% / TP +20%).',
+  bollinger_bands: 'Bollinger Bands (Biên độ σ): Mua khi giá xuyên dải dưới rồi đóng cửa bật vào trong; Bán khi chạm dải trên rồi quay đầu đóng cửa vào trong (SL -7% / TP +20%).',
+  mfi_nonlinear: 'MFI × Độ Lệch Giá: Mua khi dòng tiền MFI ở vùng quá bán + giá lệch dưới SMA20 (Z ≤ -0.8σ) + nến xanh hồi phục kèm khối lượng xác nhận (SL -7% / TP +20%).',
+  vwap_keltner_breakout: 'Rolling VWAP × Keltner Breakout: Mua khi giá đóng cửa phá vỡ vượt kênh trên VWAP + k×ATR kèm bùng nổ khối lượng; thoát khi gãy VWAP hoặc Trailing Stop -7% (SL -7%, không chặn TP).'
 };
 
 // Exact Student-t upper-tail survival function P(T > t) matching scipy.stats.t.sf
@@ -471,6 +509,16 @@ export default function QuantPage() {
   const [drilldownData, setDrilldownData] = useState<any>(null);
 
   const [screenerModelId, setScreenerModelId] = useState<string>('ma_cross');
+  const [screenerAutoBest, setScreenerAutoBest] = useState<boolean>(true);
+  const [screenerSelectedPreset, setScreenerSelectedPreset] = useState<{
+    key: string;
+    label: string;
+    regime: string;
+    params: Record<string, number>;
+  } | null>(null);
+  const [screenerParams, setScreenerParams] = useState<Record<string, number>>(DEFAULT_STRATEGY_PARAMS['ma_cross']);
+  const [showScreenerParams, setShowScreenerParams] = useState<boolean>(false);
+  const [showAllWindowTrades, setShowAllWindowTrades] = useState<boolean>(false);
   const [screenerBasket, setScreenerBasket] = useState<string>('VN30');
   const [screenerTimeframe, setScreenerTimeframe] = useState<'6m' | '1y' | '3y' | 'all' | 'custom'>('1y');
   const [screenerCustomStart, setScreenerCustomStart] = useState<string>('2024-01-01');
@@ -533,38 +581,47 @@ export default function QuantPage() {
   const dynamicStrategyShortName = useMemo(() => {
     const p = modelParams;
     if (selectedStrategyId === 'ma_cross') {
-      return `Đường MA${p.fast_period ?? 5} cắt MA${p.slow_period ?? 20}`;
+      const fast = p.fast_period ?? 5;
+      const slow = p.slow_period ?? 20;
+      return fast === 1 ? `Giá cắt MA(${slow})` : `MA(${fast}/${slow})`;
     }
     if (selectedStrategyId === 'rsi_pullback') {
-      return `Chỉ số RSI(${p.period ?? 14}) [${p.oversold ?? 30}/${p.overbought ?? 70}]`;
+      return `RSI(${p.period ?? 14}, ${p.oversold ?? 30}/${p.overbought ?? 70})`;
     }
     if (selectedStrategyId === 'bollinger_bands') {
-      return `Bollinger Bands (${p.period ?? 20}, ±${p.std_dev ?? 2}σ)`;
+      return `Bollinger Bands(${p.period ?? 20}, ±${p.std_dev ?? 2}σ)`;
     }
     if (selectedStrategyId === 'mfi_nonlinear') {
-      return `MFI(${p.period ?? 14}) Nén Biến Động`;
+      return `MFI(${p.period ?? 14}, ${p.oversold ?? 28}/${p.overbought ?? 78}, Vol≥${p.vol_mult ?? 1.1}x)`;
     }
     if (selectedStrategyId === 'vwap_keltner_breakout') {
-      return `VWAP(${p.period ?? 20}) × Keltner (${p.atr_mult ?? 0.8} ATR)`;
+      return `Rolling VWAP(${p.period ?? 20}) × Keltner(${p.atr_mult ?? 1.5}ATR, Vol≥${p.vol_mult ?? 1.3}x)`;
     }
     return currentStrategy.shortName;
   }, [selectedStrategyId, modelParams, currentStrategy]);
 
   const dynamicInd1Label = useMemo(() => {
-    if (selectedStrategyId === 'ma_cross') return `MA${modelParams.fast_period ?? 5} (Nhanh)`;
-    if (selectedStrategyId === 'rsi_pullback') return `RSI(${modelParams.period ?? 14})`;
-    if (selectedStrategyId === 'bollinger_bands') return `Dải Trên BB (${modelParams.period ?? 20}, ±${modelParams.std_dev ?? 2}σ)`;
-    if (selectedStrategyId === 'mfi_nonlinear') return `SMA(20) Trung Tâm · MFI(${modelParams.period ?? 14})`;
-    if (selectedStrategyId === 'vwap_keltner_breakout') return `VWAP(${modelParams.period ?? 20}) + ${modelParams.atr_mult ?? 0.8}ATR`;
+    if (selectedStrategyId === 'ma_cross') {
+      const fast = modelParams.fast_period ?? 5;
+      return fast === 1 ? 'Giá đóng cửa' : `MA${fast} (Nhanh)`;
+    }
+    if (selectedStrategyId === 'rsi_pullback') return `RSI(${modelParams.period ?? 14}) Wilder`;
+    if (selectedStrategyId === 'bollinger_bands') return `Dải Trên BB(+${modelParams.std_dev ?? 2}σ)`;
+    if (selectedStrategyId === 'mfi_nonlinear') return `MFI(${modelParams.period ?? 14}) Dòng tiền`;
+    if (selectedStrategyId === 'vwap_keltner_breakout') return `Kênh Đột Phá VWAP+${modelParams.atr_mult ?? 1.5}ATR`;
     return currentStrategy.ind1Label;
   }, [selectedStrategyId, modelParams, currentStrategy]);
 
   const dynamicInd2Label = useMemo(() => {
-    if (selectedStrategyId === 'ma_cross') return `MA${modelParams.slow_period ?? 20} (Chậm)`;
-    if (selectedStrategyId === 'rsi_pullback') return `Ngưỡng Quá bán ${modelParams.oversold ?? 30} / Quá mua ${modelParams.overbought ?? 70}`;
-    if (selectedStrategyId === 'bollinger_bands') return `Dải Dưới BB (${modelParams.period ?? 20}, ±${modelParams.std_dev ?? 2}σ)`;
-    if (selectedStrategyId === 'mfi_nonlinear') return `Biên Hỗ Trợ (-1.5σ) · Ngưỡng(${modelParams.oversold ?? 32}/${modelParams.overbought ?? 78})`;
-    if (selectedStrategyId === 'vwap_keltner_breakout') return `Rolling VWAP(${modelParams.period ?? 20}) · Vol≥${modelParams.vol_mult ?? 1.15}x`;
+    if (selectedStrategyId === 'ma_cross') {
+      const fast = modelParams.fast_period ?? 5;
+      const slow = modelParams.slow_period ?? 20;
+      return fast === 1 ? `MA${slow}` : `MA${slow} (Chậm)`;
+    }
+    if (selectedStrategyId === 'rsi_pullback') return `Ngưỡng ${modelParams.oversold ?? 30}/${modelParams.overbought ?? 70}`;
+    if (selectedStrategyId === 'bollinger_bands') return `Dải Dưới BB(-${modelParams.std_dev ?? 2}σ)`;
+    if (selectedStrategyId === 'mfi_nonlinear') return `Ngưỡng ${modelParams.oversold ?? 28}/${modelParams.overbought ?? 78}`;
+    if (selectedStrategyId === 'vwap_keltner_breakout') return `Rolling VWAP(${modelParams.period ?? 20})`;
     return currentStrategy.ind2Label;
   }, [selectedStrategyId, modelParams, currentStrategy]);
 
@@ -594,42 +651,34 @@ export default function QuantPage() {
     if (selectedStrategyId === 'ma_cross') {
       const fast = p.fast_period ?? 5;
       const slow = p.slow_period ?? 20;
-      const sl = p.stop_loss ?? 7;
-      const tp = p.take_profit ?? 20;
-      return `Đường xanh lá (MA${fast}) so với vàng cam (MA${slow}): khi MA${fast} cắt lên MA${slow} là tín hiệu Mua; cắt xuống là tín hiệu Bán. Quản trị vốn: cắt lỗ -${sl}%, chốt lời +${tp}%.`;
+      if (fast === 1) {
+        return `Giá đóng cửa so với đường vàng cam (MA${slow}): khi giá đóng cửa vượt lên trên MA${slow} là tín hiệu Mua; gãy xuống dưới MA${slow} là tín hiệu Bán. Quản trị rủi ro cố định: cắt lỗ -7%, không chặn chốt lời để giữ trọn xu hướng.`;
+      }
+      return `Đường xanh lá (MA${fast}) so với vàng cam (MA${slow}): khi MA${fast} cắt lên MA${slow} là tín hiệu Mua; cắt xuống là tín hiệu Bán. Quản trị rủi ro cố định: cắt lỗ -7%, không chặn chốt lời để giữ trọn xu hướng.`;
     }
     if (selectedStrategyId === 'rsi_pullback') {
       const period = p.period ?? 14;
       const ob = p.overbought ?? 70;
       const os = p.oversold ?? 30;
-      const sl = p.stop_loss ?? 7;
-      const tp = p.take_profit ?? 20;
-      return `Đường RSI(${period}) hiển thị trên trục phải (0–100): khi RSI rơi dưới ngưỡng nét đứt xanh (${os} điểm — quá bán) rồi bật hồi lên là tín hiệu Mua; vượt ngưỡng nét đứt cam (${ob} điểm — quá mua) là tín hiệu Bán. Quản trị vốn: cắt lỗ -${sl}%, chốt lời +${tp}%.`;
+      return `Đường RSI(${period}) chuẩn Wilder's RMA (trục phải 0–100, khớp TradingView/FireAnt): Mua khi RSI cắt lên thoát ngưỡng quá bán (${os}); Bán khi RSI quay đầu cắt xuống khỏi ngưỡng quá mua (${ob}). Quản trị rủi ro chuẩn: cắt lỗ -7%, chốt lời +20%.`;
     }
     if (selectedStrategyId === 'bollinger_bands') {
       const period = p.period ?? 20;
       const std = p.std_dev ?? 2.0;
-      const sl = p.stop_loss ?? 7;
-      const tp = p.take_profit ?? 20;
-      return `Dải Bollinger(${period}, ±${std}σ): Giá chạm/thủng dải dưới rồi bật lên là tín hiệu MUA; chạm dải trên là tín hiệu BÁN. Cắt lỗ -${sl}%, Chốt lời +${tp}%.`;
+      return `Dải Bollinger(${period}, ±${std}σ chuẩn độ lệch tổng thể): Mua khi giá xuyên dải dưới rồi đóng cửa bật vào trong; Bán khi giá chạm dải trên rồi quay đầu đóng cửa trở lại trong dải. Quản trị rủi ro chuẩn: cắt lỗ -7%, chốt lời +20%.`;
     }
     if (selectedStrategyId === 'mfi_nonlinear') {
       const period = p.period ?? 14;
-      const os = p.oversold ?? 32;
+      const os = p.oversold ?? 28;
       const ob = p.overbought ?? 78;
       const vm = p.vol_mult ?? 1.1;
-      const sl = p.stop_loss ?? 7;
-      const tp = p.take_profit ?? 20;
-      return `Dòng tiền MFI(${period}): Kết hợp SMA(20) & Biên hỗ trợ (-1.5σ) cùng lực cầu tối thiểu ${vm}× MA20(Vol). Mua khi MFI bật khỏi vùng quá bán (${os}); Bán khi hưng phấn (${ob}). Cắt lỗ -${sl}%, Chốt lời +${tp}%.`;
+      return `Đường dòng tiền MFI(${period}) (trục phải 0–100) × Độ lệch giá: Mua khi MFI ở vùng quá bán (≤ ${os}) kết hợp giá lệch dưới SMA20 (Z ≤ -0.8σ), nến xanh hồi phục và lực cầu ≥ ${vm}× MA20(Vol); Bán khi MFI cắt xuống dưới ${ob}. Quản trị rủi ro chuẩn: cắt lỗ -7%, chốt lời +20%.`;
     }
     if (selectedStrategyId === 'vwap_keltner_breakout') {
       const period = p.period ?? 20;
-      const atr = p.atr_mult ?? 0.8;
-      const vm = p.vol_mult ?? 1.25;
-      const ts = p.trailing_stop ?? 7;
-      const sl = p.stop_loss ?? 7;
-      const tp = p.take_profit ?? 20;
-      return `Rolling VWAP(${period}) & Kênh ATR(${atr}×): Mua khi giá bật tăng từ giá vốn VWAP kèm khối lượng ≥ ${vm}× MA20; chốt lời tại kênh trên hoặc Trailing Stop -${ts}% (Cắt lỗ -${sl}%, Chốt lời +${tp}%).`;
+      const atr = p.atr_mult ?? 1.5;
+      const vm = p.vol_mult ?? 1.3;
+      return `Rolling VWAP(${period}) × Keltner Breakout (Wilder ATR): Mua khi giá đóng cửa phá vỡ vượt kênh trên VWAP + ${atr}×ATR kèm khối lượng ≥ ${vm}× MA20; Bán khi gãy Rolling VWAP hoặc Trailing Stop -7% (cắt lỗ cố định -7%, không chặn chốt lời).`;
     }
     return currentStrategy.guideText;
   }, [selectedStrategyId, modelParams, currentStrategy]);
@@ -700,7 +749,11 @@ export default function QuantPage() {
   }, [tickers]);
 
   // ── FETCH FULL BACKTEST DATA (FROM THE VERY BEGINNING OF LISTING) ─────────
-  const triggerBacktest = async (tTicker = selectedTicker, mId = selectedStrategyId, p = modelParams) => {
+  const triggerBacktest = async (
+    tTicker = selectedTicker,
+    mId = selectedStrategyId,
+    p = modelParams
+  ) => {
     const controller = new AbortController();
     abortControllersRef.current.add(controller);
     setBacktestLoading(true);
@@ -778,10 +831,10 @@ export default function QuantPage() {
     }
   }, [metaLoading]);
 
-  // ── DYNAMIC DOWNSAMPLING & LIVE WINDOW RECALCULATION (ZERO LAG) ───────────
-  const { visibleCandles, windowMetrics, recentWindowTrades } = useMemo(() => {
+  // ── DYNAMIC DOWNSAMPLING & LIVE WINDOW RE-SIMULATION (60FPS, 100% SYNCED WITH BACKEND) ──
+  const { visibleCandles, windowMetrics, recentWindowTrades, allWindowTrades } = useMemo(() => {
     if (!backtestData?.candlesticks || backtestData.candlesticks.length === 0) {
-      return { visibleCandles: [], windowMetrics: null, recentWindowTrades: [] };
+      return { visibleCandles: [], windowMetrics: null, recentWindowTrades: [], allWindowTrades: [] };
     }
 
     const allCandles = backtestData.candlesticks;
@@ -789,41 +842,157 @@ export default function QuantPage() {
     const [startIdx, endIdx] = rangeIndices;
     const s = Math.max(0, Math.min(startIdx, total - 1));
     const e = Math.max(s, Math.min(endIdx, total - 1));
+    const isFullRange = s === 0 && e === total - 1 && Boolean(backtestData?.metrics);
 
     const sliced = allCandles.slice(s, e + 1);
     const nSlice = sliced.length;
 
+    // Re-simulate cleanly on the selected [s..e] window using pre-warmed rawBuy/rawSell flags
+    // so Tab I (Biểu đồ), Tab II (Ma trận), and Tab III (Quét tín hiệu) produce identical numbers!
+    const initialCapital = 100_000_000;
+    const rp = backtestData?.riskParams || {};
+    const slBound = rp.stopLoss && rp.stopLoss > 0 ? -Number(rp.stopLoss) : null;
+    const tpBound = rp.takeProfit && rp.takeProfit > 0 ? Number(rp.takeProfit) : null;
+    const tsBound = rp.trailingStop && rp.trailingStop > 0 ? -Number(rp.trailingStop) : null;
+
+    let simCandles: any[] = sliced;
+    let windowTrades: any[] = backtestData.trades || [];
+    const portVals: number[] = new Array(nSlice);
+    const heldAfterAto: boolean[] = new Array(nSlice);
+    let inPosition = false;
+
+    if (isFullRange) {
+      const eqAll = backtestData.equityCurve || [];
+      for (let i = 0; i < nSlice; i++) {
+        portVals[i] = eqAll[i]?.portfolio ?? initialCapital;
+        heldAfterAto[i] = Boolean(eqAll[i]?.inPosition);
+      }
+      inPosition = Boolean(eqAll[nSlice - 1]?.inPosition);
+    } else {
+      let pendingBuy = false;
+      let pendingExitReason: string | null = null;
+      let entryPrice = 0;
+      let entryCostTotal = 0;
+      let peakPrice = 0;
+      let entryLocalIdx = 0;
+      let shares = 0;
+      let cash = initialCapital;
+      const tradesLocal: any[] = [];
+      const candlesLocal: any[] = new Array(nSlice);
+
+      for (let i = 0; i < nSlice; i++) {
+        const c = sliced[i];
+        const currentOpen = c.open && c.open > 0 ? c.open : c.close;
+        const currentPrice = c.close;
+        let sigType: string | null = null;
+        let sigText: string | null = null;
+
+        // 1. Execute queued ATO order at open[i]
+        if (inPosition && pendingExitReason !== null) {
+          const exitPrice = currentOpen;
+          const netRevenue = shares * exitPrice * 0.9975; // 0.15% brokerage + 0.10% VN tax
+          cash += netRevenue;
+          const pnlVal = netRevenue - entryCostTotal;
+          const netTradeRet = entryCostTotal > 0 ? pnlVal / entryCostTotal : 0;
+
+          tradesLocal.push({
+            entryIdx: s + entryLocalIdx,
+            exitIdx: s + i,
+            entryDate: sliced[entryLocalIdx].date,
+            entryPrice: Math.round(entryPrice * 100) / 100,
+            exitDate: c.date,
+            exitPrice: Math.round(exitPrice * 100) / 100,
+            returnPct: Math.round(netTradeRet * 10000) / 100,
+            pnl: Math.round(pnlVal),
+            durationDays: i - entryLocalIdx,
+            exitReason: pendingExitReason,
+            isWin: pnlVal > 0
+          });
+          inPosition = false;
+          shares = 0;
+          entryCostTotal = 0;
+          peakPrice = 0;
+          sigType = 'SELL';
+          sigText = pendingExitReason;
+          pendingExitReason = null;
+        } else if (!inPosition && pendingBuy) {
+          const execPrice = currentOpen;
+          const costPerShare = execPrice * 1.0015; // 0.15% buy brokerage
+          const rawShares = costPerShare > 0 ? Math.floor(cash / costPerShare) : 0;
+          const lotShares = rawShares >= 100 ? Math.floor(rawShares / 100) * 100 : rawShares;
+          if (lotShares > 0) {
+            const totalCost = lotShares * costPerShare;
+            cash -= totalCost;
+            shares = lotShares;
+            entryPrice = execPrice;
+            entryCostTotal = totalCost;
+            peakPrice = Math.max(execPrice, currentPrice);
+            entryLocalIdx = i;
+            inPosition = true;
+            sigType = 'BUY';
+            sigText = `Mua ATO @ ${Math.round(execPrice).toLocaleString('vi-VN')} đ`;
+          }
+          pendingBuy = false;
+        } else {
+          pendingBuy = false;
+        }
+
+        // Exact ATO-aligned position state carried from open[i] -> open[i+1]
+        heldAfterAto[i] = inPosition;
+
+        // 2. End-of-session i evaluation (enforce T+2; no forced final-bar sell)
+        if (inPosition) {
+          if (currentPrice > peakPrice) peakPrice = currentPrice;
+          if (i < nSlice - 1 && i - entryLocalIdx >= 2) {
+            const unrealizedPnl = entryPrice > 0 ? (currentPrice - entryPrice) / entryPrice : 0;
+            const ddFromPeak = peakPrice > 0 ? (currentPrice - peakPrice) / peakPrice : 0;
+            if (slBound !== null && unrealizedPnl <= slBound) {
+              pendingExitReason = `Cắt lỗ (${Math.round(unrealizedPnl * 1000) / 10}%)`;
+            } else if (tsBound !== null && peakPrice > entryPrice * 1.04 && ddFromPeak <= tsBound) {
+              pendingExitReason = `Trailing Stop (${Math.round(unrealizedPnl * 1000) / 10}%)`;
+            } else if (tpBound !== null && unrealizedPnl >= tpBound) {
+              pendingExitReason = `Chốt lời (${Math.round(unrealizedPnl * 1000) / 10}%)`;
+            } else if (c.rawSell) {
+              pendingExitReason = 'Tín hiệu Bán chỉ báo';
+            }
+          }
+        } else if (c.rawBuy && i < nSlice - 1) {
+          pendingBuy = true;
+        }
+
+        portVals[i] = cash + (inPosition ? shares * currentPrice : 0);
+        candlesLocal[i] =
+          c.signal === sigType && c.signalText === sigText
+            ? c
+            : { ...c, signal: sigType, signalText: sigText };
+      }
+
+      simCandles = candlesLocal;
+      windowTrades = tradesLocal;
+    }
+
     // High performance downsampling: Cap at ~180 points for snappy 60 FPS SVG rendering while dragging brush
-    let downsampled = sliced;
+    let downsampled = simCandles;
     if (nSlice > 200) {
       const step = Math.ceil(nSlice / 170);
       const res = [];
       for (let i = 0; i < nSlice; i++) {
         // ALWAYS keep points that have a BUY or SELL signal marker
-        if (i % step === 0 || i === nSlice - 1 || sliced[i].signal) {
-          res.push(sliced[i]);
+        if (i % step === 0 || i === nSlice - 1 || simCandles[i].signal) {
+          res.push(simCandles[i]);
         }
       }
       downsampled = res;
     }
 
-    // Live Dynamic Metrics + Statistical Tests for this exact window & active params
     const firstPrice = sliced[0]?.close || 1;
     const lastPrice = sliced[nSlice - 1]?.close || 1;
     const windowBuyHoldReturn = ((lastPrice - firstPrice) / firstPrice) * 100;
 
-    const eqAll = backtestData.equityCurve || [];
-    const eqSlice = eqAll.slice(s, e + 1);
-    const firstPort = eqSlice[0]?.portfolio || 100_000_000;
-    const lastPort = eqSlice[eqSlice.length - 1]?.portfolio || firstPort;
-    const windowStrategyReturn = firstPort > 0 && eqSlice.length > 1 ? ((lastPort - firstPort) / firstPort) * 100 : 0;
+    const firstPort = portVals[0] || initialCapital;
+    const lastPort = portVals[nSlice - 1] || firstPort;
+    const windowStrategyReturn = firstPort > 0 && nSlice > 1 ? ((lastPort - firstPort) / firstPort) * 100 : 0;
     const windowAlpha = windowStrategyReturn - windowBuyHoldReturn;
-
-    // Include trades active during this index window (entry <= e && exit >= s) so straddling trades don't zero out Sharpe/verdict
-    const allTrades = backtestData.trades || [];
-    const windowTrades = allTrades.filter(
-      (t: any) => t.exitIdx >= s && t.entryIdx <= e
-    );
 
     const numTrades = windowTrades.length;
     const wins = windowTrades.filter((t: any) => t.isWin).length;
@@ -832,21 +1001,20 @@ export default function QuantPage() {
     const totalLosses = Math.abs(windowTrades.reduce((acc: number, t: any) => (t.pnl < 0 ? acc + t.pnl : acc), 0));
     const profitFactor = totalLosses > 0 ? totalGains / totalLosses : (totalGains > 0 ? 99 : 1);
 
-    // Strategy equity curve Max Drawdown, Volatility, Sharpe, Welch Trend t-test & Paired Alpha t-test
+    // Max Drawdown, Volatility, Sharpe, ATO-aligned Welch Trend t-test & Paired Alpha t-test
     let peak = -Infinity;
     let maxDd = 0;
     const portRets: number[] = [];
-    const stockRets: number[] = [];
+    const activeRets: number[] = [];
     const inRets: number[] = [];
     const outRets: number[] = [];
-    const activeRets: number[] = [];
     let clsTp = 0;
     let clsFp = 0;
     let clsTn = 0;
     let clsFn = 0;
 
     for (let i = 0; i < nSlice; i++) {
-      const pv = eqSlice[i]?.portfolio ?? sliced[i].close;
+      const pv = portVals[i];
       if (pv > peak) peak = pv;
       if (peak > 0) {
         const dd = ((pv - peak) / peak) * 100;
@@ -856,22 +1024,25 @@ export default function QuantPage() {
         const prevClose = sliced[i - 1]?.close || 1;
         const currClose = sliced[i]?.close || prevClose;
         const sr = prevClose > 0 ? (currClose - prevClose) / prevClose : 0;
-        stockRets.push(sr);
 
-        const prevPv = eqSlice[i - 1]?.portfolio ?? prevClose;
-        const currPv = eqSlice[i]?.portfolio ?? currClose;
-        const pr = prevPv > 0 ? (currPv - prevPv) / prevPv : 0;
+        const prevPv = portVals[i - 1];
+        const pr = prevPv > 0 ? (pv - prevPv) / prevPv : 0;
         portRets.push(pr);
         activeRets.push(pr - sr);
 
-        const heldYesterday = Boolean(eqSlice[i - 1]?.inPosition);
-        if (heldYesterday) inRets.push(sr);
-        else outRets.push(sr);
+        // Exact ATO-aligned open-to-open return for interval [open[i-1] -> open[i]]
+        const prevOpen = sliced[i - 1]?.open && sliced[i - 1].open > 0 ? sliced[i - 1].open : prevClose;
+        const currOpen = sliced[i]?.open && sliced[i].open > 0 ? sliced[i].open : currClose;
+        const o2o = prevOpen > 0 ? (currOpen - prevOpen) / prevOpen : 0;
+        const heldInterval = heldAfterAto[i - 1];
 
-        const isUp = sr > 0;
-        if (heldYesterday && isUp) clsTp++;
-        else if (heldYesterday && !isUp) clsFp++;
-        else if (!heldYesterday && !isUp) clsTn++;
+        if (heldInterval) inRets.push(o2o);
+        else outRets.push(o2o);
+
+        const isUp = o2o > 0;
+        if (heldInterval && isUp) clsTp++;
+        else if (heldInterval && !isUp) clsFp++;
+        else if (!heldInterval && !isUp) clsTn++;
         else clsFn++;
       }
     }
@@ -886,10 +1057,11 @@ export default function QuantPage() {
     const volatility = stdPr > 1e-8 ? stdPr * Math.sqrt(250) * 100 : 0;
     const rfDaily = 0.05 / 250;
     const excessMean = meanPr - rfDaily;
+    const hasExposure = numTrades > 0 || inRets.length > 0 || inPosition;
     const windowSharpe =
-      numTrades === 0 || inRets.length === 0 || stdPr < 1e-8 ? 0 : (excessMean / stdPr) * Math.sqrt(250);
+      !hasExposure || stdPr < 1e-8 ? 0 : (excessMean / stdPr) * Math.sqrt(250);
 
-    // Welch's 2-sample Trend t-test on the selected window
+    // Welch's 2-sample Trend t-test (ATO-aligned) on the selected window
     let trendTStat = 0;
     let trendPValue = 1.0;
     const meanInD = meanArr(inRets);
@@ -922,7 +1094,6 @@ export default function QuantPage() {
     const isAlphaSig = alphaPValue < 0.05 && windowAlpha > 0;
 
     // Exact consistency with backend full-range numbers when slider covers all available candles
-    const isFullRange = s === 0 && e === total - 1 && backtestData?.metrics;
     const finalStrategyReturn = isFullRange ? Number(backtestData.metrics.strategyReturn) : Math.round(windowStrategyReturn * 100) / 100;
     const finalBuyHoldReturn = isFullRange ? Number(backtestData.metrics.benchmarkReturn) : Math.round(windowBuyHoldReturn * 100) / 100;
     const finalAlpha = Math.round((finalStrategyReturn - finalBuyHoldReturn) * 100) / 100;
@@ -1004,10 +1175,12 @@ export default function QuantPage() {
       verdictLabel: verdict === 'top' ? 'Đạt chuẩn' : verdict === 'ok' ? 'Khả quan' : 'Chưa đạt'
     };
 
+    const reversedTrades = [...windowTrades].reverse();
     return {
       visibleCandles: downsampled,
       windowMetrics: metrics,
-      recentWindowTrades: [...windowTrades].reverse().slice(0, 4)
+      recentWindowTrades: reversedTrades.slice(0, 4),
+      allWindowTrades: reversedTrades
     };
   }, [backtestData, rangeIndices]);
 
@@ -1178,19 +1351,46 @@ export default function QuantPage() {
     return rows;
   }, [matrixData, matrixSectorFilter, matrixVerdictFilter, matrixSearchQuery, matrixSortKey, matrixSortDir]);
 
+  const screenerParamLabel = useMemo(() => {
+    if (screenerAutoBest && screenerSelectedPreset?.label) {
+      return screenerSelectedPreset.label;
+    }
+    return formatStrategyShortLabel(screenerModelId, screenerParams);
+  }, [screenerModelId, screenerParams, screenerAutoBest, screenerSelectedPreset]);
+
+  const isScreenerCustomParams = !screenerAutoBest;
+
   const triggerScreener = async (
     mId = screenerModelId,
     basket = screenerBasket,
     tf: '6m' | '1y' | '3y' | 'all' | 'custom' = screenerTimeframe,
     customStart = screenerCustomStart,
-    customEnd = screenerCustomEnd
+    customEnd = screenerCustomEnd,
+    customParams = screenerParams,
+    autoBest = screenerAutoBest
   ) => {
     const { startDate: sd, endDate: ed } = resolveTimeframeDates(tf, customStart, customEnd);
-    const cacheKey = `screener_${mId}_${basket}_${sd}_${ed}`;
+    const paramSig = autoBest
+      ? 'auto_best_uniform'
+      : JSON.stringify(
+          Object.keys(customParams || {})
+            .sort()
+            .reduce((acc: Record<string, number>, k) => {
+              acc[k] = Number(customParams[k]);
+              return acc;
+            }, {})
+        );
+    const cacheKey = `screener_${mId}_${basket}_${sd}_${ed}_${paramSig}`;
     if (cacheRef.current[cacheKey]) {
       const cached = cacheRef.current[cacheKey];
       setScreenerData(cached.screenerResults || []);
       setScreenerRange(cached.startDate ? { startDate: cached.startDate, endDate: cached.endDate } : null);
+      if (autoBest && cached.selectedPreset) {
+        setScreenerSelectedPreset(cached.selectedPreset);
+        setScreenerParams({ ...(DEFAULT_STRATEGY_PARAMS[mId] || {}), ...cached.selectedPreset.params });
+      } else {
+        setScreenerSelectedPreset(null);
+      }
       setScreenerPage(1);
       return;
     }
@@ -1202,12 +1402,25 @@ export default function QuantPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
-        body: JSON.stringify({ action: 'multi_stock', modelId: mId, params: {}, basket, startDate: sd, endDate: ed })
+        body: JSON.stringify({
+          action: 'multi_stock',
+          modelId: mId,
+          params: autoBest ? { auto_best: true } : (customParams || {}),
+          basket,
+          startDate: sd,
+          endDate: ed
+        })
       });
       const d = await res.json();
       if (!d.error && d.screenerResults) {
         setScreenerData(d.screenerResults);
         setScreenerRange(d.startDate ? { startDate: d.startDate, endDate: d.endDate } : null);
+        if (autoBest && d.selectedPreset) {
+          setScreenerSelectedPreset(d.selectedPreset);
+          setScreenerParams({ ...(DEFAULT_STRATEGY_PARAMS[mId] || {}), ...d.selectedPreset.params });
+        } else {
+          setScreenerSelectedPreset(null);
+        }
         setScreenerIndustryFilter('ALL');
         setScreenerPage(1);
         cacheRef.current[cacheKey] = d;
@@ -1581,7 +1794,7 @@ export default function QuantPage() {
                   {screenerBasket.startsWith('IND:') ? screenerBasket.slice(4) : screenerBasket}
                 </span>
                 <span>·</span>
-                <span>{STRATEGIES_LIST.find((s) => s.id === screenerModelId)?.shortName || screenerModelId}</span>
+                <span>{screenerParamLabel}</span>
                 {screenerData.length > 0 && (
                   <span className="font-mono text-[11px] bg-white border border-gray-200 text-gray-700 px-2 py-0.5 rounded-md">
                     {screenerData.length} mã
@@ -1711,7 +1924,7 @@ export default function QuantPage() {
                       Tham số chỉ báo ({dynamicStrategyShortName})
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => {
                         const def = DEFAULT_STRATEGY_PARAMS[selectedStrategyId] || {};
@@ -1734,10 +1947,10 @@ export default function QuantPage() {
 
                 <div
                   className={`grid grid-cols-1 sm:grid-cols-2 ${
-                    (STRATEGY_PARAM_FIELDS[selectedStrategyId]?.length || 4) >= 6
-                      ? 'lg:grid-cols-3'
-                      : (STRATEGY_PARAM_FIELDS[selectedStrategyId]?.length || 4) === 5
-                      ? 'lg:grid-cols-5'
+                    (STRATEGY_PARAM_FIELDS[selectedStrategyId]?.length || 2) === 2
+                      ? 'md:grid-cols-2'
+                      : (STRATEGY_PARAM_FIELDS[selectedStrategyId]?.length || 3) === 3
+                      ? 'md:grid-cols-3'
                       : 'md:grid-cols-4'
                   } gap-3`}
                 >
@@ -1755,8 +1968,16 @@ export default function QuantPage() {
                           step={param.step}
                           value={modelParams[param.id] ?? param.min}
                           onChange={(e) => {
-                            const val = Math.min(param.max, Math.max(param.min, parseFloat(e.target.value) || param.min));
+                            const parsed = parseFloat(e.target.value);
+                            const val = Math.min(param.max, Math.max(param.min, Number.isNaN(parsed) ? param.min : parsed));
                             const newParams = { ...modelParams, [param.id]: val };
+                            if (selectedStrategyId === 'ma_cross') {
+                              if (param.id === 'fast_period' && val >= (newParams.slow_period ?? 20)) {
+                                newParams.slow_period = Math.min(200, val + 1);
+                              } else if (param.id === 'slow_period' && val <= (newParams.fast_period ?? 5)) {
+                                newParams.fast_period = Math.max(1, val - 1);
+                              }
+                            }
                             setModelParams(newParams);
                             if (debounceRef.current) clearTimeout(debounceRef.current);
                             debounceRef.current = setTimeout(() => {
@@ -1775,6 +1996,13 @@ export default function QuantPage() {
                         onChange={(e) => {
                           const val = parseFloat(e.target.value);
                           const newParams = { ...modelParams, [param.id]: val };
+                          if (selectedStrategyId === 'ma_cross') {
+                            if (param.id === 'fast_period' && val >= (newParams.slow_period ?? 20)) {
+                              newParams.slow_period = Math.min(200, val + 1);
+                            } else if (param.id === 'slow_period' && val <= (newParams.fast_period ?? 5)) {
+                              newParams.fast_period = Math.max(1, val - 1);
+                            }
+                          }
                           setModelParams(newParams);
                           if (debounceRef.current) clearTimeout(debounceRef.current);
                           debounceRef.current = setTimeout(() => {
@@ -2005,7 +2233,7 @@ export default function QuantPage() {
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-blue-600" />
-                    <span>Đồ Thị Giá {selectedTicker} &amp; Chỉ Báo {dynamicStrategyShortName}</span>
+                    <span>Đồ Thị Giá {selectedTicker} &amp; {dynamicStrategyShortName}</span>
                     <span className="text-[11px] font-mono font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md border border-blue-100">
                       {dynamicInd1Label} · {dynamicInd2Label}
                     </span>
@@ -2017,10 +2245,10 @@ export default function QuantPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold bg-gray-50 p-2.5 rounded-xl border border-gray-100">
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-1 bg-blue-600 rounded-full inline-block"></span>
+                    <span className="w-3.5 h-1 bg-[#1a2d5c] rounded-full inline-block"></span>
                     <span className="text-gray-900">Đường Giá Đóng Cửa (VNĐ)</span>
                   </span>
-                  {selectedStrategyId === 'rsi_pullback' ? (
+                  {selectedStrategyId === 'rsi_pullback' || selectedStrategyId === 'mfi_nonlinear' ? (
                     <>
                       <span className="flex items-center gap-1.5">
                         <span className="w-3.5 h-1 bg-blue-600 rounded-full inline-block"></span>
@@ -2028,18 +2256,24 @@ export default function QuantPage() {
                       </span>
                       <span className="flex items-center gap-1.5 text-[11px]">
                         <span className="w-3.5 border-t-2 border-dashed border-emerald-600 inline-block"></span>
-                        <span className="text-emerald-700">Quá bán {modelParams.oversold ?? 30}</span>
+                        <span className="text-emerald-700">
+                          Quá bán {modelParams.oversold ?? (selectedStrategyId === 'mfi_nonlinear' ? 28 : 30)}
+                        </span>
                         <span className="text-gray-300">/</span>
                         <span className="w-3.5 border-t-2 border-dashed border-amber-500 inline-block"></span>
-                        <span className="text-amber-700">Quá mua {modelParams.overbought ?? 70}</span>
+                        <span className="text-amber-700">
+                          Quá mua {modelParams.overbought ?? (selectedStrategyId === 'mfi_nonlinear' ? 78 : 70)}
+                        </span>
                       </span>
                     </>
                   ) : (
                     <>
-                      <span className="flex items-center gap-1.5">
-                        <span className="w-3.5 h-1 bg-emerald-500 rounded-full inline-block"></span>
-                        <span className="text-emerald-700 font-bold">{dynamicInd1Label}</span>
-                      </span>
+                      {!(selectedStrategyId === 'ma_cross' && (modelParams.fast_period ?? 5) === 1) && (
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-3.5 h-1 bg-emerald-500 rounded-full inline-block"></span>
+                          <span className="text-emerald-700 font-bold">{dynamicInd1Label}</span>
+                        </span>
+                      )}
                       <span className="flex items-center gap-1.5">
                         <span className="w-3.5 h-1 bg-amber-500 rounded-full inline-block"></span>
                         <span className="text-amber-700 font-bold">{dynamicInd2Label}</span>
@@ -2082,8 +2316,10 @@ export default function QuantPage() {
                     Đang nạp toàn bộ lịch sử giá và vẽ đường chỉ báo kỹ thuật...
                   </div>
                 ) : visibleCandles.length > 0 ? (() => {
-                  const rsiOs = Number(modelParams.oversold ?? 30);
-                  const rsiOb = Number(modelParams.overbought ?? 70);
+                  const isOsc = selectedStrategyId === 'rsi_pullback' || selectedStrategyId === 'mfi_nonlinear';
+                  const oscOs = Number(modelParams.oversold ?? (selectedStrategyId === 'mfi_nonlinear' ? 28 : 30));
+                  const oscOb = Number(modelParams.overbought ?? (selectedStrategyId === 'mfi_nonlinear' ? 78 : 70));
+                  const isPriceMa = selectedStrategyId === 'ma_cross' && (modelParams.fast_period ?? 5) === 1;
                   return (
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart
@@ -2107,11 +2343,11 @@ export default function QuantPage() {
                       />
                       <YAxis yAxisId="volume" orientation="right" display="none" />
                       <YAxis
-                        yAxisId="rsi"
+                        yAxisId="osc"
                         orientation="right"
                         domain={[0, 100]}
-                        ticks={[0, rsiOs, 50, rsiOb, 100]}
-                        hide={selectedStrategyId !== 'rsi_pullback'}
+                        ticks={[0, oscOs, 50, oscOb, 100]}
+                        hide={!isOsc}
                         width={32}
                         tick={{ fontSize: 10, fill: '#2563eb' }}
                         tickLine={false}
@@ -2130,13 +2366,13 @@ export default function QuantPage() {
                           if (name === 'close') return [`${n.toLocaleString('vi-VN')} đ`, 'Giá đóng cửa'];
                           if (name === 'ind1') {
                             return [
-                              selectedStrategyId === 'rsi_pullback' ? `${n.toFixed(1)} điểm` : `${n.toLocaleString('vi-VN')} đ`,
+                              isOsc ? `${n.toFixed(1)} điểm` : `${n.toLocaleString('vi-VN')} đ`,
                               dynamicInd1Label
                             ];
                           }
                           if (name === 'ind2') {
                             return [
-                              selectedStrategyId === 'rsi_pullback' ? `${n.toFixed(1)} điểm` : `${n.toLocaleString('vi-VN')} đ`,
+                              isOsc ? `${n.toFixed(1)} điểm` : `${n.toLocaleString('vi-VN')} đ`,
                               dynamicInd2Label
                             ];
                           }
@@ -2154,25 +2390,25 @@ export default function QuantPage() {
                           return `Ngày: ${lbl}${sigBadge}`;
                         }}
                       />
-                      {selectedStrategyId === 'rsi_pullback' && (
+                      {isOsc && (
                         <>
-                          <ReferenceArea yAxisId="rsi" y1={0} y2={rsiOs} fill="#10b981" fillOpacity={0.05} />
-                          <ReferenceArea yAxisId="rsi" y1={rsiOb} y2={100} fill="#f43f5e" fillOpacity={0.05} />
+                          <ReferenceArea yAxisId="osc" y1={0} y2={oscOs} fill="#10b981" fillOpacity={0.05} />
+                          <ReferenceArea yAxisId="osc" y1={oscOb} y2={100} fill="#f43f5e" fillOpacity={0.05} />
                           <ReferenceLine
-                            yAxisId="rsi"
-                            y={rsiOb}
+                            yAxisId="osc"
+                            y={oscOb}
                             stroke="#f59e0b"
                             strokeDasharray="4 4"
                             strokeWidth={1.3}
-                            label={{ value: `Quá mua ${rsiOb}`, position: 'insideTopRight', fill: '#d97706', fontSize: 10, fontWeight: 700 }}
+                            label={{ value: `Quá mua ${oscOb}`, position: 'insideTopRight', fill: '#d97706', fontSize: 10, fontWeight: 700 }}
                           />
                           <ReferenceLine
-                            yAxisId="rsi"
-                            y={rsiOs}
+                            yAxisId="osc"
+                            y={oscOs}
                             stroke="#10b981"
                             strokeDasharray="4 4"
                             strokeWidth={1.3}
-                            label={{ value: `Quá bán ${rsiOs}`, position: 'insideBottomRight', fill: '#059669', fontSize: 10, fontWeight: 700 }}
+                            label={{ value: `Quá bán ${oscOs}`, position: 'insideBottomRight', fill: '#059669', fontSize: 10, fontWeight: 700 }}
                           />
                         </>
                       )}
@@ -2196,9 +2432,9 @@ export default function QuantPage() {
                         name="close"
                         isAnimationActive={false}
                       />
-                      {selectedStrategyId === 'rsi_pullback' ? (
+                      {isOsc ? (
                         <Line
-                          yAxisId="rsi"
+                          yAxisId="osc"
                           type="monotone"
                           dataKey="ind1"
                           stroke="#2563eb"
@@ -2211,17 +2447,19 @@ export default function QuantPage() {
                         />
                       ) : (
                         <>
-                          <Line
-                            yAxisId="price"
-                            type="monotone"
-                            dataKey="ind1"
-                            stroke="#10b981"
-                            strokeWidth={1.8}
-                            dot={false}
-                            connectNulls
-                            name="ind1"
-                            isAnimationActive={false}
-                          />
+                          {!isPriceMa && (
+                            <Line
+                              yAxisId="price"
+                              type="monotone"
+                              dataKey="ind1"
+                              stroke="#10b981"
+                              strokeWidth={1.8}
+                              dot={false}
+                              connectNulls
+                              name="ind1"
+                              isAnimationActive={false}
+                            />
+                          )}
                           <Line
                             yAxisId="price"
                             type="monotone"
@@ -2255,21 +2493,49 @@ export default function QuantPage() {
               )}
             </div>
 
-            {/* RECENT TRADES IN THIS WINDOW */}
+            {/* RECENT / FULL TRADES IN THIS WINDOW */}
             <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
-                <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-blue-600" />
-                  <span>Lịch sử các điểm Mua / Bán gần nhất trong khung thời gian đang chọn</span>
-                </h3>
-                <span className="text-[11px] text-gray-400">Lãi ròng sau 0.40% phí &amp; thuế/vòng · Khớp ATO (T+1) · T+2</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-blue-600" />
+                    <span>
+                      {showAllWindowTrades
+                        ? 'Toàn bộ lịch sử giao dịch trong khung thời gian đang chọn'
+                        : 'Lịch sử các điểm Mua / Bán gần nhất trong khung thời gian đang chọn'}
+                    </span>
+                  </h3>
+                  {allWindowTrades.length > 0 && (
+                    <span className="text-[11px] font-mono font-semibold bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md">
+                      {allWindowTrades.length} lệnh
+                    </span>
+                  )}
+                </div>
+                {allWindowTrades.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllWindowTrades((v) => !v)}
+                    className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                      showAllWindowTrades
+                        ? 'bg-gray-900 text-white border-gray-900 hover:bg-gray-800'
+                        : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>
+                      {showAllWindowTrades
+                        ? 'Thu gọn (4 gần nhất)'
+                        : `Xem tất cả (${allWindowTrades.length} lệnh)`}
+                    </span>
+                  </button>
+                )}
               </div>
 
-              {recentWindowTrades.length === 0 ? (
+              {allWindowTrades.length === 0 ? (
                 <div className="text-xs text-gray-400 py-3 text-center">
                   Không có lệnh mua bán hoàn tất trong khoảng thời gian đang chọn.
                 </div>
-              ) : (
+              ) : !showAllWindowTrades ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
                   {recentWindowTrades.map((tr: any, idx: number) => (
                     <div
@@ -2318,6 +2584,108 @@ export default function QuantPage() {
                     </div>
                   ))}
                 </div>
+              ) : (
+                <div className="space-y-2.5 pt-1">
+                  <div className="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-gray-200">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-gray-50 text-gray-500 font-bold border-b border-gray-200 sticky top-0 z-10">
+                        <tr>
+                          <th className="py-2.5 px-3 w-12 text-center">#</th>
+                          <th className="py-2.5 px-3">Ngày mua (ATO)</th>
+                          <th className="py-2.5 px-3 text-right">Giá mua</th>
+                          <th className="py-2.5 px-3">Ngày bán (ATO)</th>
+                          <th className="py-2.5 px-3 text-right">Giá bán</th>
+                          <th className="py-2.5 px-3 text-right">Nắm giữ</th>
+                          <th className="py-2.5 px-3 text-right">Lãi/Lỗ (%)</th>
+                          <th className="py-2.5 px-3">Lý do đóng lệnh</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {allWindowTrades.map((tr: any, idx: number) => (
+                          <tr
+                            key={`${tr.entryIdx}-${tr.exitIdx}-${idx}`}
+                            className="hover:bg-slate-50/80 transition-colors"
+                          >
+                            <td className="py-2 px-3 text-center font-mono text-gray-400">
+                              {allWindowTrades.length - idx}
+                            </td>
+                            <td className="py-2 px-3 font-mono font-semibold text-gray-800 whitespace-nowrap">
+                              {tr.entryDate}
+                            </td>
+                            <td className="py-2 px-3 text-right font-mono text-gray-700 whitespace-nowrap">
+                              {Number(tr.entryPrice).toLocaleString('vi-VN')} đ
+                            </td>
+                            <td className="py-2 px-3 font-mono font-semibold text-gray-800 whitespace-nowrap">
+                              {tr.exitDate}
+                            </td>
+                            <td className="py-2 px-3 text-right font-mono text-gray-700 whitespace-nowrap">
+                              {Number(tr.exitPrice).toLocaleString('vi-VN')} đ
+                            </td>
+                            <td className="py-2 px-3 text-right font-mono text-gray-500 whitespace-nowrap">
+                              {tr.durationDays} phiên
+                            </td>
+                            <td
+                              className={`py-2 px-3 text-right font-mono font-bold whitespace-nowrap ${
+                                tr.isWin ? 'text-emerald-700' : 'text-rose-600'
+                              }`}
+                            >
+                              {tr.returnPct >= 0 ? '+' : ''}
+                              {tr.returnPct}%
+                            </td>
+                            <td className="py-2 px-3 whitespace-nowrap">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${getExitVisualMeta(tr.exitReason).pillClass}`}>
+                                {tr.exitReason}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {(() => {
+                    const winCnt = allWindowTrades.filter((t: any) => t.isWin).length;
+                    const avgRet =
+                      allWindowTrades.length > 0
+                        ? Math.round(
+                            (allWindowTrades.reduce((acc: number, t: any) => acc + Number(t.returnPct ?? 0), 0) /
+                              allWindowTrades.length) *
+                              100
+                          ) / 100
+                        : 0;
+                    const avgDays =
+                      allWindowTrades.length > 0
+                        ? Math.round(
+                            (allWindowTrades.reduce((acc: number, t: any) => acc + Number(t.durationDays ?? 0), 0) /
+                              allWindowTrades.length) *
+                              10
+                          ) / 10
+                        : 0;
+                    return (
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 text-xs text-gray-600">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span>
+                            Tổng: <strong className="text-gray-900">{allWindowTrades.length} lệnh</strong>
+                          </span>
+                          <span>
+                            Thắng / Thua:{' '}
+                            <strong className="text-emerald-700">{winCnt}</strong> /{' '}
+                            <strong className="text-rose-600">{allWindowTrades.length - winCnt}</strong>
+                          </span>
+                          <span>
+                            Nắm giữ TB: <strong className="text-gray-900">{avgDays} phiên</strong>
+                          </span>
+                        </div>
+                        <div>
+                          Lãi/lỗ TB mỗi lệnh:{' '}
+                          <strong className={`font-mono ${avgRet >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                            {avgRet >= 0 ? '+' : ''}
+                            {avgRet}%
+                          </strong>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
               )}
             </div>
           </div>
@@ -2359,45 +2727,6 @@ export default function QuantPage() {
                         )}
                         <option value="__CUSTOM__">Nhập danh sách mã tùy chọn...</option>
                       </select>
-
-                      {/* 3 Quick Scope Shortcuts */}
-                      <div className="inline-flex items-center gap-1 text-xs font-semibold">
-                        {[
-                          { id: 'VN30', label: 'VN30' },
-                          { id: 'HOSE', label: 'HOSE (769)' },
-                          { id: 'ALL', label: 'Toàn TT (1.122)' }
-                        ].map((q) => (
-                          <button
-                            key={q.id}
-                            type="button"
-                            onClick={() => {
-                              setShowMatrixCustomInput(false);
-                              matrixPrevBasketRef.current = q.id;
-                              setMatrixBasket(q.id);
-                              setMatrixPage(1);
-                              triggerBatchMatrix(q.id, matrixTimeframe, matrixCustomStart, matrixCustomEnd);
-                            }}
-                            className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
-                              !showMatrixCustomInput && matrixBasket === q.id
-                                ? 'bg-blue-600 text-white border-blue-600 font-bold'
-                                : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
-                            }`}
-                          >
-                            {q.label}
-                          </button>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={() => setShowMatrixCustomInput((v) => !v)}
-                          className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
-                            showMatrixCustomInput
-                              ? 'bg-blue-50 text-blue-700 border-blue-300 font-bold'
-                              : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
-                          }`}
-                        >
-                          + Nhập mã
-                        </button>
-                      </div>
                     </div>
 
                     {/* Step 2: Timeframe (Presets + Custom Date Range) & Run */}
@@ -2598,36 +2927,153 @@ export default function QuantPage() {
 
                     {/* Collapsible Statistical Hypothesis Testing & Core Metric Reference */}
                     {showValidationGuide && (
-                      <div className="pt-3 border-t border-gray-200 space-y-3 text-[11px]">
-                        <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-200 space-y-1.5">
-                          <div className="font-bold text-blue-900 text-xs">
-                            Kiểm định Welch’s t-test 2 mẫu (Bắt Xu Hướng · α = 0.05)
+                      <div className="mt-3 rounded-xl bg-slate-50/80 border border-slate-200 p-4 space-y-4">
+                        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/80">
+                          <div>
+                            <div className="text-sm font-semibold text-gray-900">
+                              Cơ sở Kiểm định Giả thuyết &amp; Quy tắc Mô phỏng
+                            </div>
+                            <div className="text-xs text-gray-500 mt-0.5">
+                              Kiểm định Welch’s t-test 1 phía trên chuỗi lợi suất nhân quả ATO–ATO (mức ý nghĩa <span className="font-mono text-gray-700">α = 0,05</span>)
+                            </div>
                           </div>
-                          <div className="text-gray-700">
-                            <strong>• Mẫu dữ liệu:</strong> Chia toàn bộ phiên giao dịch trong khung thời gian chọn làm 2 nhóm: <strong>Giữ cổ phiếu</strong> (<span className="font-mono">r_giữ</span>) và <strong>Đứng ngoài cầm tiền</strong> (<span className="font-mono">r_ngoài</span>).
+                          <button
+                            type="button"
+                            onClick={() => setShowValidationGuide(false)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-gray-600 bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-900 transition cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>Thu gọn</span>
+                          </button>
+                        </div>
+
+                        {/* Hypothesis H0 vs H1 */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                          <div className="rounded-lg bg-white border border-slate-200 p-3.5 flex flex-col justify-between gap-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs font-semibold">
+                                  H₀
+                                </span>
+                                <span className="text-xs font-semibold text-gray-800">
+                                  Giả thuyết không (Không có lợi thế chọn thời điểm)
+                                </span>
+                              </div>
+                            </div>
+                            <div className="inline-flex items-center px-3 py-1.5 rounded-md bg-slate-50 border border-slate-200/80 font-mono text-sm font-semibold text-slate-800 w-fit">
+                              μ_giữ ≤ μ_ngoài
+                            </div>
+                            <p className="text-xs text-gray-600 leading-relaxed">
+                              Lợi suất trung bình các phiên nắm giữ cổ phiếu (<span className="font-mono text-gray-800">r_giữ</span>) không vượt trội so với lúc đứng ngoài cầm tiền (<span className="font-mono text-gray-800">r_ngoài</span>); tín hiệu chỉ báo không phân biệt được pha tăng/giảm.
+                            </p>
                           </div>
-                          <div className="text-gray-700">
-                            <strong>• Giả thuyết (H₀ / H₁):</strong> <span className="font-mono">H₀: μ_giữ ≤ μ_ngoài</span> (chiến lược chỉ báo không phân biệt được pha tăng/giảm) vs <span className="font-mono">H₁: μ_giữ &gt; μ_ngoài</span> (lợi suất khi giữ hàng cao hơn rõ rệt lúc đứng ngoài). Bác bỏ H₀ khi <strong><span className="font-mono">p_trend &lt; 0.05</span></strong> (độ tin cậy 95%).
+
+                          <div className="rounded-lg bg-white border border-blue-200 p-3.5 flex flex-col justify-between gap-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/80 font-mono text-xs font-semibold">
+                                  H₁
+                                </span>
+                                <span className="text-xs font-semibold text-gray-900">
+                                  Giả thuyết đối (Bắt nhịp xu hướng thực chất)
+                                </span>
+                              </div>
+                              <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px] font-medium">
+                                Bác bỏ H₀ khi p_trend &lt; 0,05
+                              </span>
+                            </div>
+                            <div className="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-50/60 border border-blue-200/70 font-mono text-sm font-semibold text-blue-900 w-fit">
+                              μ_giữ &gt; μ_ngoài
+                            </div>
+                            <p className="text-xs text-gray-600 leading-relaxed">
+                              Lợi suất thực nhận <span className="font-mono text-gray-800">r_t = (Open[t+1] − Open[t]) / Open[t]</span> ở nhóm nắm giữ cao hơn rõ rệt nhóm đứng ngoài với độ tin cậy 95%.
+                            </p>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                          <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                            <div className="font-bold text-gray-900">Lợi nhuận ròng &amp; Quy tắc khớp lệnh</div>
-                            <div className="text-gray-600 mt-0.5">
-                              <strong>Thực tế VN:</strong> Khớp giá mở cửa <strong>ATO phiên kế tiếp</strong> (tránh nhìn trước giá đóng cửa), ràng buộc <strong>T+2</strong>, lô <strong>100 CP</strong>, trừ <strong>0.40% phí &amp; thuế/vòng</strong> (0.15% mua + 0.15% bán + 0.10% thuế TNCN).
+                        {/* Execution Rules, Metrics & 3-tier Verdict */}
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                          <div className="rounded-lg bg-white border border-slate-200 p-3.5">
+                            <div className="text-xs font-semibold text-gray-900 pb-2 mb-2.5 border-b border-gray-100">
+                              Quy tắc khớp lệnh sàn VN
                             </div>
+                            <dl className="space-y-1.5 text-xs">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500">Làm nóng chỉ báo</dt>
+                                <dd className="font-mono font-medium text-gray-800 text-right">~160 phiên trước kỳ</dd>
+                              </div>
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500">Giá khớp lệnh</dt>
+                                <dd className="font-mono font-medium text-gray-800 text-right">ATO phiên T+1</dd>
+                              </div>
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500">Thanh toán &amp; Lô</dt>
+                                <dd className="font-mono font-medium text-gray-800 text-right">T+2 · Lô 100 CP</dd>
+                              </div>
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500">Phí &amp; Thuế / vòng</dt>
+                                <dd className="font-mono font-medium text-gray-800 text-right">0,40% (0,15+0,15+0,10)</dd>
+                              </div>
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500">Cuối kỳ kiểm định</dt>
+                                <dd className="font-medium text-gray-800 text-right">Định giá mở (không đóng ép)</dd>
+                              </div>
+                            </dl>
                           </div>
-                          <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                            <div className="font-bold text-gray-900">Sharpe &amp; Sụt vốn tối đa (MDD)</div>
-                            <div className="text-gray-600 mt-0.5">
-                              <strong>Sharpe:</strong> Lãi vượt tiết kiệm (Rf = 5%) trên mỗi đơn vị rủi ro (≥ 0.4 là đạt chuẩn). <strong>MDD:</strong> Mức sụt giảm sâu nhất từ đỉnh tài khoản.
+
+                          <div className="rounded-lg bg-white border border-slate-200 p-3.5">
+                            <div className="text-xs font-semibold text-gray-900 pb-2 mb-2.5 border-b border-gray-100">
+                              Chỉ số rủi ro &amp; Phân loại phiên
                             </div>
+                            <dl className="space-y-1.5 text-xs">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500 shrink-0">Sharpe Ratio</dt>
+                                <dd className="text-gray-700 text-right">Lãi vượt <span className="font-mono">Rf=5%</span> / Độ biến động</dd>
+                              </div>
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500 shrink-0">MDD</dt>
+                                <dd className="text-gray-700 text-right">Sụt giảm sâu nhất từ đỉnh vốn</dd>
+                              </div>
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500 shrink-0">Alpha</dt>
+                                <dd className="text-gray-700 text-right">Lợi nhuận ròng − Mua &amp; Giữ</dd>
+                              </div>
+                              <div className="flex items-baseline justify-between gap-2">
+                                <dt className="text-gray-500 shrink-0">Precision / Recall</dt>
+                                <dd className="text-gray-700 text-right">Độ chuẩn &amp; độ phủ phiên tăng</dd>
+                              </div>
+                            </dl>
                           </div>
-                          <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                            <div className="font-bold text-gray-900">Tiêu chí Kết luận</div>
-                            <div className="text-gray-600 mt-0.5">
-                              <strong>Đạt chuẩn:</strong> <span className="font-mono">p_trend &lt; 0.05</span> + Lãi &gt; 0% + Sharpe ≥ 0.4 + ≥ 2 lệnh. <strong>Khả quan:</strong> Lãi &gt; 0% + Sharpe &gt; 0 kèm dấu hiệu bắt nhịp (<span className="font-mono">p_trend &lt; 0.15</span>) hoặc Alpha &gt; 0 &amp; Sharpe ≥ 0.2.
+
+                          <div className="rounded-lg bg-white border border-slate-200 p-3.5">
+                            <div className="text-xs font-semibold text-gray-900 pb-2 mb-2.5 border-b border-gray-100">
+                              Thang xếp loại kết luận (3 mức)
+                            </div>
+                            <div className="space-y-2 text-xs">
+                              <div className="flex items-start gap-2">
+                                <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-[11px] shrink-0 mt-0.5">
+                                  Đạt chuẩn
+                                </span>
+                                <span className="text-gray-600 leading-snug">
+                                  <span className="font-mono text-gray-800">p_trend &lt; 0,05</span> · Lãi &gt; 0% · Sharpe ≥ 0,4 · ≥ 2 lệnh.
+                                </span>
+                              </div>
+                              <div className="flex items-start gap-2">
+                                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[11px] shrink-0 mt-0.5">
+                                  Khả quan
+                                </span>
+                                <span className="text-gray-600 leading-snug">
+                                  Lãi &gt; 0% · Sharpe &gt; 0 kèm <span className="font-mono text-gray-800">p_trend &lt; 0,15</span> hoặc Alpha &gt; 0 &amp; Sharpe ≥ 0,2.
+                                </span>
+                              </div>
+                              <div className="flex items-start gap-2">
+                                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[11px] shrink-0 mt-0.5">
+                                  Chưa đạt
+                                </span>
+                                <span className="text-gray-600 leading-snug">
+                                  Không thỏa điều kiện sinh lời ròng hoặc chưa có bằng chứng thống kê.
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -3098,7 +3544,9 @@ export default function QuantPage() {
                         onClick={() => {
                           const targetTicker = selectedCell.ticker;
                           const targetModel = selectedCell.modelId;
-                          const targetParams = selectedCell.cell.params || DEFAULT_STRATEGY_PARAMS[targetModel] || {};
+                          const targetParams = selectedCell.cell.params && Object.keys(selectedCell.cell.params).length > 0
+                            ? selectedCell.cell.params
+                            : (DEFAULT_STRATEGY_PARAMS[targetModel] || {});
                           setSelectedTicker(targetTicker);
                           setSelectedStrategyId(targetModel);
                           setModelParams(targetParams);
@@ -3273,7 +3721,7 @@ export default function QuantPage() {
                         <div className="text-xs font-bold text-gray-800 flex items-center justify-between gap-2">
                           <span>
                             Đồ Thị Giá {selectedCell.ticker} &amp; Tín Hiệu ({selectedCell.cell.paramLabel}
-                            {selectedCell.modelId !== 'rsi_pullback' && drilldownData.indicator1Name
+                            {selectedCell.modelId !== 'rsi_pullback' && selectedCell.modelId !== 'mfi_nonlinear' && drilldownData.indicator1Name
                               ? ` · ${drilldownData.indicator1Name} / ${drilldownData.indicator2Name}`
                               : ''}
                             )
@@ -3308,9 +3756,11 @@ export default function QuantPage() {
                                     idx === drilldownData.candlesticks.length - 1
                                 )
                               : drilldownData.candlesticks;
-                          const modalOs = Number(selectedCell.cell.params?.oversold ?? 30);
-                          const modalOb = Number(selectedCell.cell.params?.overbought ?? 70);
+                          const isModalOsc = selectedCell.modelId === 'rsi_pullback' || selectedCell.modelId === 'mfi_nonlinear';
+                          const modalOs = Number(selectedCell.cell.params?.oversold ?? (selectedCell.modelId === 'mfi_nonlinear' ? 28 : 30));
+                          const modalOb = Number(selectedCell.cell.params?.overbought ?? (selectedCell.modelId === 'mfi_nonlinear' ? 78 : 70));
                           const modalPeriod = Number(selectedCell.cell.params?.period ?? 14);
+                          const modalOscName = selectedCell.modelId === 'mfi_nonlinear' ? `MFI(${modalPeriod})` : `RSI(${modalPeriod})`;
                           return (
                             <div className="h-80 w-full">
                               <ResponsiveContainer width="100%" height="100%">
@@ -3322,11 +3772,11 @@ export default function QuantPage() {
                                   <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748b' }} minTickGap={30} />
                                   <YAxis yAxisId="price" domain={['auto', 'auto']} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                                   <YAxis
-                                    yAxisId="rsi"
+                                    yAxisId="osc"
                                     orientation="right"
                                     domain={[0, 100]}
                                     ticks={[0, modalOs, 50, modalOb, 100]}
-                                    hide={selectedCell.modelId !== 'rsi_pullback'}
+                                    hide={!isModalOsc}
                                     width={30}
                                     tick={{ fontSize: 10, fill: '#2563eb' }}
                                     tickLine={false}
@@ -3335,7 +3785,7 @@ export default function QuantPage() {
                                   <Tooltip
                                     contentStyle={{ fontSize: '11px', borderRadius: '10px' }}
                                     formatter={(v: any, name: any) => [
-                                      selectedCell.modelId === 'rsi_pullback' && String(name).startsWith('RSI')
+                                      isModalOsc && (String(name).startsWith('RSI') || String(name).startsWith('MFI'))
                                         ? `${Number(v).toFixed(1)} điểm`
                                         : `${Number(v).toLocaleString('vi-VN')} đ`,
                                       name
@@ -3351,12 +3801,12 @@ export default function QuantPage() {
                                     }}
                                   />
                                   <Legend wrapperStyle={{ fontSize: '11px' }} />
-                                  {selectedCell.modelId === 'rsi_pullback' && (
+                                  {isModalOsc && (
                                     <>
-                                      <ReferenceArea yAxisId="rsi" y1={0} y2={modalOs} fill="#10b981" fillOpacity={0.05} />
-                                      <ReferenceArea yAxisId="rsi" y1={modalOb} y2={100} fill="#f43f5e" fillOpacity={0.05} />
-                                      <ReferenceLine yAxisId="rsi" y={modalOb} stroke="#f59e0b" strokeDasharray="4 4" strokeWidth={1.3} label={{ value: `Quá mua ${modalOb}`, position: 'insideTopRight', fill: '#d97706', fontSize: 10, fontWeight: 700 }} />
-                                      <ReferenceLine yAxisId="rsi" y={modalOs} stroke="#10b981" strokeDasharray="4 4" strokeWidth={1.3} label={{ value: `Quá bán ${modalOs}`, position: 'insideBottomRight', fill: '#059669', fontSize: 10, fontWeight: 700 }} />
+                                      <ReferenceArea yAxisId="osc" y1={0} y2={modalOs} fill="#10b981" fillOpacity={0.05} />
+                                      <ReferenceArea yAxisId="osc" y1={modalOb} y2={100} fill="#f43f5e" fillOpacity={0.05} />
+                                      <ReferenceLine yAxisId="osc" y={modalOb} stroke="#f59e0b" strokeDasharray="4 4" strokeWidth={1.3} label={{ value: `Quá mua ${modalOb}`, position: 'insideTopRight', fill: '#d97706', fontSize: 10, fontWeight: 700 }} />
+                                      <ReferenceLine yAxisId="osc" y={modalOs} stroke="#10b981" strokeDasharray="4 4" strokeWidth={1.3} label={{ value: `Quá bán ${modalOs}`, position: 'insideBottomRight', fill: '#059669', fontSize: 10, fontWeight: 700 }} />
                                     </>
                                   )}
                                   <Line
@@ -3370,8 +3820,8 @@ export default function QuantPage() {
                                       renderPriceSignalMarker(props.cx, props.cy, props.payload, `modal-${props.index ?? 0}`)
                                     }
                                   />
-                                  {selectedCell.modelId === 'rsi_pullback' ? (
-                                    <Line yAxisId="rsi" type="monotone" dataKey="ind1" name={`RSI(${modalPeriod})`} stroke="#2563eb" strokeWidth={1.8} strokeOpacity={0.85} dot={false} />
+                                  {isModalOsc ? (
+                                    <Line yAxisId="osc" type="monotone" dataKey="ind1" name={modalOscName} stroke="#2563eb" strokeWidth={1.8} strokeOpacity={0.85} dot={false} />
                                   ) : (
                                     <>
                                       <Line yAxisId="price" type="monotone" dataKey="ind1" name={drilldownData.indicator1Name} stroke="#10b981" strokeWidth={1.6} dot={false} />
@@ -3445,7 +3895,7 @@ export default function QuantPage() {
                     Quét tín hiệu thị trường
                   </h4>
                   <span className="font-mono px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80 font-medium text-[11px]">
-                    {SCREENER_PARAM_LABEL[screenerModelId] || screenerModelId}
+                    {screenerParamLabel}
                   </span>
                   {screenerRange?.startDate && (
                     <span className="font-mono px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 font-medium text-[11px]">
@@ -3455,7 +3905,7 @@ export default function QuantPage() {
                 </div>
                   <button
                     type="button"
-                    onClick={() => triggerScreener(screenerModelId, screenerBasket, screenerTimeframe, screenerCustomStart, screenerCustomEnd)}
+                    onClick={() => triggerScreener(screenerModelId, screenerBasket, screenerTimeframe, screenerCustomStart, screenerCustomEnd, screenerParams, screenerAutoBest)}
                     disabled={screenerLoading}
                     className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
@@ -3468,7 +3918,7 @@ export default function QuantPage() {
                   </button>
                 </div>
 
-                {/* Compact Screener Control Bar: Model + Clean Scope + Timeframe (Presets + Custom) */}
+                {/* Compact Screener Control Bar: Model + Params Toggle + Clean Scope + Timeframe */}
                 <div className="bg-gray-50/80 p-3.5 rounded-2xl border border-gray-200 space-y-2.5">
                   <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -3478,24 +3928,46 @@ export default function QuantPage() {
                         <select
                           value={screenerModelId}
                           onChange={(e) => {
-                            setScreenerModelId(e.target.value);
-                            triggerScreener(e.target.value, screenerBasket, screenerTimeframe, screenerCustomStart, screenerCustomEnd);
+                            const nextId = e.target.value;
+                            const nextDef = DEFAULT_STRATEGY_PARAMS[nextId] || {};
+                            setScreenerModelId(nextId);
+                            setScreenerParams(nextDef);
+                            setScreenerAutoBest(true);
+                            triggerScreener(nextId, screenerBasket, screenerTimeframe, screenerCustomStart, screenerCustomEnd, nextDef, true);
                           }}
                           className="px-2.5 py-1.5 text-xs bg-white border border-gray-200 rounded-xl font-semibold text-gray-800 focus:outline-none focus:border-blue-500"
                         >
                           <optgroup label="Nhóm Kinh Điển">
-                            <option value="ma_cross">MA Crossover (5/20)</option>
-                            <option value="rsi_pullback">RSI(14) Đảo chiều</option>
+                            <option value="ma_cross">MA Crossover</option>
+                            <option value="rsi_pullback">RSI Wilder</option>
                             <option value="bollinger_bands">Bollinger Bands</option>
                           </optgroup>
-                          <optgroup label="Nhóm Dòng Tiền &amp; Thích Nghi">
-                            <option value="mfi_nonlinear">MFI × Nén biến động</option>
-                            <option value="vwap_keltner_breakout">VWAP × Keltner</option>
+                          <optgroup label="Nhóm Dòng Tiền &amp; Đột Phá">
+                            <option value="mfi_nonlinear">MFI × Độ lệch giá</option>
+                            <option value="vwap_keltner_breakout">Rolling VWAP × Keltner</option>
                           </optgroup>
                         </select>
                       </div>
 
-                      {/* Clean Market Scope Dropdown (21 industries owned by single Phân loại Ngành filter below) */}
+                      {/* Parameter Customization Toggle Button */}
+                      <button
+                        type="button"
+                        onClick={() => setShowScreenerParams((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                          showScreenerParams || isScreenerCustomParams
+                            ? 'bg-blue-50 border-blue-400 text-blue-700'
+                            : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-100'
+                        }`}
+                        title="Mặc định dùng 1 bộ tham số tối ưu nhất trên toàn rổ (theo Ma trận). Bấm để đồng bộ theo Biểu đồ hoặc tùy chỉnh tham số."
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5" />
+                        <span>Tham số</span>
+                        {isScreenerCustomParams && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                        )}
+                      </button>
+
+                      {/* Clean Market Scope Dropdown (matched with Matrix; 21 industries handled by Phân loại Ngành below) */}
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-medium text-gray-500">Phạm vi:</span>
                         <select
@@ -3504,7 +3976,7 @@ export default function QuantPage() {
                             const val = e.target.value;
                             if (!val.startsWith('IND:')) screenerPrevBasketRef.current = val;
                             setScreenerBasket(val);
-                            triggerScreener(screenerModelId, val, screenerTimeframe, screenerCustomStart, screenerCustomEnd);
+                            triggerScreener(screenerModelId, val, screenerTimeframe, screenerCustomStart, screenerCustomEnd, screenerParams, screenerAutoBest);
                           }}
                           className="px-2.5 py-1.5 text-xs bg-white border border-gray-200 rounded-xl font-semibold text-gray-800 focus:outline-none focus:border-blue-500 max-w-[240px]"
                         >
@@ -3512,7 +3984,6 @@ export default function QuantPage() {
                           <option value="HNX30">HNX30 (30 Mã)</option>
                           <option value="HOSE">Sàn HOSE (769 Mã)</option>
                           <option value="ALL">Toàn Thị Trường (1.122 Mã)</option>
-                          <option value="TOP50">Top 50 Dẫn Dắt</option>
                           {screenerBasket.startsWith('IND:') && (
                             <option value={screenerBasket}>Theo ngành: {screenerBasket.slice(4)}</option>
                           )}
@@ -3529,7 +4000,7 @@ export default function QuantPage() {
                             if (e.key === 'Enter' && customScreenerInput.trim()) {
                               const val = customScreenerInput.trim();
                               setScreenerBasket(val);
-                              triggerScreener(screenerModelId, val, screenerTimeframe, screenerCustomStart, screenerCustomEnd);
+                              triggerScreener(screenerModelId, val, screenerTimeframe, screenerCustomStart, screenerCustomEnd, screenerParams, screenerAutoBest);
                             }
                           }}
                           placeholder="VD: HPG, FPT"
@@ -3541,7 +4012,7 @@ export default function QuantPage() {
                             onClick={() => {
                               const val = customScreenerInput.trim();
                               setScreenerBasket(val);
-                              triggerScreener(screenerModelId, val, screenerTimeframe, screenerCustomStart, screenerCustomEnd);
+                              triggerScreener(screenerModelId, val, screenerTimeframe, screenerCustomStart, screenerCustomEnd, screenerParams, screenerAutoBest);
                             }}
                             className="px-2.5 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-bold cursor-pointer"
                           >
@@ -3568,7 +4039,7 @@ export default function QuantPage() {
                             onClick={() => {
                               setScreenerTimeframe(tf.id);
                               if (tf.id !== 'custom') {
-                                triggerScreener(screenerModelId, screenerBasket, tf.id);
+                                triggerScreener(screenerModelId, screenerBasket, tf.id, screenerCustomStart, screenerCustomEnd, screenerParams, screenerAutoBest);
                               }
                             }}
                             className={`px-2.5 py-1 rounded-lg text-xs transition inline-flex items-center gap-1 cursor-pointer ${
@@ -3584,6 +4055,150 @@ export default function QuantPage() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Collapsible Parameter Customization Panel for Screener */}
+                  {showScreenerParams && (
+                    <div className="pt-3 border-t border-gray-200/80 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] font-semibold text-gray-500">Cấu hình nhanh:</span>
+                          {(SCREENER_PRESETS[screenerModelId] || []).map((preset) => {
+                            const fields = STRATEGY_PARAM_FIELDS[screenerModelId] || [];
+                            const isActive = screenerAutoBest
+                              ? screenerSelectedPreset?.label === preset.label
+                              : fields.every(
+                                  (f) => Number(screenerParams[f.id]) === Number(preset.params[f.id])
+                                );
+                            return (
+                              <button
+                                key={preset.label}
+                                type="button"
+                                onClick={() => {
+                                  setScreenerAutoBest(false);
+                                  setScreenerSelectedPreset(null);
+                                  setScreenerParams(preset.params);
+                                  triggerScreener(
+                                    screenerModelId,
+                                    screenerBasket,
+                                    screenerTimeframe,
+                                    screenerCustomStart,
+                                    screenerCustomEnd,
+                                    preset.params,
+                                    false
+                                  );
+                                }}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition cursor-pointer ${
+                                  isActive
+                                    ? 'bg-blue-600 text-white border-blue-600 font-bold'
+                                    : 'bg-white text-gray-700 border-gray-200 hover:bg-blue-50 hover:border-blue-300'
+                                }`}
+                              >
+                                {preset.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const def = DEFAULT_STRATEGY_PARAMS[screenerModelId] || {};
+                              setScreenerAutoBest(true);
+                              setScreenerParams(def);
+                              triggerScreener(screenerModelId, screenerBasket, screenerTimeframe, screenerCustomStart, screenerCustomEnd, def, true);
+                            }}
+                            className="px-2.5 py-1 text-xs text-gray-600 hover:text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 font-medium inline-flex items-center gap-1 transition cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>Mặc định</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={screenerLoading}
+                            onClick={() => {
+                              setScreenerAutoBest(false);
+                              triggerScreener(
+                                screenerModelId,
+                                screenerBasket,
+                                screenerTimeframe,
+                                screenerCustomStart,
+                                screenerCustomEnd,
+                                screenerParams,
+                                false
+                              );
+                            }}
+                            className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                          >
+                            <Play className="w-3 h-3 fill-current" />
+                            <span>Áp dụng &amp; Quét</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div
+                        className={`grid grid-cols-1 sm:grid-cols-2 ${
+                          (STRATEGY_PARAM_FIELDS[screenerModelId]?.length || 2) === 2
+                            ? 'md:grid-cols-2'
+                            : (STRATEGY_PARAM_FIELDS[screenerModelId]?.length || 3) === 3
+                            ? 'md:grid-cols-3'
+                            : 'md:grid-cols-4'
+                        } gap-2.5`}
+                      >
+                        {(STRATEGY_PARAM_FIELDS[screenerModelId] || []).map((param) => {
+                          const updateScreenerParam = (rawVal: number) => {
+                            const val = Math.min(param.max, Math.max(param.min, Number.isNaN(rawVal) ? param.min : rawVal));
+                            const nextParams = { ...screenerParams, [param.id]: val };
+                            if (screenerModelId === 'ma_cross') {
+                              if (param.id === 'fast_period' && val >= (nextParams.slow_period ?? 20)) {
+                                nextParams.slow_period = Math.min(200, val + 1);
+                              } else if (param.id === 'slow_period' && val <= (nextParams.fast_period ?? 5)) {
+                                nextParams.fast_period = Math.max(1, val - 1);
+                              }
+                            }
+                            setScreenerParams(nextParams);
+                          };
+                          return (
+                            <div key={param.id} className="bg-white p-2.5 rounded-xl border border-gray-200">
+                              <div className="flex items-center justify-between text-xs mb-1.5 gap-1">
+                                <span className="font-semibold text-gray-700 inline-flex items-center gap-1" title={param.tooltip}>
+                                  <span>{param.label}</span>
+                                  <Info className="w-3 h-3 text-gray-400 shrink-0 cursor-help" />
+                                </span>
+                                <input
+                                  type="number"
+                                  min={param.min}
+                                  max={param.max}
+                                  step={param.step}
+                                  value={screenerParams[param.id] ?? param.min}
+                                  onChange={(e) => updateScreenerParam(parseFloat(e.target.value))}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      setScreenerAutoBest(false);
+                                      triggerScreener(screenerModelId, screenerBasket, screenerTimeframe, screenerCustomStart, screenerCustomEnd, screenerParams, false);
+                                    }
+                                  }}
+                                  className="font-mono font-bold text-blue-700 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded text-[11px] w-16 text-center focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200"
+                                />
+                              </div>
+                              <input
+                                type="range"
+                                min={param.min}
+                                max={param.max}
+                                step={param.step}
+                                value={screenerParams[param.id] ?? param.min}
+                                onChange={(e) => updateScreenerParam(parseFloat(e.target.value))}
+                                className="w-full accent-blue-600 cursor-pointer h-1.5 bg-gray-200 rounded-lg"
+                              />
+                              <div className="flex justify-between text-[10px] text-gray-400 mt-1 font-mono">
+                                <span>{param.min}</span>
+                                <span>{param.max}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Custom Date Range Strip for Screener */}
                   {screenerTimeframe === 'custom' && (
@@ -4111,7 +4726,7 @@ export default function QuantPage() {
                                 <span className="text-[10px] px-1.5 py-0.2 rounded bg-gray-100 text-gray-600 font-bold">{item.exchange || 'HOSE'}</span>
                               </div>
                               <div
-                                className="text-[11px] text-gray-600 truncate max-w-[180px]"
+                                className="text-[11px] text-gray-600 truncate max-w-[185px]"
                                 title={`${item.companyName || item.ticker}${item.industry ? ` · Ngành: ${item.industry}` : ''}`}
                               >
                                 {item.companyName || item.ticker}
@@ -4232,11 +4847,14 @@ export default function QuantPage() {
                                   const startDk = sd && sd !== 'all' ? parseInt(sd, 10) : 20000101;
                                   const endDk = ed && ed !== 'all' ? parseInt(ed, 10) : 20991231;
                                   pendingChartRangeRef.current = { startDk, endDk };
-                                  const defParams = DEFAULT_STRATEGY_PARAMS[screenerModelId] || {};
+                                  const activeScreenerParams =
+                                    item.params && Object.keys(item.params).length > 0
+                                      ? { ...(DEFAULT_STRATEGY_PARAMS[screenerModelId] || {}), ...item.params }
+                                      : { ...(DEFAULT_STRATEGY_PARAMS[screenerModelId] || {}), ...screenerParams };
                                   setSelectedTicker(item.ticker);
                                   setSelectedStrategyId(screenerModelId);
-                                  setModelParams(defParams);
-                                  triggerBacktest(item.ticker, screenerModelId, defParams);
+                                  setModelParams(activeScreenerParams);
+                                  triggerBacktest(item.ticker, screenerModelId, activeScreenerParams);
                                   handleSelectQuantTab('backtest', { fromScreener: true });
                                   if (typeof window !== 'undefined') {
                                     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });

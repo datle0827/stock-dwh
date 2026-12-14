@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useTransition, useRef } from '
 import Link from 'next/link';
 import QuantNavDropdown from '../../components/QuantNavDropdown';
 import { detectNewsSentiment } from '../../components/SourceLogo';
+import { cleanNewsArticleText, formatNewsArticleContent } from '../../lib/newsCleaner';
 import {
   Search,
   Newspaper,
@@ -176,45 +177,8 @@ const getDocFileInfo = (url?: string) => {
   };
 };
 
-const cleanNewsText = (text?: string, titleToStrip?: string): string => {
-  if (!text) return '';
-  let t = text.trim();
-  t = t.replace(/^[A-Z0-9&/,\s]+:\s*Giá hiện tại\s*Thay đổi\s*Xem hồ sơ doanh nghiệp\s*/i, '');
-  t = t.replace(/(?:^|\s)(?:TIN MỚI|TIN NHANH|TIN VẮN|TIN NÓNG)\s*[-:–•|]?\s*/gi, ' ');
-  t = t.replace(/(?:^|\s)[^\s|]+(?:\s+[^\s|]+){0,3}\s*\|\s*\d{2}[-/]\d{2}[-/]\d{4}(?:\s*-\s*\d{1,2}:\d{2}(?:\s*[AP]M)?)?\s*\|\s*[^|]{2,40}?\s*Chia sẻ\s*/gi, ' ');
-  t = t.replace(/\bNgày(?:\s+\d{1,2}){5,31}\s+Tháng\b[\s\S]*$/i, '');
-  t = t.replace(/\s+/g, ' ').trim();
-  if (titleToStrip) {
-    const cleanT = cleanNewsText(titleToStrip);
-    if (cleanT) {
-      if (t.toLowerCase().startsWith(cleanT.toLowerCase())) {
-        t = t.slice(cleanT.length).replace(/^[\s\-:–—.|…]+/, '').trim() || t;
-      } else {
-        const titleWords = cleanT.split(/\s+/).filter(Boolean);
-        const textWords = t.split(/\s+/).filter(Boolean);
-        let matched = 0;
-        const maxCmp = Math.min(titleWords.length, textWords.length);
-        while (matched < maxCmp && titleWords[matched].toLowerCase() === textWords[matched].toLowerCase()) {
-          matched++;
-        }
-        if (
-          matched < maxCmp &&
-          matched >= 4 &&
-          textWords[matched].length >= 2 &&
-          titleWords[matched].toLowerCase().startsWith(textWords[matched].toLowerCase())
-        ) {
-          matched++;
-        }
-        const minNeeded = Math.max(4, Math.ceil(titleWords.length * 0.55));
-        if (titleWords.length >= 4 && matched >= minNeeded && matched < textWords.length) {
-          const remainder = textWords.slice(matched).join(' ').replace(/^[\s\-:–—.|…]+/, '').trim();
-          if (remainder) t = remainder;
-        }
-      }
-    }
-  }
-  return t;
-};
+const cleanNewsText = (text?: string, titleToStrip?: string): string =>
+  cleanNewsArticleText(text, titleToStrip, false);
 
 const isRecentNews = (publishedAtStr?: string): boolean => {
   if (!publishedAtStr) return false;
@@ -228,45 +192,8 @@ const isRecentNews = (publishedAtStr?: string): boolean => {
   }
 };
 
-const getArticleFormattedContent = (title?: string, summary?: string, fullText?: string) => {
-  const t = cleanNewsText(title || '').trim();
-  const s = cleanNewsText(summary || '', t).trim();
-  let body = cleanNewsText(fullText || '', t).trim();
-
-  if (!body) {
-    return { sapo: s, paragraphs: [] };
-  }
-
-  // 1. Bỏ tiêu đề bị lặp ở đầu nội dung (nếu có)
-  if (t && body.toLowerCase().startsWith(t.toLowerCase())) {
-    body = body.slice(t.length).trim();
-  }
-
-  // 2. Tách sapo (đoạn dẫn dắt/tóm tắt)
-  let sapo = s;
-  if (s && body) {
-    const sNorm = s.toLowerCase().replace(/['"“”«»\s]+/g, ' ').trim();
-    const bNorm = body.toLowerCase().replace(/['"“”«»\s]+/g, ' ').trim();
-    
-    // Nếu body và s hoàn toàn giống nhau hoặc body chỉ là một phần lặp lại của s
-    if (sNorm === bNorm || sNorm.includes(bNorm)) {
-      sapo = s;
-      body = '';
-    } else if (bNorm.startsWith(sNorm)) {
-      sapo = s;
-      body = body.slice(s.length).replace(/^[:\s\-–—]+/, '').trim();
-    }
-  }
-
-  // 3. Tách các đoạn văn còn lại
-  const rawParas = splitTextIntoParagraphs(body);
-  const paragraphs = rawParas.map(p => cleanNewsText(p)).filter(p => {
-    const pt = p.trim().toLowerCase();
-    return pt !== t.toLowerCase() && pt !== s.toLowerCase() && pt.length > 0;
-  });
-
-  return { sapo, paragraphs };
-};
+const getArticleFormattedContent = (title?: string, summary?: string, fullText?: string) =>
+  formatNewsArticleContent(title, summary, fullText);
 
 interface PaginationData {
   page: number;
@@ -1875,20 +1802,11 @@ export default function NewsSearchPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                {selectedArticle.url && (
-                  <a
-                    href={selectedArticle.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-colors"
-                    title="Mở bài viết gốc trên trang báo"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                )}
                 <button
+                  type="button"
                   onClick={() => setSelectedArticle(null)}
-                  className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+                  className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+                  title="Đóng"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1996,24 +1914,26 @@ export default function NewsSearchPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between shrink-0">
-
-
-              <div className="flex items-center gap-3">
+            <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between shrink-0">
+              <span className="text-xs text-gray-500">
+                Nguồn: <strong className="text-gray-700">{selectedArticle.source || 'Báo chí tài chính'}</strong>
+              </span>
+              <div className="flex items-center gap-2.5">
                 {selectedArticle.url && (
                   <a
                     href={selectedArticle.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
                   >
                     <span>Xem bài viết gốc</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}
                 <button
+                  type="button"
                   onClick={() => setSelectedArticle(null)}
-                  className="px-4 py-2 bg-white border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl hover:bg-gray-100 transition-colors"
+                  className="px-3.5 py-2 bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
                 >
                   Đóng
                 </button>

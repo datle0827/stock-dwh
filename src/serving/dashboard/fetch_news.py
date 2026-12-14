@@ -49,24 +49,138 @@ PERIOD_LABELS = {
     "9T": "9 tháng",
 }
 
-def clean_news_text(text: str) -> str:
+def _strip_leading_title(text: str, title: str = "") -> str:
+    if not text or not title:
+        return text
+    t = text.strip()
+    ct = title.strip()
+    for _ in range(2):
+        if ct and t.lower().startswith(ct.lower()):
+            t = t[len(ct):].lstrip(" \t\n-:–—.|…")
+        else:
+            break
+    return t
+
+
+def clean_news_text(text: str, title: str = "", preserve_breaks: bool = False) -> str:
     """
-    Loại bỏ các cụm từ rác / boilerplate của crawler như:
-    - 'HPG: Giá hiện tại Thay đổi Xem hồ sơ doanh nghiệp TIN MỚI'
-    - 'TIN MỚI', 'TIN NHANH', 'TIN VẮN', 'TIN NÓNG' ở đầu câu
-    - Header tác giả/ngày giờ/Chia sẻ và footer lịch 'Ngày 1 2 3 ...'
+    Loại bỏ toàn diện rác / boilerplate crawler (CafeF, Vietstock, VnExpress):
+    - Tiêu đề lặp lại đầu bài, header tác giả/ngày giờ/Chia sẻ, dấu thời gian tương đối + ISO
+    - Hộp tin liên quan giữa sapo và thân bài ('DD-MM-YYYY ... TIN MỚI')
+    - Widget mã cổ phiếu nội tuyến ('XXX: Giá hiện tại Thay đổi Xem hồ sơ doanh nghiệp')
+    - Chân trang Copy link / Từ khóa / Cùng chuyên mục / Lịch ngày / FILI / Các kênh đầu tư / Poll
+    - Chú thích ảnh mồ côi khi bài gốc có ảnh giữa bài ('(Ảnh minh họa)', '- Ảnh: BTC', 'Ảnh: ...')
     """
     if not text:
         return ""
-    # Xóa prefix mã cổ phiếu và 'Giá hiện tại Thay đổi Xem hồ sơ doanh nghiệp'
-    t = re.sub(r'^[A-Z0-9&/,\s]+:\s*Giá hiện tại\s*Thay đổi\s*Xem hồ sơ doanh nghiệp\s*', '', text, flags=re.IGNORECASE)
-    # Xóa 'TIN MỚI', 'TIN NHANH', v.v. ở đầu bài
-    t = re.sub(r'^(?:TIN MỚI|TIN NHANH|TIN VẮN|TIN NÓNG)\s*[-:–•]?\s*', '', t, flags=re.IGNORECASE)
-    # Xóa metadata bài báo kiểu 'Tác giả | 02-12-2026 - 19:15 PM | Chuyên mục Chia sẻ'
-    t = re.sub(r'(?:^|\s)[^\s|]+(?:\s+[^\s|]+){0,3}\s*\|\s*\d{2}[-/]\d{2}[-/]\d{4}(?:\s*-\s*\d{1,2}:\d{2}(?:\s*[AP]M)?)?\s*\|\s*[^|]{2,40}?\s*Chia sẻ\s*', ' ', t, flags=re.IGNORECASE)
-    # Xóa footer lịch 'Ngày 1 2 3 ... 31 Tháng...'
-    t = re.sub(r'\bNgày(?:\s+\d{1,2}){5,31}\s+Tháng\b.*$', '', t, flags=re.IGNORECASE | re.DOTALL)
-    return re.sub(r'\s+', ' ', t).strip()
+    t = str(text).replace("\u00a0", " ").strip()
+    if not t:
+        return ""
+
+    ct = title.strip() if title else ""
+    if ct:
+        t = _strip_leading_title(t, ct)
+
+    # CafeF top author/date/category/share header
+    t = re.sub(
+        r"^(?:Theo\s+|Thực hiện:\s*)?[^|]{0,75}\|\s*\d{2}[-/]\d{2}[-/]\d{4}(?:\s*[-–—]\s*\d{1,2}:\d{2}(?:\s*[AP]M)?)?\s*\|\s*[^|]{2,60}?\s*Chia sẻ\s*",
+        "",
+        t,
+        flags=re.IGNORECASE,
+    )
+    t = re.sub(
+        r"^(?:Theo\s+|Thực hiện:\s*)?[^|]{0,75}\|\s*\d{2}[-/]\d{2}[-/]\d{4}(?:\s*[-–—]\s*\d{1,2}:\d{2}(?:\s*[AP]M)?)?\s*\|[^|]*$",
+        "",
+        t,
+        flags=re.IGNORECASE,
+    )
+
+    # Vietstock relative + ISO timestamp + second duplicate title
+    t = re.sub(
+        r"^(?:\d+\s+(?:phút|giờ|ngày|tuần|tháng)\s+trước\s+)?\d{2}[-/]\d{2}[-/]\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?(?:\+07:00)?\s*",
+        "",
+        t,
+        flags=re.IGNORECASE,
+    )
+    if ct:
+        t = _strip_leading_title(t, ct)
+
+    # CafeF inline stock quote widget anywhere
+    t = re.sub(
+        r"(?:^|\s)[A-Z0-9&/]{2,8}:\s*Giá hiện tại\s*Thay đổi\s*Xem hồ sơ doanh nghiệp(?:\s*TIN MỚI)?\s*",
+        " ",
+        t,
+        flags=re.IGNORECASE,
+    )
+
+    # CafeF related-news box between sapo and body
+    brk = "\n" if preserve_breaks else " "
+    t = re.sub(r"(?:^|\s)\d{2}-\d{2}-\d{4}\s+[\s\S]{10,750}?\bTIN MỚI\b\s*", brk, t, flags=re.IGNORECASE)
+    t = re.sub(r"(?<=[.!?…”\"])\s+\d{2}-\d{2}-\d{4}\s+[\s\S]*$", "", t)
+    t = re.sub(r"(?:^|\s)(?:TIN MỚI|TIN NHANH|TIN VẮN|TIN NÓNG)\s*[-:–•|]?\s*", " ", t, flags=re.IGNORECASE)
+
+    # CafeF footer junk
+    t = re.sub(
+        r"\s*(?:Copy\s+link\b|Link\s+bài\s+gốc\b|Lấy\s+link!|Từ\s+[Kk]hóa\s*:|CÙNG\s+CHUYÊN\s+MỤC\b|Xem\s+theo\s+ngày\b|\bNgày(?:\s+\d{1,2}){5,31}\s+Tháng\b)[\s\S]*$",
+        "",
+        t,
+        flags=re.IGNORECASE,
+    )
+
+    # Vietstock footer widgets / poll / FILI / Các kênh đầu tư / SEO tags
+    # (Case-sensitive for 'Các kênh đầu tư' to never cut prose like "các kênh đầu tư tài chính")
+    t = re.sub(
+        r"\s*(?:2 phiên\s+3 phiên\s+4 phiên[\s\S]*?|Bạn dự báo hôm nay[\s\S]*?)?FILI\s*[-–—]\s*\d{1,2}:\d{2}\s+\d{2}/\d{2}/\d{4}[\s\S]*$",
+        "",
+        t,
+        flags=re.IGNORECASE,
+    )
+    t = re.sub(
+        r"\s*Các kênh đầu tư\s+[A-ZĐÁÀẢÃẠÂẤẦẨẪẬĂẮẰẲẴẶÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸ][\s\S]*?(?:\d+\s+(?:phút|giờ|ngày)\s+trước)[\s\S]*$",
+        "",
+        t,
+    )
+    t = re.sub(r"\s*(?:Tin liên quan\s*:|Bài viết liên quan\s*:)[\s\S]*$", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s*2 phiên\s+3 phiên\s+4 phiên\s+5 phiên\s+Giao dịch nhiều[\s\S]*$", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s*Bạn dự báo hôm nay\s*\([^)]+\)\s*thị trường sẽ ra sao\?[\s\S]*$", "", t, flags=re.IGNORECASE)
+
+    # Duplicated trailing byline
+    t = re.sub(r"(?<=[.!?…”\"])\s+(?:Thực hiện:\s*|Theo\s+)?[^.!?\n]{2,80}\s+Theo\s+[^.!?\n]{2,50}$", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"(?<=[.!?…”\"])\s+Theo\s+[^.!?\n]{2,60}$", "", t, flags=re.IGNORECASE)
+
+    # Orphan mid-article photo captions & credits
+    t = re.sub(
+        r"(?:^|(?<=[.!?…”\"\n]))\s*[^.!?\n]{0,240}?\s*\((?:Ảnh|Hình|Minh họa|Nguồn ảnh)[^)]{0,80}\)\.?\s*",
+        brk,
+        t,
+        flags=re.IGNORECASE,
+    )
+    credit_tok = (
+        r"(?:[a-z0-9.-]+\.(?:vn|com|net|org)(?:/[^\s.,;]+)?|"
+        r"[A-ZĐÁÀẢÃẠÂẤẦẨẪẬĂẮẰẲẴẶÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸ][\w/.-]*|"
+        r"tỉnh|thành|phố|công|an|báo|nhân|vật|cung|cấp|tư|liệu|minh|họa|và|theo|từ|của|hợp|tác|học|thuật|diễn|đàn|[-–—])"
+    )
+    t = re.sub(
+        rf"(?:^|(?<=[.!?…”\"\n]))\s*[^.!?\n]{{0,240}}?(?:\s*[-–—]\s*|[.!?]\s+|\s+Theo\s+|\n|^)[Ảả]nh(?:\s+minh\s+họa)?\s*:\s*{credit_tok}(?:\s+{credit_tok}){{0,8}}\.?\s*",
+        brk,
+        t,
+    )
+    t = re.sub(r"\s*\((?:Ảnh|Hình|Minh họa|Nguồn ảnh)[^)]{0,80}\)\.?\s*", brk, t, flags=re.IGNORECASE)
+    t = re.sub(
+        rf"(?:\s*[-–—]\s*|\s+|^)[Ảả]nh(?:\s+minh\s+họa)?\s*:\s*{credit_tok}(?:\s+{credit_tok}){{0,8}}\.?\s*",
+        brk,
+        t,
+    )
+
+    # Punctuation & quote spacing
+    t = re.sub(r"[ \t]+([,.;:!?…])", r"\1", t)
+    t = re.sub(r"([“‘(])[ \t]+", r"\1", t)
+    t = re.sub(r"[ \t]+([”’)])", r"\1", t)
+
+    if preserve_breaks:
+        lines = [re.sub(r"[ \t]{2,}", " ", ln).strip() for ln in t.split("\n")]
+        return "\n".join(ln for ln in lines if ln)
+    return re.sub(r"\s+", " ", t).strip()
 
 def get_project_root() -> Path:
     script_dir = Path(os.path.dirname(os.path.abspath(__file__)))
@@ -453,9 +567,10 @@ def fetch_single_article(con, article_id):
     ]
 
     nid, title, summary, source, url, pub_at, img, cat, ft_val, raw_path = row
-    full_text = clean_news_text(ft_val or summary or "")
-    summary = clean_news_text(summary or "")
-    title = clean_news_text(title or "")
+    clean_title = clean_news_text(title or "")
+    full_text = clean_news_text(ft_val or summary or "", title=clean_title, preserve_breaks=True)
+    summary = clean_news_text(summary or "", title=clean_title)
+    title = clean_title
 
     # Tính chi tiết tác động giá cho từng mã cổ phiếu liên quan
     price_impacts = {}
@@ -710,10 +825,11 @@ def fetch_news_list(con, ticker="ALL", page=1, page_size=12, q="", source="ALL",
 
     for r in rows:
         nid, title, summary, src, url, pub_at, img, cat, raw_path = r[:9]
+        clean_title = clean_news_text(title or "")
         items.append({
             "id": nid,
-            "title": clean_news_text(title or ""),
-            "summary": clean_news_text(summary or ""),
+            "title": clean_title,
+            "summary": clean_news_text(summary or "", title=clean_title),
             "source": src or "",
             "raw_source": src or "",
             "url": url or "",
